@@ -149,6 +149,8 @@
       historyClosing: false,
       mobile: window.SanResponsiveImage.isMobile(),
     };
+    const viewerZoom=new window.SanViewerZoom({viewer,stage:viewerStage,ready:()=>lightbox.open&&!lightbox.closing&&!lightbox.animation});
+    let viewerMetadataMotion=null;
 
     const focusable = (root) => $$('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])', root)
       .filter((element) => !element.closest('[hidden], [inert]') && element.getClientRects().length > 0);
@@ -489,20 +491,23 @@
       const stacked = viewportWidth <= 768;
       const margin = stacked ? 24 : Math.min(96, Math.max(40, viewportWidth * .04));
       const gap = stacked ? 28 : Math.min(80, Math.max(48, viewportWidth * .035));
-      const infoWidth = stacked ? viewportWidth - margin * 2 : Math.min(260, Math.max(160, viewportWidth * .16));
+      const infoWidth = stacked ? viewportWidth-margin*2 : Math.max(100,viewerClose.getBoundingClientRect().left-margin-32);
       viewer.style.setProperty('--viewer-info-left', `${margin}px`);
       viewer.style.setProperty('--viewer-info-width', `${infoWidth}px`);
       const topInset = Math.max(margin, viewerClose.getBoundingClientRect().bottom + 24);
-      viewer.style.setProperty('--viewer-info-top', `${topInset}px`);
+      viewer.style.setProperty('--viewer-info-top', '0px');
       // Keep the cover frame based on the original title metrics.
       viewer.classList.remove('has-large-title');
       const infoHeight = viewerInfo ? viewerInfo.getBoundingClientRect().height : 0;
       viewer.classList.toggle('has-large-title', stacked);
-      const imageTopLimit = topInset + (stacked ? infoHeight + gap : 0);
+      const finalInfoHeight=viewerInfo?.getBoundingClientRect().height||infoHeight,closeRect=viewerClose.getBoundingClientRect();
+      const infoTop=stacked?topInset:Math.max(12,closeRect.top+closeRect.height/2-finalInfoHeight/2);
+      viewer.style.setProperty('--viewer-info-top',`${infoTop}px`);
+      const imageTopLimit = Math.max(topInset,infoTop+finalInfoHeight+(stacked?gap:24));
       const controlsTop = viewerBottom ? viewerBottom.getBoundingClientRect().top : innerHeight - margin - 36;
       const verticalGap = stacked ? 28 : 24;
       const bottomInset = Math.max(margin, innerHeight - controlsTop + verticalGap);
-      const availableWidth = Math.max(1, viewportWidth - 2 * (margin + (stacked ? 0 : infoWidth + gap)));
+      const availableWidth = Math.max(1, viewportWidth - 2 * margin);
       // One source pixel should never be stretched across multiple screen pixels.
       const nativeScale = 1 / (window.devicePixelRatio || 1);
       lightbox.layoutWidth = viewportWidth;
@@ -658,6 +663,7 @@
       const item = resolveGalleryItem(candidate);
       if (!item || item.locked === true || !viewer || !viewerImage || state.view !== 'projects' || state.menuOpen) return;
       if (lightbox.open && !lightbox.closing && String(lightbox.item?.id) === String(item.id)) return;
+      viewerZoom.reset();
       if (!fromHistory) {
         const baseState = historyEntry('projects');
         history.replaceState(baseState, '', location.href);
@@ -701,6 +707,8 @@
       syncGalleryAvailability();
       void viewer.offsetWidth;
       viewer.classList.add('is-open');
+      viewerMetadataMotion?.cancel();viewerMetadataMotion=null;
+      if(galleryRoot.classList.contains('is-list')&&!reducedMotion.matches)viewerMetadataMotion=viewerInfo.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:620,delay:100,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
       const opening = animateImage(from, destination, duration, easing);
       requestAnimationFrame(() => {
         if (lightbox.open && !lightbox.closing && token === lightbox.token) focusWithoutScroll(viewerClose);
@@ -720,10 +728,12 @@
     }
 
     function finishViewerClose(restoreFocus) {
+      viewerZoom.reset();
       setViewerDescriptionOpen(false);
       cancelImageAnimation();
       restoreSource();
       viewer.hidden = true;
+      viewerMetadataMotion?.cancel();viewerMetadataMotion=null;
       viewer.inert = true;
       viewer.classList.remove('is-open', 'is-closing');
       viewer.setAttribute('aria-hidden', 'true');
@@ -742,6 +752,7 @@
     }
     function closeViewer({ immediate = false, restoreFocus = true, fromHistory = false } = {}) {
       if (!lightbox.open || !viewer) return;
+      viewerZoom.reset(!immediate);
       if (lightbox.closing) {
         if (immediate) { ++lightbox.token; finishViewerClose(restoreFocus); }
         return;
@@ -755,6 +766,10 @@
       }
       lightbox.historyClosing = false;
       setViewerDescriptionOpen(false);
+      if(viewerMetadataMotion){
+        const current=getComputedStyle(viewerInfo),opacity=current.opacity,transform=current.transform;
+        viewerMetadataMotion.cancel();viewerMetadataMotion=reducedMotion.matches?null:viewerInfo.animate([{opacity,transform},{opacity:0,transform:'translateY(-4px)'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+      }
       const token = ++lightbox.token;
       lightbox.closing = true;
       const current = viewerImage.getBoundingClientRect();
@@ -1005,6 +1020,7 @@
           }
           ++lightbox.token;
           cancelImageAnimation();
+          viewerZoom.reset();
           if (mobile !== lightbox.mobile) {
             lightbox.mobile = mobile;
             const source = imageForViewport(lightbox.item);

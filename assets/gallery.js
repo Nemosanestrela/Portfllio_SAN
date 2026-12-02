@@ -64,6 +64,7 @@
       this.handleClick = this._onClick.bind(this);
       this.handleWheel = this._onWheel.bind(this);
       this.handleKeyDown = this._onKeyDown.bind(this);
+      this.handleScroll = () => { if (this.mode === 'list') { this._markInteracted(); this._requestFrame(); } };
       this.handleDragStart = event => event.preventDefault();
       this.handleVisibility = () => {
         if (document.hidden) this._stopFrame();
@@ -84,6 +85,7 @@
       this.root.addEventListener('click', this.handleClick);
       if (this.mode === 'free') this.root.addEventListener('wheel', this.handleWheel, { passive: false });
       this.root.addEventListener('keydown', this.handleKeyDown);
+      this.root.addEventListener('scroll', this.handleScroll, {passive:true});
       this.root.addEventListener('dragstart', this.handleDragStart);
       document.addEventListener('visibilitychange', this.handleVisibility);
       this.motionQuery.addEventListener('change', this.handleMotionChange);
@@ -112,8 +114,8 @@
       this.motion.x = this.motion.y = 0;
       this.camera.x = this.camera.y = this.target.x = this.target.y = 0;
       this.focus.x = this.focus.y = 0;
-      this._buildCards();
       this.root.scrollTop = 0;
+      this._buildCards();
       this._notify();
       this._requestFrame();
     }
@@ -184,6 +186,7 @@
       this.root.removeEventListener('click', this.handleClick);
       this.root.removeEventListener('wheel', this.handleWheel);
       this.root.removeEventListener('keydown', this.handleKeyDown);
+      this.root.removeEventListener('scroll', this.handleScroll);
       this.root.removeEventListener('dragstart', this.handleDragStart);
       document.removeEventListener('visibilitychange', this.handleVisibility);
       this.motionQuery.removeEventListener('change', this.handleMotionChange);
@@ -192,6 +195,7 @@
       this.root.style.removeProperty('--card-width');
       this.plane.style.removeProperty('--mobile-grid-card-width');
       this.plane.style.removeProperty('--mobile-grid-bottom-padding');
+      this.plane.style.removeProperty('height');
       if (!this.hadTabIndex) this.root.removeAttribute('tabindex');
       this.plane.replaceChildren();
       this.cards = [];
@@ -230,6 +234,7 @@
           this.lastFrame = 0;
           this._requestFrame();
         }
+        if (this.mode === 'list') this._layoutList();
         return;
       }
       this.width = width;
@@ -294,8 +299,7 @@
       const title = document.createElement('span');
       title.className = 'card-title';
       caption.append(category, title);
-      const arrow=document.createElement('span');arrow.className='card-list-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
-      button.append(media, caption, arrow);
+      button.append(media, caption);
       const card = { button, media, image, lockMessage, category, title, item: null, source: null, requestedSource: null, column: null, row: null, x: 0, y: 0, vx: 0, vy: 0, width: this.cardWidth, height: this.cardHeight, scale: 1, imageVersion: 0, rotation: 0, visible: false };
       this.cardRecords.set(button, card);
       if (item) {
@@ -320,7 +324,7 @@
       card.lockMessage.hidden = !locked;
       const source = window.SanResponsiveImage.select(item);
       card.source = source.src;
-      if (this.mode !== 'free') this._loadCardImage(card, source.src);
+      if (this.mode === 'grid') this._loadCardImage(card, source.src);
       card.image.alt = source.alt || item.title || 'Imagem do projeto';
       card.image.width = source.width || 1080;
       card.image.height = source.height || 1340;
@@ -376,6 +380,8 @@
         fragment.append(card.button);
       }
       this.plane.replaceChildren(fragment);
+      if (this.mode === 'list') this._layoutList();
+      else this.plane.style.removeProperty('height');
       this.root.classList.toggle('is-empty', count === 0);
       const emptyMessage = this.root.querySelector('#galleryEmpty');
       if (emptyMessage) {
@@ -384,9 +390,55 @@
       }
     }
 
+    _layoutList() {
+      const mobile=this.width<600,header=document.querySelector('.site-header'),gutter=header?parseFloat(getComputedStyle(header).left)||24:24;
+      const baseWidth=Math.max(160,Math.min(1100,this.width-gutter*2));
+      const width=Math.min(baseWidth*1.15*1.22,this.width-24)*(mobile?1:.8);
+      const top=mobile?172:190,bottom=mobile?120:130,available=Math.max(160,this.height-top-bottom);
+      const height=Math.min(Math.min(baseWidth/(mobile?1.35:1.6),available)*1.15*(mobile?1.5:1)*1.4,Math.max(160,this.height-(mobile?180:140)))*(mobile?1:.8);
+      this.listLayout={width,height,x:(this.width-width)/2,y:Math.max(72,(this.height-height)/2),step:Math.max(360,this.height*(mobile?1.4:1.12)),peek:(mobile?18*.91:24)*1.15,mobile};
+      this.plane.style.setProperty('--list-caption-left',(mobile?20:this.listLayout.y<180?Math.max(30,gutter+60-this.listLayout.x):30)+'px');
+      this.plane.style.height=(this.height+Math.max(0,this.cards.length-1)*this.listLayout.step)+'px';
+      for(const [index,card]of this.cards.entries()){
+        card.width=width;card.height=height;card.button.style.width=width+'px';card.button.style.height=height+'px';card.button.style.zIndex=this.cards.length-index;
+      }
+      this.listProgress=clamp(this.root.scrollTop/this.listLayout.step,0,Math.max(0,this.cards.length-1));
+      this._renderList();
+    }
+
+    _renderList() {
+      if(!this.listLayout)return;
+      const {x,y,height,peek,mobile}=this.listLayout,progress=this.listProgress||0,scroll=this.root.scrollTop,smooth=value=>{const t=clamp(value,0,1);return t*t*(3-2*t);};
+      for(const [index,card]of this.cards.entries()){
+        const distance=index-progress,exit=clamp(-distance,0,mobile?1.15:1),future=Math.max(0,distance);
+        const visible=distance>-(mobile?1.15:1)&&distance<3.25;
+        const depth=future>=1?future:1-smooth((1-future-.18)/.62);
+        const lift=distance<0?smooth((exit-.18)/.62)+(mobile?.2*smooth((exit-.8)/.35):0):0;
+        const scale=1-Math.min(depth,3)*.035;
+        const offset=depth*(peek+height*.035)-lift*(height+peek*2);
+        card.button.style.visibility=visible?'visible':'hidden';card.button.tabIndex=visible?0:-1;
+        card.button.style.pointerEvents=visible&&exit<.8?'auto':'none';
+        if(!visible)continue;
+        if(card.requestedSource!==card.source)this._loadCardImage(card,card.source);
+        card.button.style.opacity=String((1-smooth((exit-.8)/(mobile?.35:.2)))*(1-smooth((future-2)/1.2)));
+        card.button.style.transform=`translate3d(${x}px,${scroll+y+offset}px,0) scale(${scale})`;
+      }
+    }
+
+    _tickList(time) {
+      this.frame=0;if(this.mode!=='list'||this.paused||this.destroyed)return;
+      // Exponential following is stable with elapsed time, including slower WebKit frames.
+      const delta=this.lastFrame?clamp(time-this.lastFrame,1,250):16.667;this.lastFrame=time;
+      const target=clamp(this.root.scrollTop/this.listLayout.step,0,Math.max(0,this.cards.length-1));
+      this.listProgress+=(target-this.listProgress)*(this.reducedMotion?1:1-Math.exp(-delta/(this.listLayout.mobile?100:70)));
+      const moving=Math.abs(target-this.listProgress)>.0005;
+      if(!moving)this.listProgress=target;
+      this._renderList();if(moving)this._requestFrame();else this.lastFrame=0;
+    }
+
     _requestFrame() {
-      if (this.frame || this.paused || this.destroyed || document.hidden || this.mode !== 'free') return;
-      this.frame = requestAnimationFrame(time => this._tick(time));
+      if (this.frame || this.paused || this.destroyed || document.hidden || this.mode === 'grid') return;
+      this.frame = requestAnimationFrame(time => this.mode==='list'?this._tickList(time):this._tick(time));
     }
 
     _stopFrame() {
@@ -619,6 +671,11 @@
     }
 
     _onKeyDown(event) {
+      if(this.mode==='list'&&!this.paused&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(event.key)){
+        event.preventDefault();const last=Math.max(0,this.cards.length-1),current=Math.round(this.root.scrollTop/this.listLayout.step);
+        const next=event.key==='Home'?0:event.key==='End'?last:clamp(current+(['ArrowUp','PageUp'].includes(event.key)?-1:1),0,last);
+        this.root.scrollTo({top:next*this.listLayout.step,behavior:this.reducedMotion?'instant':'smooth'});return;
+      }
       if (event.target !== this.root || this.mode !== 'free' || this.paused) return;
       const distance = this.cardWidth * (event.shiftKey ? 2 : 0.8);
       this.focus.x = this.camera.x;

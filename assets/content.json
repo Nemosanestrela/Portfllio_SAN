@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-02T18:09:21.045Z-62473776",
+  "revision": "2026-12-02T18:30:44.826Z-17c17074",
   "categories": [
     {
       "id": "brand",
@@ -20,6 +20,22 @@
     }
   ],
   "projects": [
+    {
+      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
+      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
+      "alt": "Palhetas DUNLOP",
+      "width": 1920,
+      "height": 550,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "IZZO / DUNLOP",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
     {
       "id": "ecommerce-02",
       "src": "assets/gallery/05.jpg",
@@ -49,22 +65,6 @@
           "height": 1728
         }
       ]
-    },
-    {
-      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
-      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
-      "alt": "Palhetas DUNLOP",
-      "width": 1920,
-      "height": 550,
-      "category": "ecommerce",
-      "categoryIds": [
-        "ecommerce"
-      ],
-      "categoryLabel": "E-commerce",
-      "title": "IZZO / DUNLOP",
-      "hidden": false,
-      "locked": false,
-      "images": []
     },
     {
       "id": "project-c09a369c-c837-403b-a27b-f03f2f3120b2",
