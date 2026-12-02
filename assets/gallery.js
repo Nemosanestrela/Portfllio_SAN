@@ -64,7 +64,14 @@
       this.handleClick = this._onClick.bind(this);
       this.handleWheel = this._onWheel.bind(this);
       this.handleKeyDown = this._onKeyDown.bind(this);
-      this.handleScroll = () => { if (this.mode === 'list') { this._markInteracted(); this._requestFrame(); } };
+      this.handleScroll = () => {
+        if(this.mode!=='list')return;
+        if(this.listLayout?.mobile&&this.listMotion){
+          if(Math.abs(this.root.scrollTop-this.listWrittenScroll)<1)return;
+          this.listMotion={position:this.root.scrollTop,velocity:0,phase:'idle',target:null};
+        }
+        this._markInteracted();this._requestFrame();
+      };
       this.handleDragStart = event => event.preventDefault();
       this.handleVisibility = () => {
         if (document.hidden) this._stopFrame();
@@ -114,6 +121,7 @@
       this.motion.x = this.motion.y = 0;
       this.camera.x = this.camera.y = this.target.x = this.target.y = 0;
       this.focus.x = this.focus.y = 0;
+      this.listMotion=null;
       this.root.scrollTop = 0;
       this._buildCards();
       this._notify();
@@ -130,6 +138,8 @@
       this.target.x = this.camera.x;
       this.target.y = this.camera.y;
       this.mode = next;
+      this.listMotion=null;
+      this.root.style.removeProperty('overflow-y');
       if (next !== 'free') this.root.removeEventListener('wheel', this.handleWheel);
       else this.root.addEventListener('wheel', this.handleWheel, { passive: false });
       this.root.classList.toggle('is-grid', next === 'grid');
@@ -152,6 +162,7 @@
         this.target.x = this.camera.x;
         this.target.y = this.camera.y;
         this._stopFrame();
+        if(this.listMotion){this.listMotion.velocity=0;this.listMotion.phase='idle';}
       } else {
         this.lastFrame = 0;
         this._requestFrame();
@@ -192,6 +203,7 @@
       this.motionQuery.removeEventListener('change', this.handleMotionChange);
       this.root.classList.remove('is-grid', 'is-list', 'is-dragging');
       this.root.style.touchAction = this.originalTouchAction;
+      this.root.style.removeProperty('overflow-y');
       this.root.style.removeProperty('--card-width');
       this.plane.style.removeProperty('--mobile-grid-card-width');
       this.plane.style.removeProperty('--mobile-grid-bottom-padding');
@@ -396,37 +408,51 @@
       const width=Math.min(baseWidth*1.15*1.22,this.width-24)*(mobile?1:.8);
       const top=mobile?172:190,bottom=mobile?120:130,available=Math.max(160,this.height-top-bottom);
       const height=Math.min(Math.min(baseWidth/(mobile?1.35:1.6),available)*1.15*(mobile?1.5:1)*1.4,Math.max(160,this.height-(mobile?180:140)))*(mobile?1:.8);
-      this.listLayout={width,height,x:(this.width-width)/2,y:Math.max(72,(this.height-height)/2),step:Math.max(360,this.height*(mobile?1.4:1.12)),peek:(mobile?18*.91:24)*1.15,mobile};
+      const previousLayout=this.listLayout,previousMotion=this.listMotion;
+      const previousProgress=previousMotion&&previousLayout?previousMotion.position/previousLayout.step:null;
+      this.listLayout={width,height,x:(this.width-width)/2,y:Math.max(72,(this.height-height)/2),step:mobile?Math.max(320,height*.9):Math.max(360,this.height*1.12),peek:(mobile?18*.91:24)*1.15,mobile};
+      this.root.style.touchAction=mobile?'none':'pan-y';
+      this.root.style.overflowY=mobile?'hidden':'';
       this.plane.style.setProperty('--list-caption-left',(mobile?20:this.listLayout.y<180?Math.max(30,gutter+60-this.listLayout.x):30)+'px');
       this.plane.style.height=(this.height+Math.max(0,this.cards.length-1)*this.listLayout.step)+'px';
       for(const [index,card]of this.cards.entries()){
         card.width=width;card.height=height;card.button.style.width=width+'px';card.button.style.height=height+'px';card.button.style.zIndex=this.cards.length-index;
       }
-      this.listProgress=clamp(this.root.scrollTop/this.listLayout.step,0,Math.max(0,this.cards.length-1));
+      if(mobile){
+        const ratio=previousLayout?this.listLayout.step/previousLayout.step:1;
+        this.listMotion=previousMotion?{...previousMotion,position:previousProgress*this.listLayout.step,velocity:previousMotion.velocity*ratio,target:previousMotion.target===null?null:previousMotion.target*ratio}:{position:this.root.scrollTop,velocity:0,phase:'idle',target:null};
+        if(this.pointer?.kind==='list'){this.pointer.startPosition*=ratio;this.pointer.samples.forEach(sample=>sample.position*=ratio);}
+        this._writeListPosition();
+      }else{this.listMotion=null;this.listProgress=clamp(this.root.scrollTop/this.listLayout.step,0,Math.max(0,this.cards.length-1));}
       this._renderList();
     }
 
     _renderList() {
       if(!this.listLayout)return;
       const {x,y,height,peek,mobile}=this.listLayout,progress=this.listProgress||0,scroll=this.root.scrollTop,smooth=value=>{const t=clamp(value,0,1);return t*t*(3-2*t);};
+      const max=Math.max(0,this.cards.length-1)*this.listLayout.step,position=this.listMotion?.position||0;
+      const edge=mobile?(position<0?60*Math.log1p(-position/120):position>max?-60*Math.log1p((position-max)/120):0):0;
       for(const [index,card]of this.cards.entries()){
         const distance=index-progress,exit=clamp(-distance,0,mobile?1.15:1),future=Math.max(0,distance);
         const visible=distance>-(mobile?1.15:1)&&distance<3.25;
-        const depth=future>=1?future:1-smooth((1-future-.18)/.62);
-        const lift=distance<0?smooth((exit-.18)/.62)+(mobile?.2*smooth((exit-.8)/.35):0):0;
+        const delay=mobile?.015:.18,travel=mobile?.785:.62;
+        const depth=future>=1?future:1-smooth((1-future-delay)/travel);
+        const lift=distance<0?smooth((exit-delay)/travel)+(mobile?.2*smooth((exit-.8)/.35):0):0;
         const scale=1-Math.min(depth,3)*.035;
         const offset=depth*(peek+height*.035)-lift*(height+peek*2);
-        card.button.style.visibility=visible?'visible':'hidden';card.button.tabIndex=visible?0:-1;
-        card.button.style.pointerEvents=visible&&exit<.8?'auto':'none';
+        const visibility=visible?'visible':'hidden';if(card.button.style.visibility!==visibility)card.button.style.visibility=visibility;
+        card.button.tabIndex=visible?0:-1;
+        const pointerEvents=visible&&exit<.8?'auto':'none';if(card.button.style.pointerEvents!==pointerEvents)card.button.style.pointerEvents=pointerEvents;
         if(!visible)continue;
         if(card.requestedSource!==card.source)this._loadCardImage(card,card.source);
         card.button.style.opacity=String((1-smooth((exit-.8)/(mobile?.35:.2)))*(1-smooth((future-2)/1.2)));
-        card.button.style.transform=`translate3d(${x}px,${scroll+y+offset}px,0) scale(${scale})`;
+        card.button.style.transform=`translate3d(${x.toFixed(3)}px,${(scroll+y+offset+edge).toFixed(3)}px,0) scale(${scale.toFixed(5)})`;
       }
     }
 
     _tickList(time) {
       this.frame=0;if(this.mode!=='list'||this.paused||this.destroyed)return;
+      if(this.listLayout.mobile){this._tickMobileList(time);return;}
       // Exponential following is stable with elapsed time, including slower WebKit frames.
       const delta=this.lastFrame?clamp(time-this.lastFrame,1,250):16.667;this.lastFrame=time;
       const target=clamp(this.root.scrollTop/this.listLayout.step,0,Math.max(0,this.cards.length-1));
@@ -434,6 +460,66 @@
       const moving=Math.abs(target-this.listProgress)>.0005;
       if(!moving)this.listProgress=target;
       this._renderList();if(moving)this._requestFrame();else this.lastFrame=0;
+    }
+
+    _writeListPosition(){
+      const max=Math.max(0,this.cards.length-1)*this.listLayout.step;
+      this.root.scrollTop=clamp(this.listMotion.position,0,max);this.listWrittenScroll=this.root.scrollTop;
+      this.listProgress=clamp(this.listMotion.position/this.listLayout.step,0,Math.max(0,this.cards.length-1));
+    }
+
+    _snapMobileList(){
+      const motion=this.listMotion,max=Math.max(0,this.cards.length-1)*this.listLayout.step;
+      motion.target=clamp(Math.round(motion.position/this.listLayout.step)*this.listLayout.step,0,max);motion.phase='snap';
+      if(this.reducedMotion){motion.position=motion.target;motion.velocity=0;motion.phase='idle';}
+      this._requestFrame();
+    }
+
+    _tickMobileList(time){
+      const motion=this.listMotion;if(!motion)return;
+      const dt=this.lastFrame?clamp(time-this.lastFrame,1,250):16.667;this.lastFrame=time;
+      const max=Math.max(0,this.cards.length-1)*this.listLayout.step;
+      if(!this.pointer&&motion.phase==='inertia'){
+        const decay=Math.exp(-dt/340);motion.position+=motion.velocity*340*(1-decay);motion.velocity*=decay;
+        if(motion.position<0||motion.position>max){motion.target=clamp(motion.position,0,max);motion.phase='snap';}
+        else if(Math.abs(motion.velocity)<.12)this._snapMobileList();
+      }
+      if(!this.pointer&&motion.phase==='snap'){
+        const frequency=.014,difference=motion.position-motion.target,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);
+        motion.position=motion.target+(difference+c*dt)*decay;motion.velocity=(motion.velocity-frequency*c*dt)*decay;
+        if(Math.abs(motion.position-motion.target)<.08&&Math.abs(motion.velocity)<.002){motion.position=motion.target;motion.velocity=0;motion.phase='idle';}
+      }
+      this._writeListPosition();this._renderList();
+      if(!this.pointer&&motion.phase!=='idle')this._requestFrame();else this.lastFrame=0;
+    }
+
+    _startMobileList(event){
+      if(this.paused||this.pointer||!event.isPrimary||event.button!==0||!this.listMotion)return;
+      const motion=this.listMotion;
+      this.root.scrollTo({top:this.root.scrollTop,behavior:'instant'});
+      this.pointer={kind:'list',id:event.pointerId,startY:event.clientY,startPosition:motion.position,y:event.clientY,time:event.timeStamp,dragging:false,interrupted:motion.phase!=='idle',samples:[{position:motion.position,time:event.timeStamp}]};
+      motion.velocity=0;motion.phase='idle';motion.target=null;
+      window.addEventListener('pointermove',this.handlePointerMove,{passive:false});window.addEventListener('pointerup',this.handlePointerUp);window.addEventListener('pointercancel',this.handlePointerCancel);
+    }
+
+    _moveMobileList(event){
+      const pointer=this.pointer,motion=this.listMotion;
+      if(!pointer.dragging&&Math.abs(event.clientY-pointer.startY)<5)return;
+      if(!pointer.dragging){pointer.dragging=true;this.root.setPointerCapture(event.pointerId);this._markInteracted();}
+      if(event.cancelable)event.preventDefault();
+      const max=Math.max(0,this.cards.length-1)*this.listLayout.step,raw=pointer.startPosition+pointer.startY-event.clientY;
+      motion.position=raw<0?-60*Math.log1p(-raw/180):raw>max?max+60*Math.log1p((raw-max)/180):raw;
+      pointer.samples.push({position:motion.position,time:event.timeStamp});pointer.samples=pointer.samples.filter(sample=>event.timeStamp-sample.time<100).slice(-8);
+      pointer.y=event.clientY;pointer.time=event.timeStamp;this._requestFrame();
+    }
+
+    _endMobileList(event,cancel=false){
+      const pointer=this.pointer,motion=this.listMotion,samples=pointer.samples;
+      const first=samples[0],last=samples.at(-1),elapsed=last.time-first.time;
+      motion.velocity=!cancel&&!this.reducedMotion&&pointer.dragging&&event.timeStamp-pointer.time<80&&elapsed>0?clamp((last.position-first.position)/elapsed,-4.5,4.5):0;
+      if(pointer.dragging||pointer.interrupted)this.suppressClickUntil=performance.now()+350;
+      this._cancelPointer();
+      if(Math.abs(motion.velocity)>=.35){motion.phase='inertia';this._requestFrame();}else this._snapMobileList();
     }
 
     _requestFrame() {
@@ -577,6 +663,7 @@
     }
 
     _onPointerDown(event) {
+      if(this.mode==='list'&&this.listLayout?.mobile){this._startMobileList(event);return;}
       if (this.mode !== 'free' || this.paused || this.pointer || !event.isPrimary || event.button !== 0) return;
       if (event.target.closest('a, input, textarea, select, [data-no-drag]')) return;
       this.velocity.x = this.velocity.y = 0;
@@ -590,6 +677,7 @@
     _onPointerMove(event) {
       const pointer = this.pointer;
       if (!pointer || event.pointerId !== pointer.id) return;
+      if(pointer.kind==='list'){this._moveMobileList(event);return;}
       if (!pointer.dragging && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) < 6) return;
       if (!pointer.dragging) {
         pointer.dragging = true;
@@ -615,6 +703,7 @@
 
     _onPointerUp(event) {
       if (!this.pointer || event.pointerId !== this.pointer.id) return;
+      if(this.pointer.kind==='list'){this._endMobileList(event);return;}
       const dragged = this.pointer.dragging;
       if (dragged) this.suppressClickUntil = performance.now() + 250;
       if (!dragged || event.timeStamp - this.pointer.time > 90 || this.reducedMotion) this.velocity.x = this.velocity.y = 0;
@@ -624,6 +713,7 @@
 
     _onPointerCancel(event) {
       if (!this.pointer || event.pointerId !== this.pointer.id) return;
+      if(this.pointer.kind==='list'){this._endMobileList(event,true);return;}
       this.velocity.x = this.velocity.y = 0;
       this._cancelPointer();
       this._requestFrame();
@@ -674,6 +764,7 @@
       if(this.mode==='list'&&!this.paused&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(event.key)){
         event.preventDefault();const last=Math.max(0,this.cards.length-1),current=Math.round(this.root.scrollTop/this.listLayout.step);
         const next=event.key==='Home'?0:event.key==='End'?last:clamp(current+(['ArrowUp','PageUp'].includes(event.key)?-1:1),0,last);
+        if(this.listLayout.mobile){this.listMotion.target=next*this.listLayout.step;this.listMotion.velocity=0;this.listMotion.phase='snap';this._requestFrame();return;}
         this.root.scrollTo({top:next*this.listLayout.step,behavior:this.reducedMotion?'instant':'smooth'});return;
       }
       if (event.target !== this.root || this.mode !== 'free' || this.paused) return;

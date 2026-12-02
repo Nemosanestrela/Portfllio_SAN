@@ -385,7 +385,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
 .viewer-zoom-button{display:none;place-items:center;flex:none;width:38px;height:38px;padding:9px;border:1px solid #333;border-radius:50%;background:#111c;color:#fff;transition:background-color .35s ease}
 .viewer-zoom-button svg{display:block;width:20px;height:20px}
 .is-image-zoomed .viewer-zoom-button .zoom-plus{opacity:0}
-.viewer-zoom-layer{position:absolute;inset:0;z-index:5;overflow:hidden;background:#000b;touch-action:none}
+.viewer-zoom-layer{position:absolute;inset:0;z-index:5;overflow:hidden;background:#000b;touch-action:none;overscroll-behavior:none;contain:layout paint}
 .viewer-zoom-layer .viewer-zoom-image{position:absolute;display:block;max-width:none;max-height:none;margin:0;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-select:none;pointer-events:none;will-change:transform}
 .is-image-zoomed .viewer-topbar::before{content:"";position:absolute;inset:0 0 -30px;z-index:-1;background:linear-gradient(#000b,transparent);pointer-events:none}
 @media(max-width:768px){.viewer-zoom-button{display:grid}.viewer-stage{touch-action:pan-y}.image-viewer .viewer-info{position:absolute;text-align:right}}
