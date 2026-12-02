@@ -20,6 +20,7 @@
       const settings = options || {};
       this.root = root;
       this.desktopLab = window.SanSiteSettings?.normalizeLab(settings.lab);
+      this.categoryIds=new Set(['all',...(settings.categories||window.SanSiteSettings.normalizeCategories()).map(item=>item.id)]);
       this.plane = root.querySelector('#galleryPlane');
       if (!this.plane) {
         this.plane = document.createElement('div');
@@ -101,11 +102,11 @@
     }
 
     setCategory(value) {
-      const next = ['all', 'brand', 'ecommerce', 'illustration'].includes(value) ? value : 'all';
+      const next = this.categoryIds.has(value) ? value : 'all';
       if (next === this.category || this.destroyed) return;
       this._cancelPointer();
       this.category = next;
-      this.filteredItems = this.items.filter(item => next === 'all' || item.category === next);
+      this.filteredItems = this.items.filter(item => next === 'all' || (item.categoryIds||[item.category]).includes(next));
       this.velocity.x = this.velocity.y = 0;
       this.motion.x = this.motion.y = 0;
       this.camera.x = this.camera.y = this.target.x = this.target.y = 0;

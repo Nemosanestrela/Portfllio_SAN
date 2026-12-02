@@ -3,7 +3,6 @@
   'use strict';
 
   const { defaults, underlines, limits, fonts, fontLimits, fontIdPattern, fontUploadPath, parseFontLink, fontFamily } = window.SanSiteSettings;
-  const categoryLabels = { brand: 'Brand', ecommerce: 'E-commerce', illustration: 'Ilustração' };
   const isLocal = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(window.location.hostname);
   const previewToken = new URLSearchParams(window.location.search).get('preview') || '';
   const isDraftPreview = isLocal && window.parent !== window && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(previewToken);
@@ -152,9 +151,11 @@
     if (!value || value.version !== 1 || !Array.isArray(value.projects) || !value.about || !value.about.photo) {
       throw new TypeError('Arquivo de conteúdo inválido.');
     }
+    const categories=window.SanSiteSettings.normalizeCategories(value.categories),categoryLabels=Object.fromEntries(categories.map(item=>[item.id,item.label]));
     const ids = new Set();
     const projects = value.projects.map((item) => {
-      if (!item || typeof item.id !== 'string' || !item.id || ids.has(item.id) || !Object.hasOwn(categoryLabels, item.category)) {
+      const categoryIds=Array.isArray(item?.categoryIds)?[...new Set(item.categoryIds)]:[item?.category];
+      if (!item || typeof item.id !== 'string' || !item.id || ids.has(item.id) || !categoryIds.length||categoryIds.some(id=>!Object.hasOwn(categoryLabels,id))) {
         throw new TypeError('Projeto inválido.');
       }
       ids.add(item.id);
@@ -165,8 +166,8 @@
       return {
         id: item.id,
         src: localImageSource(item.src),
-        category: item.category,
-        categoryLabel: plainText(item.categoryLabel, categoryLabels[item.category]),
+        category:categoryIds[0],categoryIds,
+        categoryLabel:categoryIds.map(id=>categoryLabels[id]).join(' / '),
         title,
         alt: plainText(item.alt, title),
         hidden: item.hidden === true,
@@ -189,6 +190,7 @@
     return {
       version: 1,
       revision: plainText(value.revision),
+      categories,
       projects,
       ...(value.site && typeof value.site === 'object' && !Array.isArray(value.site) ? { site: normalizeSite(value.site, ids) } : {}),
       about: {
@@ -243,6 +245,9 @@
     window.SAN_PROJECTS = content.projects.filter((project) => !project.hidden);
     window.SAN_CONTENT = content;
     window.SAN_CONTENT_REVISION = content.revision;
+    for(const group of document.querySelectorAll('.filters')){
+      const buttons=[{id:'all',label:'Todos'},...content.categories].map(category=>{const button=document.createElement('button');button.type='button';button.className='filter-button';button.dataset.filter=category.id;button.textContent=category.label;button.setAttribute('aria-pressed',String(category.id==='all'));return button;});group.replaceChildren(...buttons);
+    }
     replaceCopy('.about-copy-first', content.about.firstText);
     replaceCopy('.about-copy-last', content.about.lastText);
     for (const part of ['first','last']) {

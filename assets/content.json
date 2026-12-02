@@ -1,6 +1,24 @@
 {
   "version": 1,
-  "revision": "2026-11-28T15:03:08.786Z-fd9285cd",
+  "revision": "2026-12-02T17:35:09.262Z-eae1ff56",
+  "categories": [
+    {
+      "id": "brand",
+      "label": "Brand"
+    },
+    {
+      "id": "ecommerce",
+      "label": "E-commerce"
+    },
+    {
+      "id": "illustration",
+      "label": "Ilustração"
+    },
+    {
+      "id": "category-d74dbb2c-938d-4409-a87e-7dcf521f2296",
+      "label": "Web"
+    }
+  ],
   "projects": [
     {
       "id": "ecommerce-02",
@@ -8,22 +26,223 @@
       "alt": "Estudo digital 02",
       "width": 1920,
       "height": 1280,
-      "category": "ecommerce",
-      "categoryLabel": "E-commerce",
+      "category": "brand",
+      "categoryIds": [
+        "brand",
+        "ecommerce"
+      ],
+      "categoryLabel": "Brand / E-commerce",
       "title": "Estudo digital 02",
+      "hidden": false,
+      "locked": true,
+      "images": [
+        {
+          "src": "assets/uploads/3232-4ea295c9-7e8a-4ae7-90ff-712a15c5e09b.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/magnific_para-produzir-uma-fotografia-still-de-p-9f20f013-970f-4399-833e-9d2c51710721.png",
+          "alt": "",
+          "width": 2304,
+          "height": 1728
+        }
+      ]
+    },
+    {
+      "id": "illustration-03",
+      "src": "assets/gallery/09.jpg",
+      "alt": "Estudo autoral 03",
+      "width": 1920,
+      "height": 1280,
+      "mobile": {
+        "src": "assets/uploads/2-69838160-07f2-4f97-9433-18cadc9d5e53.png",
+        "alt": "",
+        "width": 1080,
+        "height": 1920
+      },
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce",
+        "illustration"
+      ],
+      "categoryLabel": "E-commerce / Ilustração",
+      "title": "Estudo autoral 03",
+      "hidden": false,
+      "locked": true,
+      "images": [
+        {
+          "src": "assets/uploads/logo2-d74d1a3b-1c89-4f75-8a7c-ae5ec7c6a19e.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "id": "project-c09a369c-c837-403b-a27b-f03f2f3120b2",
+      "src": "assets/uploads/wallpaper-timbra-50d8f30b-a026-4fbd-8685-54c999770160.png",
+      "alt": "Wallpaper Timbra",
+      "width": 1920,
+      "height": 1080,
+      "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
+      "categoryLabel": "Brand",
+      "title": "Wallpaper Timbra",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
+      "id": "project-d4a3fde0-f969-40e7-b087-6638bc8ea9c3",
+      "src": "assets/uploads/poster_2-fd5b494a-b18c-4e4a-ae54-60dd96c2e605.png",
+      "alt": "Lançamento nova corda Nickel + SG",
+      "width": 1080,
+      "height": 1920,
+      "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
+      "categoryLabel": "Brand",
+      "title": "SG Nickel +",
+      "hidden": false,
+      "locked": false,
+      "images": [
+        {
+          "src": "assets/uploads/e-mail-e2070969-352f-482d-bec5-46350adfd931.png",
+          "alt": "",
+          "width": 700,
+          "height": 1730
+        }
+      ]
+    },
+    {
+      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
+      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
+      "alt": "Palhetas DUNLOP",
+      "width": 1920,
+      "height": 550,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "IZZO / DUNLOP",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
+      "id": "illustration-01",
+      "src": "assets/gallery/07.jpg",
+      "alt": "Estudo autoral 01",
+      "width": 1200,
+      "height": 1800,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Estudo autoral 01",
       "hidden": false,
       "locked": true,
       "images": []
     },
     {
-      "id": "project-110daf2e-42e4-4a26-b5b9-89892c29bf9f",
-      "src": "assets/uploads/flyer_mockup_fom_capivara-c28415d3-de1b-493a-971b-6700d41b57f5.png",
-      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-      "width": 4000,
-      "height": 3000,
+      "id": "project-5fe933d8-5376-4aaa-b8ed-bb67b33088aa",
+      "src": "assets/uploads/storie_i-9d4b28ae-7183-4dd9-8a07-533730617d8e.png",
+      "alt": "Storie fsneofiuewbuiebuewbf",
+      "width": 1080,
+      "height": 1920,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "Elixir",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
+      "id": "brand-02",
+      "src": "assets/gallery/02.jpg",
+      "alt": "Estudo de identidade visual 02",
+      "width": 1920,
+      "height": 1280,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "Estudo de marca 02",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-084b6a2d-fda9-43fb-97ef-f8682176588a",
+      "src": "assets/uploads/poster-2-43470eb1-db40-4959-b9a8-2e0b780b237d.png",
+      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+      "width": 1080,
+      "height": 1920,
       "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
       "categoryLabel": "Brand",
-      "title": "FOM",
+      "title": "Timbra",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
+      "id": "project-1a08c998-5f2b-47b2-86ae-e21e4e0d188e",
+      "src": "assets/uploads/flyer_mockup-6c2311ee-eb63-4989-bca6-25870fec4b1e.png",
+      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+      "width": 1920,
+      "height": 1080,
+      "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
+      "categoryLabel": "Brand",
+      "title": "Timbra",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
+      "id": "project-fc02ad85-2587-41af-870d-bb3f04524b1a",
+      "src": "assets/uploads/banner_winner_15-_desktop-c0924b37-8531-456c-8e5f-5a73fff3ec28.png",
+      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+      "width": 1920,
+      "height": 550,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "IZZO / Winner",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
+      "id": "project-20a96908-bb22-4349-a6ac-d4c1f9386c9f",
+      "src": "assets/uploads/mes-das-criancas_entrega-no-mesmo-dia_banner_des-f52e7718-a774-4c4b-ad0d-2b5fd9a99b9b.png",
+      "alt": "Mês das crianças Entrega no mesmo dia Banner Desktop",
+      "width": 1920,
+      "height": 550,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "IZZO",
       "hidden": false,
       "locked": false,
       "images": []
@@ -35,24 +254,104 @@
       "width": 4000,
       "height": 3000,
       "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
       "categoryLabel": "Ilustração",
       "title": "SG",
       "hidden": false,
       "locked": false,
+      "images": []
+    },
+    {
+      "id": "project-572704a4-e5af-478f-bb96-fdf02957694a",
+      "src": "assets/uploads/magnific_logo-entalhado-em-madeira_afajgfyfsh-c1c391e7-e5c8-4ca3-a5e7-cb82e75036c6.png",
+      "alt": "Livro / Logo / Diagramação",
+      "width": 752,
+      "height": 1344,
+      "mobile": {
+        "src": "assets/uploads/magnific_logo-entalhado-em-madeira_kldzmxokqp-c6543abe-eff5-4976-9d65-90cd05e2a81e.png",
+        "alt": "",
+        "width": 1024,
+        "height": 1024
+      },
+      "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
+      "categoryLabel": "Brand",
+      "title": "AIYRA",
+      "hidden": false,
+      "locked": false,
       "images": [
         {
-          "src": "assets/uploads/wallpaper-timbra-414fac1d-c03b-4015-9d1e-11fa1daa01c6.png",
+          "src": "assets/uploads/4-0a549b0e-d00a-423c-ab83-a326884b2724.png",
           "alt": "",
-          "width": 1920,
-          "height": 1080,
-          "mobile": {
-            "src": "assets/uploads/wallpaper-cb12ba92-f39e-43fb-9c08-d75ae17c2e1f.png",
-            "alt": "",
-            "width": 1672,
-            "height": 941
-          }
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "src": "assets/uploads/5-7745fc85-7ea9-4524-a4e2-ab9d1c2059d7.png",
+          "alt": "",
+          "width": 1080,
+          "height": 1920
         }
       ]
+    },
+    {
+      "id": "project-110daf2e-42e4-4a26-b5b9-89892c29bf9f",
+      "src": "assets/uploads/flyer_mockup_fom_capivara-c28415d3-de1b-493a-971b-6700d41b57f5.png",
+      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+      "width": 4000,
+      "height": 3000,
+      "category": "category-d74dbb2c-938d-4409-a87e-7dcf521f2296",
+      "categoryIds": [
+        "category-d74dbb2c-938d-4409-a87e-7dcf521f2296"
+      ],
+      "categoryLabel": "Web",
+      "title": "FOM",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
+      "id": "project-b9f7525f-42d7-4b32-843e-bba86635dfa2",
+      "src": "assets/uploads/banner_cocada_zero-4adf644c-53ac-48d4-ac75-3fe61b425882.png",
+      "alt": "Banner para sitescc",
+      "width": 2560,
+      "height": 906,
+      "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
+      "categoryLabel": "Brand",
+      "title": "Cocada dos Sonhos",
+      "hidden": false,
+      "locked": false,
+      "images": [
+        {
+          "src": "assets/uploads/desktop-a1b2ca3f-cffc-4187-a47c-7ffd1c28f00d.png",
+          "alt": "",
+          "width": 2560,
+          "height": 906
+        }
+      ]
+    },
+    {
+      "id": "brand-03",
+      "src": "assets/gallery/03.jpg",
+      "alt": "Estudo de identidade visual 03",
+      "width": 1920,
+      "height": 1280,
+      "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
+      "categoryLabel": "Brand",
+      "title": "Estudo de marca 03",
+      "hidden": false,
+      "locked": false,
+      "images": []
     },
     {
       "id": "illustration-02",
@@ -61,6 +360,9 @@
       "width": 1920,
       "height": 1280,
       "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
       "categoryLabel": "Ilustração",
       "title": "Estudo autoral 02",
       "hidden": false,
@@ -81,182 +383,15 @@
       ]
     },
     {
-      "id": "project-d4a3fde0-f969-40e7-b087-6638bc8ea9c3",
-      "src": "assets/uploads/poster_2-fd5b494a-b18c-4e4a-ae54-60dd96c2e605.png",
-      "alt": "Lançamento nova corda Nickel + SG",
-      "width": 1080,
-      "height": 1920,
-      "category": "brand",
-      "categoryLabel": "Brand",
-      "title": "SG Nickel +",
-      "hidden": false,
-      "locked": false,
-      "images": [
-        {
-          "src": "assets/uploads/e-mail-e2070969-352f-482d-bec5-46350adfd931.png",
-          "alt": "",
-          "width": 700,
-          "height": 1730
-        }
-      ]
-    },
-    {
-      "id": "project-b9f7525f-42d7-4b32-843e-bba86635dfa2",
-      "src": "assets/uploads/banner_cocada_zero-4adf644c-53ac-48d4-ac75-3fe61b425882.png",
-      "alt": "Banner para sitescc",
-      "width": 2560,
-      "height": 906,
-      "category": "brand",
-      "categoryLabel": "Brand",
-      "title": "Cocada dos Sonhos",
-      "hidden": false,
-      "locked": false,
-      "images": [
-        {
-          "src": "assets/uploads/desktop-a1b2ca3f-cffc-4187-a47c-7ffd1c28f00d.png",
-          "alt": "",
-          "width": 2560,
-          "height": 906
-        }
-      ]
-    },
-    {
-      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
-      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
-      "alt": "Palhetas DUNLOP",
-      "width": 1920,
-      "height": 550,
-      "category": "ecommerce",
-      "categoryLabel": "E-commerce",
-      "title": "IZZO / DUNLOP",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "illustration-01",
-      "src": "assets/gallery/07.jpg",
-      "alt": "Estudo autoral 01",
-      "width": 1200,
-      "height": 1800,
-      "category": "illustration",
-      "categoryLabel": "Ilustração",
-      "title": "Estudo autoral 01",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-5fe933d8-5376-4aaa-b8ed-bb67b33088aa",
-      "src": "assets/uploads/storie_i-9d4b28ae-7183-4dd9-8a07-533730617d8e.png",
-      "alt": "Storie fsneofiuewbuiebuewbf",
-      "width": 1080,
-      "height": 1920,
-      "category": "ecommerce",
-      "categoryLabel": "E-commerce",
-      "title": "Elixir",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "brand-02",
-      "src": "assets/gallery/02.jpg",
-      "alt": "Estudo de identidade visual 02",
-      "width": 1920,
-      "height": 1280,
-      "category": "ecommerce",
-      "categoryLabel": "E-commerce",
-      "title": "Estudo de marca 02",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-084b6a2d-fda9-43fb-97ef-f8682176588a",
-      "src": "assets/uploads/poster-2-43470eb1-db40-4959-b9a8-2e0b780b237d.png",
-      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-      "width": 1080,
-      "height": 1920,
-      "category": "brand",
-      "categoryLabel": "Brand",
-      "title": "Timbra",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "project-1a08c998-5f2b-47b2-86ae-e21e4e0d188e",
-      "src": "assets/uploads/flyer_mockup-6c2311ee-eb63-4989-bca6-25870fec4b1e.png",
-      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-      "width": 1920,
-      "height": 1080,
-      "category": "brand",
-      "categoryLabel": "Brand",
-      "title": "Timbra",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "project-fc02ad85-2587-41af-870d-bb3f04524b1a",
-      "src": "assets/uploads/banner_winner_15-_desktop-c0924b37-8531-456c-8e5f-5a73fff3ec28.png",
-      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-      "width": 1920,
-      "height": 550,
-      "category": "ecommerce",
-      "categoryLabel": "E-commerce",
-      "title": "IZZO / Winner",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "ecommerce-03",
-      "src": "assets/gallery/06.jpg",
-      "alt": "Estudo digital 03",
-      "width": 1920,
-      "height": 1280,
-      "category": "ecommerce",
-      "categoryLabel": "E-commerce",
-      "title": "Estudo digital 03",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-20a96908-bb22-4349-a6ac-d4c1f9386c9f",
-      "src": "assets/uploads/mes-das-criancas_entrega-no-mesmo-dia_banner_des-f52e7718-a774-4c4b-ad0d-2b5fd9a99b9b.png",
-      "alt": "Mês das crianças Entrega no mesmo dia Banner Desktop",
-      "width": 1920,
-      "height": 550,
-      "category": "ecommerce",
-      "categoryLabel": "E-commerce",
-      "title": "IZZO",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "brand-03",
-      "src": "assets/gallery/03.jpg",
-      "alt": "Estudo de identidade visual 03",
-      "width": 1920,
-      "height": 1280,
-      "category": "brand",
-      "categoryLabel": "Brand",
-      "title": "Estudo de marca 03",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
       "id": "project-3e30709a-8afa-4692-9d2c-374aa506f64c",
       "src": "assets/uploads/mes-das-criancas_v2_banner_desktop-d0a62403-6864-40ec-be65-d836c07ba896.png",
       "alt": "Mês das crianças Entrega no mesmo dia Banner Desktop",
       "width": 1920,
       "height": 550,
       "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
       "categoryLabel": "E-commerce",
       "title": "IZZO",
       "hidden": false,
@@ -270,6 +405,9 @@
       "width": 1920,
       "height": 550,
       "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
       "categoryLabel": "E-commerce",
       "title": "IZZO",
       "hidden": false,
@@ -283,6 +421,9 @@
       "width": 1920,
       "height": 550,
       "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
       "categoryLabel": "E-commerce",
       "title": "IZZO",
       "hidden": false,
@@ -296,6 +437,9 @@
       "width": 720,
       "height": 2782,
       "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
       "categoryLabel": "E-commerce",
       "title": "IZZO / ERNIE BALL",
       "hidden": false,
@@ -309,6 +453,9 @@
       "width": 1920,
       "height": 1080,
       "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
       "categoryLabel": "Brand",
       "title": "XERYUS / WARNER",
       "hidden": false,
@@ -322,6 +469,9 @@
       "width": 1080,
       "height": 1350,
       "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
       "categoryLabel": "E-commerce",
       "title": "XERYUS / QUILKSILVER",
       "hidden": false,
@@ -335,6 +485,9 @@
       "width": 957,
       "height": 1418,
       "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
       "categoryLabel": "Ilustração",
       "title": "Natureza",
       "hidden": false,
@@ -348,6 +501,9 @@
       "width": 2560,
       "height": 906,
       "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
       "categoryLabel": "E-commerce",
       "title": "Elixir",
       "hidden": false,
@@ -361,6 +517,9 @@
       "width": 1920,
       "height": 1080,
       "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
       "categoryLabel": "Brand",
       "title": "Mockup feed V2",
       "hidden": false,
@@ -374,36 +533,13 @@
       "width": 2000,
       "height": 1333,
       "category": "brand",
+      "categoryIds": [
+        "brand"
+      ],
       "categoryLabel": "Brand",
       "title": "SG",
       "hidden": false,
       "locked": false,
-      "images": []
-    },
-    {
-      "id": "project-c09a369c-c837-403b-a27b-f03f2f3120b2",
-      "src": "assets/uploads/wallpaper-timbra-50d8f30b-a026-4fbd-8685-54c999770160.png",
-      "alt": "Wallpaper Timbra",
-      "width": 1920,
-      "height": 1080,
-      "category": "brand",
-      "categoryLabel": "Brand",
-      "title": "Wallpaper Timbra",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "illustration-03",
-      "src": "assets/gallery/09.jpg",
-      "alt": "Estudo autoral 03",
-      "width": 1920,
-      "height": 1280,
-      "category": "illustration",
-      "categoryLabel": "Ilustração",
-      "title": "Estudo autoral 03",
-      "hidden": false,
-      "locked": true,
       "images": []
     }
   ],
@@ -440,7 +576,7 @@
     ]
   },
   "site": {
-    "accent": "#1106ec",
+    "accent": "#71ec06",
     "typography": {
       "desktop": {
         "chrome": {
@@ -497,7 +633,7 @@
     "bodyColor": null,
     "chromeColor": "#ffffff",
     "contactColor": "#ffffff",
-    "marqueeColor": null,
+    "marqueeColor": "#1106ec",
     "fontLibrary": [],
     "chromeFont": "Anton",
     "bodyFont": "Inter",

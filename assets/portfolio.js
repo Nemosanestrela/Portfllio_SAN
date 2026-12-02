@@ -25,6 +25,7 @@
     const site = window.SAN_CONTENT?.site;
     const siteSettings = window.SanSiteSettings;
     const settings = site || siteSettings?.defaults || {};
+    const categoryIds=new Set(['all',...(window.SAN_CONTENT?.categories||siteSettings.normalizeCategories()).map(item=>item.id)]);
     const familyFor = (key, fallback) => siteSettings?.fontFamily?.(settings[key], settings.fontLibrary) || fallback;
     const bodyFamily = familyFor('bodyFont', 'Inter');
     const introMode = new URLSearchParams(location.search).get('intro') === 'swarm' ? 'swarm' : settings.intro;
@@ -388,7 +389,7 @@
     }
     $$('[data-filter]').forEach((button) => button.addEventListener('click', () => {
       const category = button.dataset.filter;
-      if (!['all', 'brand', 'ecommerce', 'illustration'].includes(category)) return;
+      if (!categoryIds.has(category)) return;
       if (category !== state.category) {
         state.category = category;
         $$('[data-filter]').forEach((other) => other.setAttribute('aria-pressed', String(other.dataset.filter === category)));
@@ -1260,6 +1261,7 @@
     if (galleryRoot && typeof window.SanGallery === 'function') {
       gallery = new window.SanGallery(galleryRoot, {
         items: projects,
+        categories:window.SAN_CONTENT?.categories,
         initialMode: state.mode,
         lab:settings.lab,
         featuredProjectId: settings.featuredProjectId,

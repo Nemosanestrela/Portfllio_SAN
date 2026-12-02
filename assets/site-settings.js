@@ -41,6 +41,17 @@
 
   const limits = Object.freeze({ contactTitle: 160, socialUrl: 2048, footerSignature: 100, underline: 12000 });
   const fonts = Object.freeze(['Anton', 'Inter']);
+  const defaultCategories=Object.freeze([{id:'brand',label:'Brand'},{id:'ecommerce',label:'E-commerce'},{id:'illustration',label:'Ilustração'}].map(Object.freeze));
+  const categoryIdPattern=/^category-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+  function normalizeCategories(value){
+    const list=defaultCategories.map(item=>({...item})),ids=new Set(list.map(item=>item.id)),labels=new Set(list.map(item=>item.label.toLocaleLowerCase('pt-BR')));
+    for(const item of Array.isArray(value)?value:[]){
+      const label=typeof item?.label==='string'?item.label.trim():'';
+      if(!categoryIdPattern.test(item?.id)||!label||label.length>60||ids.has(item.id)||labels.has(label.toLocaleLowerCase('pt-BR')))continue;
+      list.push({id:item.id,label});ids.add(item.id);labels.add(label.toLocaleLowerCase('pt-BR'));
+    }
+    return list;
+  }
   const fontLimits = Object.freeze({ count: 30, name: 80, url: 2048, bytes: 10 * 1024 * 1024 });
   const fontIdPattern = /^font-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
   const fontUploadPath = /^assets\/fonts\/uploads\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.(?:woff2?|ttf|otf)$/i;
@@ -146,7 +157,7 @@
     const schedule=()=>{if(!frame&&!dead)frame=requestAnimationFrame(sync);};const observer=new MutationObserver(records=>{if(records.some(record=>record.addedNodes.length||record.removedNodes.length))schedule();});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',schedule);mobile.addEventListener('change',schedule);document.fonts?.ready.then(schedule);sync();return {destroy(){dead=true;cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',schedule);mobile.removeEventListener('change',schedule);for(const [el,style] of originals)for(const key of ['lineHeight','letterSpacing','fontWeight'])el.style[key]=style[key];}};
   }
   const settings = Object.freeze({
-    defaults, underlines, limits, fonts, fontLimits, fontIdPattern, fontUploadPath, parseFontLink, fontFamily,textFormatting,normalizeTypography,applyTypography,normalizeLab,applyDesktopLab,
+    defaults, underlines, limits, fonts, fontLimits, fontIdPattern, fontUploadPath, parseFontLink, fontFamily,textFormatting,normalizeTypography,applyTypography,normalizeLab,applyDesktopLab,defaultCategories,categoryIdPattern,normalizeCategories,
   });
 
   if (typeof module === 'object' && module.exports) module.exports = settings;
