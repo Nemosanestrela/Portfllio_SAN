@@ -1,3 +1,71 @@
+/* Zoom integrado ao runtime principal para manter a publicação compatível. */
+(function(){
+  'use strict';
+  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+  const midpoint=touches=>({x:(touches[0].clientX+touches[1].clientX)/2,y:(touches[0].clientY+touches[1].clientY)/2});
+  const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+  window.SanViewerZoom=class {
+    constructor({viewer,stage,ready}){
+      this.viewer=viewer;this.stage=stage;this.ready=ready;this.state=null;this.candidate=null;
+      const button=this.button=document.createElement('button');button.type='button';button.className='viewer-zoom-button';button.id='viewerZoomButton';button.setAttribute('aria-label','Ampliar imagem');button.setAttribute('aria-pressed','false');
+      button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6"/><path class="zoom-plus" d="M10.5 7.5v6"/></svg>';
+      viewer.querySelector('.viewer-topbar').prepend(button);
+      button.addEventListener('click',()=>{
+        if(this.state){this.reset(true);return;}if(!this.ready()||innerWidth>768)return;
+        const source=this.visibleImage();if(!source)return;this.activate(source);const s=this.state;s.scale=2;s.x=-s.rect.width/2;s.y=-s.rect.height/2;this.paint(true);
+      });
+      viewer.addEventListener('touchstart',event=>this.start(event),{passive:false});
+      viewer.addEventListener('touchmove',event=>this.move(event),{passive:false});
+      viewer.addEventListener('touchend',event=>this.end(event),{passive:false});
+      viewer.addEventListener('touchcancel',()=>{if(this.state)this.state.gesture=null;this.candidate=null;},{passive:true});
+      viewer.addEventListener('gesturestart',event=>{if(innerWidth<=768&&this.ready()&&(this.candidate||this.state))event.preventDefault();},{passive:false});
+      this.stageLabel=stage.getAttribute('aria-label');
+    }
+    get active(){return Boolean(this.state);}
+    visibleImage(){
+      return Array.from(this.stage.querySelectorAll('#viewerImage,.viewer-project-photo img')).filter(image=>image.naturalWidth).sort((a,b)=>{
+        const score=image=>{const r=image.getBoundingClientRect();return Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))*Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left));};return score(b)-score(a);
+      })[0];
+    }
+    activate(source){
+      if(this.state||!source?.naturalWidth)return;
+      const rect=source.getBoundingClientRect(),layer=document.createElement('div'),image=source.cloneNode(false);layer.className='viewer-zoom-layer';layer.setAttribute('aria-hidden','true');image.removeAttribute('id');image.className='viewer-zoom-image';image.draggable=false;
+      Object.assign(image.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transform:'none',filter:'none',clipPath:'none',opacity:1});layer.append(image);this.viewer.append(layer);
+      this.state={rect,layer,image,scale:1,x:0,y:0,gesture:null,overflow:this.stage.style.overflowY};this.stage.style.overflowY='hidden';this.viewer.classList.add('is-image-zoomed');this.stage.setAttribute('aria-label','Imagem ampliada. Use dois dedos para ajustar o zoom e arraste para explorar.');this.button.setAttribute('aria-label','Redefinir zoom');this.button.setAttribute('aria-pressed','true');
+    }
+    start(event){
+      if(innerWidth>768||!this.ready()||event.target.closest('button,a'))return;
+      if(!this.state)this.candidate=event.target.closest('#viewerImage,.viewer-project-photo img')||this.candidate;
+      if(event.touches.length===2){
+        if(!this.state)this.activate(this.candidate);const s=this.state;if(!s)return;event.preventDefault();const center=midpoint(event.touches);
+        s.image.getAnimations().forEach(animation=>animation.cancel());s.gesture={type:'pinch',distance:distance(event.touches),scale:s.scale,anchorX:(center.x-s.rect.left-s.x)/s.scale,anchorY:(center.y-s.rect.top-s.y)/s.scale};
+      }else if(this.state&&event.touches.length===1){event.preventDefault();const s=this.state,t=event.touches[0];s.gesture={type:'pan',x:t.clientX,y:t.clientY,startX:s.x,startY:s.y};}
+    }
+    move(event){
+      const s=this.state,g=s?.gesture;if(!s||!g)return;event.preventDefault();
+      if(g.type==='pinch'&&event.touches.length===2){const center=midpoint(event.touches);s.scale=clamp(g.scale*distance(event.touches)/Math.max(1,g.distance),1,5);s.x=center.x-s.rect.left-g.anchorX*s.scale;s.y=center.y-s.rect.top-g.anchorY*s.scale;}
+      else if(g.type==='pan'&&event.touches.length===1){const t=event.touches[0];s.x=g.startX+t.clientX-g.x;s.y=g.startY+t.clientY-g.y;}
+      this.paint();
+    }
+    end(event){
+      if(!this.state){if(!event.touches.length)this.candidate=null;return;}
+      if(event.touches.length===1){this.start(event);return;}
+      this.state.gesture=null;if(this.state.scale<=1.02)this.reset(true);
+    }
+    paint(animate=false){
+      const s=this.state;if(!s)return;
+      s.x=clamp(s.x,Math.min(0,innerWidth-16-s.rect.left-s.rect.width*s.scale),0);
+      s.y=clamp(s.y,Math.min(0,innerHeight-24-s.rect.top-s.rect.height*s.scale),Math.max(0,72-s.rect.top));
+      const from=s.image.style.transform,to=`translate3d(${s.x}px,${s.y}px,0) scale(${s.scale})`;s.image.style.transform=to;
+      if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)s.image.animate([{transform:from},{transform:to}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
+    reset(animate=false){
+      const s=this.state;if(!s)return;this.state=null;this.candidate=null;this.stage.style.overflowY=s.overflow;this.viewer.classList.remove('is-image-zoomed');this.stage.setAttribute('aria-label',this.stageLabel);this.button.setAttribute('aria-label','Ampliar imagem');this.button.setAttribute('aria-pressed','false');
+      if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){s.layer.style.pointerEvents='none';s.layer.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out'}).finished.finally(()=>s.layer.remove());s.image.animate([{transform:s.image.style.transform},{transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});}else s.layer.remove();
+    }
+  };
+})();
+
 /* SAN — navegação, painéis e visualização das imagens. */
 (() => {
   'use strict';
