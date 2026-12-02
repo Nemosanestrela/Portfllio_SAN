@@ -28,7 +28,7 @@
     get active(){return Boolean(this.state);}
     visibleImage(){
       return Array.from(this.stage.querySelectorAll('#viewerImage,.viewer-project-photo img')).filter(image=>image.naturalWidth).sort((a,b)=>{
-        const score=image=>{const r=image.getBoundingClientRect();return Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))*Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left));};return score(b)-score(a);
+        const score=image=>{const r=image.getBoundingClientRect(),visible=Math.max(0,Math.min(innerHeight-24,r.bottom)-Math.max(72,r.top))*Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left)),distance=Math.abs(r.top+r.height/2-(72+innerHeight-24)/2);return visible/(1+distance/innerHeight);};return score(b)-score(a);
       })[0];
     }
     activate(source){
@@ -41,7 +41,7 @@
       this.viewer.classList.add('is-image-zoomed');this.stage.setAttribute('aria-label','Imagem ampliada. Use dois dedos para ajustar o zoom e arraste para explorar.');this.button.setAttribute('aria-label','Redefinir zoom');this.button.setAttribute('aria-pressed','true');
     }
     pair(touches,gesture){
-      const all=Array.from(touches);if(gesture?.ids){const pair=gesture.ids.map(id=>all.find(t=>t.identifier===id));if(pair.every(Boolean))return pair;}return all.slice(0,2);
+      const all=Array.from(touches);if(gesture?.ids?.every(id=>id!==undefined)&&new Set(gesture.ids).size===2){const pair=gesture.ids.map(id=>all.find(t=>t.identifier===id));if(pair.every(Boolean))return pair;}return all.slice(0,2);
     }
     rebase(touches,time){
       const s=this.state;s.phase='idle';s.target=null;s.velocity={scale:0,x:0,y:0};
@@ -52,7 +52,7 @@
     start(event){
       if(innerWidth>768||!this.ready()||event.target.closest('button,a'))return;
       if(!this.state&&event.touches.length===1)this.candidate=event.target.closest('#viewerImage,.viewer-project-photo img');
-      if(!this.state&&event.touches.length>=2)this.activate(this.candidate);
+      if(!this.state&&event.touches.length>=2)this.activate(this.candidate||event.target.closest('#viewerImage,.viewer-project-photo img'));
       if(!this.state)return;if(event.cancelable)event.preventDefault();this.rebase(event.touches,event.timeStamp);
     }
     move(event){
