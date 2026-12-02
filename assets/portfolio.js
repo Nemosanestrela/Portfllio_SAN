@@ -795,6 +795,7 @@
       const token = lightbox.token;
       cancelImageAnimation();
       viewer.classList.remove('is-closing', 'is-open');
+      viewer.classList.toggle('is-stack-viewer',galleryRoot.classList.contains('is-list'));
       restoreSource();
       lightbox.returnFocus = document.activeElement;
       lightbox.open = true;

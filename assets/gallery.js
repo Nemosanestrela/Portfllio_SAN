@@ -413,7 +413,7 @@
       const height=Math.min(Math.min(baseWidth/(mobile?1.35:1.6),available)*1.15*(mobile?1.5:1)*1.4,Math.max(160,this.height-(mobile?180:140)))*(mobile?1:.8);
       const previousLayout=this.listLayout,previousMotion=this.listMotion;
       const previousProgress=previousMotion&&previousLayout?previousMotion.position/previousLayout.step:null;
-      this.listLayout={width,height,x:(this.width-width)/2,y:Math.max(72,(this.height-height)/2),step:mobile?Math.max(320,height*.9):Math.max(360,this.height*1.12),peek:(mobile?18*.91:24)*1.15,mobile};
+      this.listLayout={width,height,x:(this.width-width)/2,y:Math.max(72,(this.height-height)/2),step:mobile?Math.max(320,height*.9):Math.max(360,this.height*1.12),peek:(mobile?18*.91*.9:24)*1.15,mobile};
       this.root.style.touchAction=mobile?'none':'pan-y';
       this.root.style.overflowY=mobile?'hidden':'';
       this.root.removeEventListener('wheel',this.handleWheel);if(mobile)this.root.addEventListener('wheel',this.handleWheel,{passive:false});
@@ -424,7 +424,7 @@
       }
       if(mobile){
         const ratio=previousLayout?this.listLayout.step/previousLayout.step:1;
-        this.listMotion=previousMotion?{...previousMotion,position:previousProgress*this.listLayout.step,velocity:previousMotion.velocity*ratio,target:previousMotion.target===null?null:previousMotion.target*ratio}:{position:this.root.scrollTop,velocity:0,phase:'idle',target:null};
+        this.listMotion=previousMotion?{...previousMotion,position:previousProgress*this.listLayout.step,velocity:previousMotion.velocity*ratio,target:previousMotion.target===null?null:previousMotion.target*ratio,dragTarget:Number.isFinite(previousMotion.dragTarget)?previousMotion.dragTarget*ratio:null}:{position:this.root.scrollTop,velocity:0,phase:'idle',target:null};
         if(this.pointer?.kind==='list'){this.pointer.startPosition*=ratio;this.pointer.samples.forEach(sample=>sample.position*=ratio);}
         this._writeListPosition();
       }else{this.listMotion=null;this.listProgress=clamp(this.root.scrollTop/this.listLayout.step,0,Math.max(0,this.cards.length-1));}
@@ -442,13 +442,15 @@
         const delay=mobile?.015:.18,travel=mobile?.785:.62;
         const depth=future>=1?future:1-smooth((1-future-delay)/travel);
         const lift=distance<0?smooth((exit-delay)/travel)+(mobile?.2*smooth((exit-.8)/.35):0):0;
-        const scale=1-Math.min(depth,3)*.035;
-        const offset=depth*(peek+height*.035)-lift*(height+peek*2);
+        const shrink=mobile?.05:.035,sizeDepth=Math.min(depth,3);
+        const scale=1-sizeDepth*shrink;
+        const offset=depth*peek+sizeDepth*height*shrink-lift*(height+peek*2);
         const visibility=visible?'visible':'hidden';if(card.button.style.visibility!==visibility)card.button.style.visibility=visibility;
         const tabIndex=visible?0:-1;if(card.button.tabIndex!==tabIndex)card.button.tabIndex=tabIndex;
         const pointerEvents=visible&&exit<.8?'auto':'none';if(card.button.style.pointerEvents!==pointerEvents)card.button.style.pointerEvents=pointerEvents;
         if(!visible)continue;
         if(card.requestedSource!==card.source)this._loadCardImage(card,card.source);
+        card.button.style.setProperty('--stack-shade',(Math.min(depth,1)*.28+clamp(depth-1,0,2)*.08).toFixed(4));
         card.button.style.opacity=String((1-smooth((exit-.8)/(mobile?.35:.2)))*(1-smooth((future-2)/1.2)));
         card.button.style.transform=`translate3d(${x.toFixed(3)}px,${(scroll+y+offset+edge).toFixed(3)}px,0) scale(${scale.toFixed(5)})`;
       }
@@ -486,18 +488,24 @@
       const max=Math.max(0,this.cards.length-1)*this.listLayout.step;
       if(!this.pointer&&this.reducedMotion&&motion.phase!=='idle'){motion.position=motion.target??clamp(Math.round(motion.position/this.listLayout.step)*this.listLayout.step,0,max);motion.velocity=0;motion.phase='idle';}
       const snapping=motion.phase==='snap';
+      const tracking=this.pointer?.kind==='list'&&this.pointer.dragging&&Number.isFinite(motion.dragTarget);
+      if(tracking){
+        if(this.reducedMotion){motion.position=motion.dragTarget;motion.velocity=0;}
+        else{const frequency=.055,difference=motion.position-motion.dragTarget,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);motion.position=motion.dragTarget+(difference+c*dt)*decay;motion.velocity=(motion.velocity-frequency*c*dt)*decay;}
+        if(Math.abs(motion.position-motion.dragTarget)<.04&&Math.abs(motion.velocity)<.002){motion.position=motion.dragTarget;motion.velocity=0;}
+      }
       if(!this.pointer&&motion.phase==='inertia'){
         const decay=Math.exp(-dt/400);motion.position+=motion.velocity*400*(1-decay);motion.velocity*=decay;
         if(motion.position<0||motion.position>max){motion.target=clamp(motion.position,0,max);motion.phase='snap';}
         else if(Math.abs(motion.velocity)<.12)this._snapMobileList();
       }
       if(!this.pointer&&snapping){
-        const frequency=.0105,difference=motion.position-motion.target,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);
+        const frequency=.0095,difference=motion.position-motion.target,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);
         motion.position=motion.target+(difference+c*dt)*decay;motion.velocity=(motion.velocity-frequency*c*dt)*decay;
         if(Math.abs(motion.position-motion.target)<.08&&Math.abs(motion.velocity)<.002){motion.position=motion.target;motion.velocity=0;motion.phase='idle';}
       }
       this._writeListPosition();this._renderList();
-      if(!this.pointer&&motion.phase!=='idle')this._requestFrame();else this.lastFrame=0;
+      if(tracking&&(Math.abs(motion.position-motion.dragTarget)>.04||Math.abs(motion.velocity)>.002)||!this.pointer&&motion.phase!=='idle')this._requestFrame();else this.lastFrame=0;
     }
 
     _startMobileList(event){
@@ -507,6 +515,7 @@
       this.root.scrollTo({top:this.root.scrollTop,behavior:'instant'});
       // Catch the image where it was painted, using this touch as the new origin.
       if(Number.isFinite(this.listDrawPosition))motion.position=this.listDrawPosition;
+      motion.dragTarget=motion.position;
       this.pointer={kind:'list',id:event.pointerId,startY:event.clientY,startPosition:motion.position,y:event.clientY,time:event.timeStamp,dragging:false,interrupted:motion.phase!=='idle',samples:[{position:motion.position,time:event.timeStamp}]};
       motion.velocity=0;motion.phase='idle';motion.target=null;
       window.addEventListener('pointermove',this.handlePointerMove,{passive:false});window.addEventListener('pointerup',this.handlePointerUp);window.addEventListener('pointercancel',this.handlePointerCancel);
@@ -518,8 +527,8 @@
       if(!pointer.dragging){pointer.dragging=true;this.root.setPointerCapture(event.pointerId);this._markInteracted();}
       if(event.cancelable)event.preventDefault();
       const max=Math.max(0,this.cards.length-1)*this.listLayout.step,raw=pointer.startPosition+(pointer.startY-event.clientY)*.7;
-      motion.position=raw<0?-60*Math.log1p(-raw/180):raw>max?max+60*Math.log1p((raw-max)/180):raw;
-      pointer.samples.push({position:motion.position,time:event.timeStamp});pointer.samples=pointer.samples.filter(sample=>event.timeStamp-sample.time<100).slice(-8);
+      motion.dragTarget=raw<0?-60*Math.log1p(-raw/180):raw>max?max+60*Math.log1p((raw-max)/180):raw;
+      pointer.samples.push({position:motion.dragTarget,time:event.timeStamp});pointer.samples=pointer.samples.filter(sample=>event.timeStamp-sample.time<100).slice(-8);
       pointer.y=event.clientY;pointer.time=event.timeStamp;this._requestFrame();
     }
 

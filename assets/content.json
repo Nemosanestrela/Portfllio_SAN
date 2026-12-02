@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-02T18:30:44.826Z-17c17074",
+  "revision": "2026-12-02T21:46:49.857Z-a5333ac7",
   "categories": [
     {
       "id": "brand",
@@ -26,11 +26,14 @@
       "alt": "Palhetas DUNLOP",
       "width": 1920,
       "height": 550,
-      "category": "ecommerce",
+      "category": "brand",
       "categoryIds": [
-        "ecommerce"
+        "brand",
+        "ecommerce",
+        "illustration",
+        "category-d74dbb2c-938d-4409-a87e-7dcf521f2296"
       ],
-      "categoryLabel": "E-commerce",
+      "categoryLabel": "Brand / E-commerce / Ilustração / Web",
       "title": "IZZO / DUNLOP",
       "hidden": false,
       "locked": false,
@@ -647,7 +650,7 @@
     "headerFade": true,
     "footerBlur": true,
     "footerFade": true,
-    "intro": "smooth",
+    "intro": "swarm",
     "textSpeed": "normal",
     "galleryMode": "free",
     "featuredProjectId": null,
