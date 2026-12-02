@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-02T17:35:09.262Z-eae1ff56",
+  "revision": "2026-12-02T17:37:26.868Z-3aa811c8",
   "categories": [
     {
       "id": "brand",
@@ -576,7 +576,7 @@
     ]
   },
   "site": {
-    "accent": "#71ec06",
+    "accent": "#1106ec",
     "typography": {
       "desktop": {
         "chrome": {
@@ -633,7 +633,7 @@
     "bodyColor": null,
     "chromeColor": "#ffffff",
     "contactColor": "#ffffff",
-    "marqueeColor": "#1106ec",
+    "marqueeColor": null,
     "fontLibrary": [],
     "chromeFont": "Anton",
     "bodyFont": "Inter",
@@ -647,10 +647,10 @@
     "headerFade": true,
     "footerBlur": true,
     "footerFade": true,
-    "intro": "swarm",
-    "textSpeed": "slow",
+    "intro": "smooth",
+    "textSpeed": "normal",
     "galleryMode": "free",
-    "featuredProjectId": "project-d4a3fde0-f969-40e7-b087-6638bc8ea9c3",
+    "featuredProjectId": null,
     "contactTitle": "TEM ALGUM PROJETO LEGAL?\nME MANDA UM OI!",
     "contactAlign": "center",
     "contactUnderline": "ME MANDA UM OI",
