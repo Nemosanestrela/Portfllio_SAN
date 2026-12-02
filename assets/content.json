@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-02T17:37:26.868Z-3aa811c8",
+  "revision": "2026-12-02T18:09:21.045Z-62473776",
   "categories": [
     {
       "id": "brand",
@@ -51,34 +51,20 @@
       ]
     },
     {
-      "id": "illustration-03",
-      "src": "assets/gallery/09.jpg",
-      "alt": "Estudo autoral 03",
+      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
+      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
+      "alt": "Palhetas DUNLOP",
       "width": 1920,
-      "height": 1280,
-      "mobile": {
-        "src": "assets/uploads/2-69838160-07f2-4f97-9433-18cadc9d5e53.png",
-        "alt": "",
-        "width": 1080,
-        "height": 1920
-      },
+      "height": 550,
       "category": "ecommerce",
       "categoryIds": [
-        "ecommerce",
-        "illustration"
+        "ecommerce"
       ],
-      "categoryLabel": "E-commerce / Ilustração",
-      "title": "Estudo autoral 03",
+      "categoryLabel": "E-commerce",
+      "title": "IZZO / DUNLOP",
       "hidden": false,
-      "locked": true,
-      "images": [
-        {
-          "src": "assets/uploads/logo2-d74d1a3b-1c89-4f75-8a7c-ae5ec7c6a19e.png",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        }
-      ]
+      "locked": false,
+      "images": []
     },
     {
       "id": "project-c09a369c-c837-403b-a27b-f03f2f3120b2",
@@ -118,38 +104,6 @@
           "height": 1730
         }
       ]
-    },
-    {
-      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
-      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
-      "alt": "Palhetas DUNLOP",
-      "width": 1920,
-      "height": 550,
-      "category": "ecommerce",
-      "categoryIds": [
-        "ecommerce"
-      ],
-      "categoryLabel": "E-commerce",
-      "title": "IZZO / DUNLOP",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "illustration-01",
-      "src": "assets/gallery/07.jpg",
-      "alt": "Estudo autoral 01",
-      "width": 1200,
-      "height": 1800,
-      "category": "illustration",
-      "categoryIds": [
-        "illustration"
-      ],
-      "categoryLabel": "Ilustração",
-      "title": "Estudo autoral 01",
-      "hidden": false,
-      "locked": true,
-      "images": []
     },
     {
       "id": "project-5fe933d8-5376-4aaa-b8ed-bb67b33088aa",
@@ -200,6 +154,22 @@
       "images": []
     },
     {
+      "id": "project-0709f4fb-ea5c-4edb-bb33-d83dd3c53a9b",
+      "src": "assets/uploads/desktop__v2_izzo-4b770e54-d69b-4696-b221-6f1be5021def.png",
+      "alt": "Banner sitecdsvvf fdv",
+      "width": 2560,
+      "height": 906,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "Elixir",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
+    {
       "id": "project-1a08c998-5f2b-47b2-86ae-e21e4e0d188e",
       "src": "assets/uploads/flyer_mockup-6c2311ee-eb63-4989-bca6-25870fec4b1e.png",
       "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
@@ -245,6 +215,22 @@
       "title": "IZZO",
       "hidden": false,
       "locked": false,
+      "images": []
+    },
+    {
+      "id": "illustration-01",
+      "src": "assets/gallery/07.jpg",
+      "alt": "Estudo autoral 01",
+      "width": 1200,
+      "height": 1800,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Estudo autoral 01",
+      "hidden": false,
+      "locked": true,
       "images": []
     },
     {
@@ -447,6 +433,36 @@
       "images": []
     },
     {
+      "id": "illustration-03",
+      "src": "assets/gallery/09.jpg",
+      "alt": "Estudo autoral 03",
+      "width": 1920,
+      "height": 1280,
+      "mobile": {
+        "src": "assets/uploads/2-69838160-07f2-4f97-9433-18cadc9d5e53.png",
+        "alt": "",
+        "width": 1080,
+        "height": 1920
+      },
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce",
+        "illustration"
+      ],
+      "categoryLabel": "E-commerce / Ilustração",
+      "title": "Estudo autoral 03",
+      "hidden": false,
+      "locked": true,
+      "images": [
+        {
+          "src": "assets/uploads/logo2-d74d1a3b-1c89-4f75-8a7c-ae5ec7c6a19e.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
       "id": "project-99214a2c-dcfc-41a0-bc4c-10b91ead6d75",
       "src": "assets/uploads/capa_warner-be5c75a6-7450-4a5a-80b0-9e5dbf6318b0.png",
       "alt": "XERYUS / WARNER",
@@ -490,22 +506,6 @@
       ],
       "categoryLabel": "Ilustração",
       "title": "Natureza",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "project-0709f4fb-ea5c-4edb-bb33-d83dd3c53a9b",
-      "src": "assets/uploads/desktop__v2_izzo-4b770e54-d69b-4696-b221-6f1be5021def.png",
-      "alt": "Banner sitecdsvvf fdv",
-      "width": 2560,
-      "height": 906,
-      "category": "ecommerce",
-      "categoryIds": [
-        "ecommerce"
-      ],
-      "categoryLabel": "E-commerce",
-      "title": "Elixir",
       "hidden": false,
       "locked": false,
       "images": []

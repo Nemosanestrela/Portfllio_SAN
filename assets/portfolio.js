@@ -30,7 +30,7 @@
     const bodyFamily = familyFor('bodyFont', 'Inter');
     const introMode = new URLSearchParams(location.search).get('intro') === 'swarm' ? 'swarm' : settings.intro;
     const panelClosures = new Map();
-    const state = { view: null, category: 'all', mode: settings.galleryMode === 'grid' ? 'grid' : 'free', menuOpen: false, filtersOpen: false, interacted: false };
+    const state = { view: null, category: 'all', mode: ['grid','list'].includes(settings.galleryMode) ? settings.galleryMode : 'free', menuOpen: false, filtersOpen: false, interacted: false };
     let gallery = null;
     let resizeFrame = 0;
     let panelFocusFrame = 0;
@@ -399,7 +399,7 @@
     }));
     $$('[data-gallery-mode]').forEach((button) => button.addEventListener('click', () => {
       const mode = button.dataset.galleryMode;
-      if (!['free', 'grid'].includes(mode) || mode === state.mode) return;
+      if (!['free', 'grid', 'list'].includes(mode) || mode === state.mode) return;
       state.mode = mode;
       $$('[data-gallery-mode]').forEach((other) => other.setAttribute('aria-pressed', String(other.dataset.galleryMode === mode)));
       if (gallery) gallery.setMode(mode);

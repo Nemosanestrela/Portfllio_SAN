@@ -57,6 +57,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .gallery-viewport.is-grid{overflow-x:hidden;overflow-y:auto;touch-action:pan-y;cursor:auto;scrollbar-width:thin;scrollbar-color:#444 transparent}
 .is-grid .gallery-plane{position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--card-width,299px)),var(--card-width,299px)));justify-content:center;gap:67.2px 44.8px;max-width:1500px;margin:0 auto;padding:192px var(--gutter) 180px}
 .is-grid .gallery-card{position:relative;inset:auto;width:100%;transform:none;visibility:visible;will-change:auto}
+.card-list-arrow{display:none}
+.gallery-viewport.is-list{overflow-x:hidden;overflow-y:auto;touch-action:pan-y;cursor:auto;scrollbar-width:none}
+.gallery-viewport.is-list::-webkit-scrollbar{display:none}
+.is-list .gallery-plane{position:relative;inset:auto;display:flex;flex-direction:column;max-width:1280px;margin:0 auto;padding:196px var(--gutter) 180px}
+.is-list .gallery-card{position:relative;inset:auto;display:grid;grid-template-columns:96px minmax(0,1fr) 28px;align-items:center;gap:32px;width:100%;padding:20px 0;border-bottom:1px solid #ffffff20;transform:none;visibility:visible;will-change:auto;text-align:left}
+.is-list .gallery-card-media{width:96px;aspect-ratio:1;border-radius:min(var(--radius),14px)}
+.is-list .gallery-card img{border-radius:inherit}
+.is-list .gallery-card-caption{flex-direction:column-reverse;gap:10px;min-width:0;padding:0}
+.is-list .card-title{font-size:clamp(16px,1.7vw,25px);font-weight:500;overflow-wrap:anywhere}
+.is-list .card-category{line-height:1.6}
+.is-list .card-list-arrow{display:block;font:400 25px/1 Inter,sans-serif;color:var(--chrome-color,#fff);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.is-list .gallery-card:not(.is-locked):hover .card-list-arrow{transform:translate(3px,-3px)}
+.is-list .card-lock-message{font-size:10px;padding:8px}
+@media(max-width:599px){.is-list .gallery-plane{padding-top:172px;padding-bottom:150px}.is-list .gallery-card{grid-template-columns:64px minmax(0,1fr) 20px;gap:18px;padding:18px 0}.is-list .gallery-card-media{width:64px}.is-list .card-title{font-size:15px}.is-list .card-category{font-size:8px;letter-spacing:.08em}.is-list .card-list-arrow{font-size:20px}.is-list .card-lock-message{font-size:8px}}
 .filter-bar{position:fixed;top:133px;left:var(--gutter);z-index:145;max-width:calc(100% - 2*var(--gutter));pointer-events:none}
 .filter-disclosure{position:relative;width:44px;height:44px;pointer-events:auto}
 .filter-toggle,.filter-options{border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}

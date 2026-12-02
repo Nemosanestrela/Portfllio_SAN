@@ -86,7 +86,7 @@
       footerFade: toggle('footerFade'),
       intro: choice('intro', ['smooth', 'swarm', 'none']),
       textSpeed: choice('textSpeed', ['fast', 'normal', 'slow']),
-      galleryMode: choice('galleryMode', ['free', 'grid']),
+      galleryMode: choice('galleryMode', ['free', 'grid', 'list']),
       featuredProjectId: ids.has(value.featuredProjectId) ? value.featuredProjectId : null,
       contactTitle: plainText(value.contactTitle).trim().slice(0, limits.contactTitle) || defaults.contactTitle,
       contactAlign: choice('contactAlign', ['left','center','right','justify-left','justify-right']),

@@ -33,7 +33,7 @@
       this.onOpen = typeof settings.onOpen === 'function' ? settings.onOpen : function () {};
       this.onChange = typeof settings.onChange === 'function' ? settings.onChange : function () {};
       this.category = 'all';
-      this.mode = settings.initialMode === 'grid' ? 'grid' : 'free';
+      this.mode = ['grid','list'].includes(settings.initialMode) ? settings.initialMode : 'free';
       this.interacted = false;
       this.paused = false;
       this.destroyed = false;
@@ -88,7 +88,8 @@
       document.addEventListener('visibilitychange', this.handleVisibility);
       this.motionQuery.addEventListener('change', this.handleMotionChange);
       this.root.classList.toggle('is-grid', this.mode === 'grid');
-      this.root.style.touchAction = this.mode === 'grid' ? 'pan-y' : 'none';
+      this.root.classList.toggle('is-list', this.mode === 'list');
+      this.root.style.touchAction = this.mode !== 'free' ? 'pan-y' : 'none';
       this.resizeObserver = new ResizeObserver(() => this._layout());
       this.resizeObserver.observe(this.root);
       this._layout(true);
@@ -118,7 +119,7 @@
     }
 
     setMode(value) {
-      const next = value === 'grid' ? 'grid' : 'free';
+      const next = ['grid','list'].includes(value) ? value : 'free';
       if (next === this.mode || this.destroyed) return;
       this._cancelPointer();
       this._stopFrame();
@@ -127,10 +128,11 @@
       this.target.x = this.camera.x;
       this.target.y = this.camera.y;
       this.mode = next;
-      if (next === 'grid') this.root.removeEventListener('wheel', this.handleWheel);
+      if (next !== 'free') this.root.removeEventListener('wheel', this.handleWheel);
       else this.root.addEventListener('wheel', this.handleWheel, { passive: false });
       this.root.classList.toggle('is-grid', next === 'grid');
-      this.root.style.touchAction = next === 'grid' ? 'pan-y' : 'none';
+      this.root.classList.toggle('is-list', next === 'list');
+      this.root.style.touchAction = next !== 'free' ? 'pan-y' : 'none';
       this.root.scrollTop = 0;
       this._layout(true);
       this._notify();
@@ -185,7 +187,7 @@
       this.root.removeEventListener('dragstart', this.handleDragStart);
       document.removeEventListener('visibilitychange', this.handleVisibility);
       this.motionQuery.removeEventListener('change', this.handleMotionChange);
-      this.root.classList.remove('is-grid', 'is-dragging');
+      this.root.classList.remove('is-grid', 'is-list', 'is-dragging');
       this.root.style.touchAction = this.originalTouchAction;
       this.root.style.removeProperty('--card-width');
       this.plane.style.removeProperty('--mobile-grid-card-width');
@@ -218,7 +220,7 @@
         ? Math.max(height, window.screen.height)
         : height;
       const canKeepCards = !force && width <= 768 && width === this.width && pixelRatio === this.pixelRatio &&
-        (this.mode === 'grid' || Math.ceil(poolHeight / this.spacingY) + 4 === this.rows);
+        (this.mode !== 'free' || Math.ceil(poolHeight / this.spacingY) + 4 === this.rows);
       if (canKeepCards) {
         const offsetY = (height - this.height) / 2;
         this.height = height;
@@ -277,7 +279,7 @@
       const image = document.createElement('img');
       image.draggable = false;
       image.decoding = 'async';
-      image.loading = this.mode === 'grid' ? 'lazy' : 'eager';
+      image.loading = this.mode !== 'free' ? 'lazy' : 'eager';
       const lockMessage = document.createElement('span');
       lockMessage.className = 'card-lock-message';
       lockMessage.setAttribute('aria-hidden', 'true');
@@ -292,7 +294,8 @@
       const title = document.createElement('span');
       title.className = 'card-title';
       caption.append(category, title);
-      button.append(media, caption);
+      const arrow=document.createElement('span');arrow.className='card-list-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
+      button.append(media, caption, arrow);
       const card = { button, media, image, lockMessage, category, title, item: null, source: null, requestedSource: null, column: null, row: null, x: 0, y: 0, vx: 0, vy: 0, width: this.cardWidth, height: this.cardHeight, scale: 1, imageVersion: 0, rotation: 0, visible: false };
       this.cardRecords.set(button, card);
       if (item) {
@@ -317,7 +320,7 @@
       card.lockMessage.hidden = !locked;
       const source = window.SanResponsiveImage.select(item);
       card.source = source.src;
-      if (this.mode === 'grid') this._loadCardImage(card, source.src);
+      if (this.mode !== 'free') this._loadCardImage(card, source.src);
       card.image.alt = source.alt || item.title || 'Imagem do projeto';
       card.image.width = source.width || 1080;
       card.image.height = source.height || 1340;
@@ -328,7 +331,7 @@
     _loadCardImage(card, source) {
       const image = card.image;
       card.requestedSource = source;
-      if (this.mode === 'grid') {
+      if (this.mode !== 'free') {
         image.src = source;
         return;
       }
@@ -359,10 +362,10 @@
       this.cards = [];
       this.cardRecords = new WeakMap();
       const fragment = document.createDocumentFragment();
-      const gridItems = this.mode === 'grid' ? this.filteredItems.slice() : null;
+      const gridItems = this.mode !== 'free' ? this.filteredItems.slice() : null;
       const featuredIndex = gridItems?.indexOf(this.featuredProject) ?? -1;
       if (featuredIndex > 0) gridItems.unshift(...gridItems.splice(featuredIndex, 1));
-      const count = !this.filteredItems.length ? 0 : this.mode === 'grid' ? this.filteredItems.length : this.columns * this.rows;
+      const count = !this.filteredItems.length ? 0 : this.mode !== 'free' ? this.filteredItems.length : this.columns * this.rows;
       for (let index = 0; index < count; index++) {
         const card = this._makeCard(gridItems?.[index] || null);
         if (this.mode === 'free') {
