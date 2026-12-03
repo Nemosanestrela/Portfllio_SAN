@@ -841,7 +841,10 @@
       concealSource(card);
       if(galleryRoot.classList.contains('is-list')){
         const caption=card?.button.querySelector('.gallery-card-caption');
-        if(caption){stackCaption={element:caption,opacity:caption.style.opacity};caption.style.opacity='0';}
+        if(caption){
+          const opacity=getComputedStyle(caption).opacity;stackCaption={element:caption,opacity:caption.style.opacity};caption.style.opacity='0';
+          if(!reducedMotion.matches)stackCaptionMotion=caption.animate([{opacity},{opacity:0}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+        }
       }
       syncGalleryAvailability();
       void viewer.offsetWidth;

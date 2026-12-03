@@ -22,6 +22,9 @@
       this.pending = new Map();
       this.sequence = 0;
       this.worker = null;
+      this.queue = [];
+      this.active = false;
+      this.disposed = false;
       if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return;
       const workerMain = () => {
         const queue = []; let active = 0;
@@ -34,12 +37,12 @@
             bitmap = await createImageBitmap(blob, { resizeWidth: size, resizeQuality: 'high' });
             const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
             canvas.getContext('2d').drawImage(bitmap, 0, 0);
-            const preview = await canvas.convertToBlob({ type: 'image/webp', quality: .9 });
+            const preview = await canvas.convertToBlob({ type: 'image/png' });
             postMessage({ id, preview });
           } catch (_) { postMessage({ id }); }
           finally { bitmap?.close(); active--; drain(); }
         };
-        const drain = () => { while (active < 2 && queue.length) { active++; run(queue.shift()); } };
+        const drain = () => { if (!active && queue.length) { active++; run(queue.shift()); } };
         onmessage = ({ data }) => { queue.push(data); drain(); };
       };
       const url = URL.createObjectURL(new Blob(['(' + workerMain.toString() + ')()'], { type: 'text/javascript' }));
@@ -50,24 +53,46 @@
           this.pending.delete(data.id);
           request.resolve(data.preview ? URL.createObjectURL(data.preview) : request.source);
         };
-        this.worker.onerror = () => this._stopWorker();
+        this.worker.onerror = event => { event.preventDefault(); this._stopWorker(); };
       } catch (_) { this.worker = null; }
       finally { URL.revokeObjectURL(url); }
     }
     get(source, width, originalWidth) {
       const size = Math.min(960, Math.ceil(width * Math.min(window.devicePixelRatio || 1, 3) / 160) * 160);
-      if (!this.worker || originalWidth <= size || /\.gif(?:[?#]|$)/i.test(source)) return Promise.resolve(source);
+      if (this.disposed || originalWidth <= size * 1.25 || /\.gif(?:[?#]|$)/i.test(source)) return Promise.resolve(source);
       const key = source + ':' + size;
       if (!this.entries.has(key)) {
         const id = ++this.sequence;
         const entry = { url: null };
         entry.promise = new Promise(resolve => {
-          this.pending.set(id, { resolve, source });
-          this.worker.postMessage({ id, source: new URL(source, document.baseURI).href, size });
+          if(this.worker){
+            this.pending.set(id, { resolve, source });
+            this.worker.postMessage({ id, source: new URL(source, document.baseURI).href, size });
+          }else{this.queue.push({resolve,source,size});this._drain();}
         }).then(url => { entry.url = url; return url; });
         this.entries.set(key, entry);
       }
       return this.entries.get(key).promise;
+    }
+    async _drain() {
+      // Safari without worker canvases still gets shared, smaller textures. Decode
+      // one source at a time, then yield the encoding instead of blocking a drag.
+      if(this.active||this.disposed||!this.queue.length)return;
+      this.active=true;
+      const {resolve,source,size}=this.queue.shift(),image=new Image(),canvas=document.createElement('canvas');
+      image.decoding='async';
+      let url=source;
+      try{
+        await new Promise((loaded,failed)=>{image.onload=loaded;image.onerror=failed;image.src=source;});
+        if(image.decode)await image.decode();
+        if(!this.disposed){
+          canvas.width=size;canvas.height=Math.max(1,Math.round(image.naturalHeight*size/image.naturalWidth));
+          canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+          const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
+          if(blob&&!this.disposed)url=URL.createObjectURL(blob);
+        }
+      }catch(_){/* A preview failure must never prevent opening the original. */}
+      finally{image.onload=image.onerror=null;image.src='';canvas.width=canvas.height=1;resolve(url);this.active=false;this._drain();}
     }
     _stopWorker() {
       this.worker?.terminate(); this.worker = null;
@@ -75,7 +100,10 @@
       this.pending.clear();
     }
     destroy() {
+      this.disposed = true;
       this._stopWorker();
+      for(const request of this.queue)request.resolve(request.source);
+      this.queue.length=0;
       for (const entry of this.entries.values()) if (entry.url?.startsWith('blob:')) URL.revokeObjectURL(entry.url);
       this.entries.clear();
     }
@@ -436,20 +464,21 @@
         card.button.style.removeProperty('opacity');
         image.onload = image.onerror = null;
       };
-      image.onload = reveal;
-      image.onerror = () => {
+      const failed = () => {
         if (this.destroyed || version !== card.imageVersion) return;
         card.button.style.removeProperty('opacity');
         image.onload = image.onerror = null;
       };
       const assign = url => {
         if (this.destroyed || version !== card.imageVersion || !card.button.isConnected) return;
+        image.onload = reveal;
+        image.onerror = failed;
         image.src = url;
         if (image.complete && image.naturalWidth) reveal();
       };
-      if (this.width <= 768 && !this.reducedMotion) {
+      if (this.width <= 768) {
         this.mobilePreviews ||= new MobilePreviews();
-        this.mobilePreviews.get(source, card.width, image.width).then(assign);
+        this.mobilePreviews.get(source, Math.max(card.width,this.cardWidth*1.4), Number(image.getAttribute('width'))).then(assign);
       } else assign(source);
     }
 
@@ -704,6 +733,13 @@
           }
           const x = worldX - this.camera.x + this.width / 2 - card.width / 2;
           const y = worldY - this.camera.y + this.height / 2 - card.height / 2;
+          if(mobile&&!card.visible&&(x>this.width+preloadX||x+card.width<-preloadX||y>this.height+preloadY||y+card.height<-preloadY)){
+            // Far recycled cells have no visible spring to simulate. Restart them
+            // in the preload margin, well before they can enter the screen.
+            card.x=x;card.y=y;card.vx=card.vy=card.rotation=0;
+            if(fresh){card.button.style.visibility='hidden';card.button.tabIndex=-1;}
+            continue;
+          }
           const previousX = card.x;
           const previousY = card.y;
           const distance = Math.hypot(worldX - this.focus.x, worldY - this.focus.y);
@@ -720,11 +756,13 @@
             const decay = Math.exp(-damping * angularFrequency * delta);
             const frequency = angularFrequency * Math.sqrt(1 - damping * damping);
             const sine = Math.sin(frequency * delta), cosine = Math.cos(frequency * delta);
-            for (const [axis, velocity] of [['x', 'vx'], ['y', 'vy']]) {
-              const target = axis === 'x' ? x : y, difference = card[axis] - target, speed = card[velocity];
-              card[axis] = target + decay * (difference * cosine + (speed + damping * angularFrequency * difference) / frequency * sine);
-              card[velocity] = decay * (speed * cosine - (damping * angularFrequency * speed + angularFrequency * angularFrequency * difference) / frequency * sine);
-            }
+            const b = decay * sine / frequency, a = decay * cosine + damping * angularFrequency * b;
+            const c = -angularFrequency * angularFrequency * b, d = decay * cosine - damping * angularFrequency * b;
+            const dx = card.x - x, dy = card.y - y;
+            card.x = x + a * dx + b * card.vx;
+            card.y = y + a * dy + b * card.vy;
+            card.vx = c * dx + d * card.vx;
+            card.vy = c * dy + d * card.vy;
           } else {
             // Substeps keep the damped spring stable on low-refresh and temporarily busy devices.
             const steps = Math.ceil(delta / 8);
