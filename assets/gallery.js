@@ -14,6 +14,73 @@
     return result | 0;
   };
 
+  // Keep large originals out of mobile compositing textures. Resize static previews off
+  // the main thread, share them between recycled cells, and keep GIFs animated.
+  class MobilePreviews {
+    constructor() {
+      this.entries = new Map();
+      this.pending = new Map();
+      this.sequence = 0;
+      this.worker = null;
+      if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return;
+      const workerMain = () => {
+        const queue = []; let active = 0;
+        const run = async ({ id, source, size }) => {
+          let bitmap;
+          try {
+            const response = await fetch(source); if (!response.ok) throw new Error('preview');
+            const blob = await response.blob();
+            if (!/image\/(png|jpeg|webp)/.test(blob.type)) throw new Error('animated or unsupported');
+            bitmap = await createImageBitmap(blob, { resizeWidth: size, resizeQuality: 'high' });
+            const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+            canvas.getContext('2d').drawImage(bitmap, 0, 0);
+            const preview = await canvas.convertToBlob({ type: 'image/webp', quality: .9 });
+            postMessage({ id, preview });
+          } catch (_) { postMessage({ id }); }
+          finally { bitmap?.close(); active--; drain(); }
+        };
+        const drain = () => { while (active < 2 && queue.length) { active++; run(queue.shift()); } };
+        onmessage = ({ data }) => { queue.push(data); drain(); };
+      };
+      const url = URL.createObjectURL(new Blob(['(' + workerMain.toString() + ')()'], { type: 'text/javascript' }));
+      try {
+        this.worker = new Worker(url);
+        this.worker.onmessage = ({ data }) => {
+          const request = this.pending.get(data.id); if (!request) return;
+          this.pending.delete(data.id);
+          request.resolve(data.preview ? URL.createObjectURL(data.preview) : request.source);
+        };
+        this.worker.onerror = () => this._stopWorker();
+      } catch (_) { this.worker = null; }
+      finally { URL.revokeObjectURL(url); }
+    }
+    get(source, width, originalWidth) {
+      const size = Math.min(960, Math.ceil(width * Math.min(window.devicePixelRatio || 1, 3) / 160) * 160);
+      if (!this.worker || originalWidth <= size || /\.gif(?:[?#]|$)/i.test(source)) return Promise.resolve(source);
+      const key = source + ':' + size;
+      if (!this.entries.has(key)) {
+        const id = ++this.sequence;
+        const entry = { url: null };
+        entry.promise = new Promise(resolve => {
+          this.pending.set(id, { resolve, source });
+          this.worker.postMessage({ id, source: new URL(source, document.baseURI).href, size });
+        }).then(url => { entry.url = url; return url; });
+        this.entries.set(key, entry);
+      }
+      return this.entries.get(key).promise;
+    }
+    _stopWorker() {
+      this.worker?.terminate(); this.worker = null;
+      for (const request of this.pending.values()) request.resolve(request.source);
+      this.pending.clear();
+    }
+    destroy() {
+      this._stopWorker();
+      for (const entry of this.entries.values()) if (entry.url?.startsWith('blob:')) URL.revokeObjectURL(entry.url);
+      this.entries.clear();
+    }
+  }
+
   class SanGallery {
     constructor(root, options) {
       if (!(root instanceof HTMLElement)) throw new TypeError('A galeria precisa de um elemento raiz.');
@@ -48,6 +115,7 @@
       this.focus = { x: 0, y: 0 };
       this.cards = [];
       this.cardRecords = new WeakMap();
+      this.mobilePreviews = null;
       this.width = 0;
       this.height = 0;
       this.pixelRatio = window.devicePixelRatio || 1;
@@ -194,6 +262,7 @@
       this.destroyed = true;
       this._cancelPointer();
       this._stopFrame();
+      this.mobilePreviews?.destroy();
       this.resizeObserver.disconnect();
       this.root.removeEventListener('pointerdown', this.handlePointerDown);
       this.root.removeEventListener('click', this.handleClick);
@@ -373,8 +442,15 @@
         card.button.style.removeProperty('opacity');
         image.onload = image.onerror = null;
       };
-      image.src = source;
-      if (image.complete && image.naturalWidth) reveal();
+      const assign = url => {
+        if (this.destroyed || version !== card.imageVersion || !card.button.isConnected) return;
+        image.src = url;
+        if (image.complete && image.naturalWidth) reveal();
+      };
+      if (this.width <= 768 && !this.reducedMotion) {
+        this.mobilePreviews ||= new MobilePreviews();
+        this.mobilePreviews.get(source, card.width, image.width).then(assign);
+      } else assign(source);
     }
 
     _buildCards() {
@@ -408,7 +484,7 @@
     _layoutList() {
       const mobile=this.width<600,header=document.querySelector('.site-header'),gutter=header?parseFloat(getComputedStyle(header).left)||24:24;
       const baseWidth=Math.max(160,Math.min(1100,this.width-gutter*2));
-      const width=Math.min(baseWidth*1.15*1.22,this.width-24)*(mobile?1:.8);
+      const width=Math.min(baseWidth*1.15*1.22,this.width-24)*(mobile?1:.8)*.95;
       const top=mobile?172:190,bottom=mobile?120:130,available=Math.max(160,this.height-top-bottom);
       const height=Math.min(Math.min(baseWidth/(mobile?1.35:1.6),available)*1.15*(mobile?1.5:1)*1.4,Math.max(160,this.height-(mobile?180:140)))*(mobile?1:.8);
       const previousLayout=this.listLayout,previousMotion=this.listMotion;
@@ -463,7 +539,7 @@
       // Exponential following is stable with elapsed time, including slower WebKit frames.
       const delta=this.lastFrame?clamp(time-this.lastFrame,1,250):16.667;this.lastFrame=time;
       const target=clamp(this.root.scrollTop/this.listLayout.step,0,Math.max(0,this.cards.length-1));
-      this.listProgress+=(target-this.listProgress)*(this.reducedMotion?1:1-Math.exp(-delta/(this.listLayout.mobile?100:70)));
+      this.listProgress+=(target-this.listProgress)*(this.reducedMotion?1:1-Math.exp(-delta/60));
       const moving=Math.abs(target-this.listProgress)>.0005;
       if(!moving)this.listProgress=target;
       this._renderList();if(moving)this._requestFrame();else this.lastFrame=0;
@@ -491,16 +567,16 @@
       const tracking=this.pointer?.kind==='list'&&this.pointer.dragging&&Number.isFinite(motion.dragTarget);
       if(tracking){
         if(this.reducedMotion){motion.position=motion.dragTarget;motion.velocity=0;}
-        else{const frequency=.055,difference=motion.position-motion.dragTarget,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);motion.position=motion.dragTarget+(difference+c*dt)*decay;motion.velocity=(motion.velocity-frequency*c*dt)*decay;}
+        else{const frequency=.06,difference=motion.position-motion.dragTarget,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);motion.position=motion.dragTarget+(difference+c*dt)*decay;motion.velocity=(motion.velocity-frequency*c*dt)*decay;}
         if(Math.abs(motion.position-motion.dragTarget)<.04&&Math.abs(motion.velocity)<.002){motion.position=motion.dragTarget;motion.velocity=0;}
       }
       if(!this.pointer&&motion.phase==='inertia'){
-        const decay=Math.exp(-dt/400);motion.position+=motion.velocity*400*(1-decay);motion.velocity*=decay;
+        const decay=Math.exp(-dt/360);motion.position+=motion.velocity*360*(1-decay);motion.velocity*=decay;
         if(motion.position<0||motion.position>max){motion.target=clamp(motion.position,0,max);motion.phase='snap';}
         else if(Math.abs(motion.velocity)<.12)this._snapMobileList();
       }
       if(!this.pointer&&snapping){
-        const frequency=.0095,difference=motion.position-motion.target,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);
+        const frequency=.0105,difference=motion.position-motion.target,c=motion.velocity+frequency*difference,decay=Math.exp(-frequency*dt);
         motion.position=motion.target+(difference+c*dt)*decay;motion.velocity=(motion.velocity-frequency*c*dt)*decay;
         if(Math.abs(motion.position-motion.target)<.08&&Math.abs(motion.velocity)<.002){motion.position=motion.target;motion.velocity=0;motion.phase='idle';}
       }
@@ -516,7 +592,9 @@
       // Catch the image where it was painted, using this touch as the new origin.
       if(Number.isFinite(this.listDrawPosition))motion.position=this.listDrawPosition;
       motion.dragTarget=motion.position;
-      this.pointer={kind:'list',id:event.pointerId,startY:event.clientY,startPosition:motion.position,y:event.clientY,time:event.timeStamp,dragging:false,interrupted:motion.phase!=='idle',samples:[{position:motion.position,time:event.timeStamp}]};
+      const settled=motion.phase==='idle'||motion.phase==='snap'&&Math.abs(motion.position-motion.target)<1&&Math.abs(motion.velocity)<.02;
+      if(settled){if(motion.phase==='snap'){motion.position=motion.target;this._writeListPosition();}motion.phase='idle';this.suppressClickUntil=0;}
+      this.pointer={kind:'list',id:event.pointerId,startY:event.clientY,startPosition:motion.position,y:event.clientY,time:event.timeStamp,dragging:false,interrupted:!settled,samples:[{position:motion.position,time:event.timeStamp}]};
       motion.velocity=0;motion.phase='idle';motion.target=null;
       window.addEventListener('pointermove',this.handlePointerMove,{passive:false});window.addEventListener('pointerup',this.handlePointerUp);window.addEventListener('pointercancel',this.handlePointerCancel);
     }
@@ -538,6 +616,7 @@
       motion.velocity=!cancel&&!this.reducedMotion&&pointer.dragging&&event.timeStamp-pointer.time<80&&elapsed>0?clamp((last.position-first.position)/elapsed,-3.8,3.8):0;
       if(pointer.dragging||pointer.interrupted)this.suppressClickUntil=performance.now()+350;
       this._cancelPointer();
+      if(!pointer.dragging&&!pointer.interrupted){motion.velocity=0;motion.phase='idle';return;}
       const max=Math.max(0,this.cards.length-1)*this.listLayout.step;
       if(Math.abs(motion.velocity)>=.35&&motion.position>=0&&motion.position<=max){motion.phase='inertia';this._requestFrame();}else this._snapMobileList();
     }
@@ -556,13 +635,14 @@
     _tick(time) {
       this.frame = 0;
       if (this.paused || this.destroyed || document.hidden || this.mode !== 'free') return;
-      const delta = this.lastFrame ? clamp(time - this.lastFrame, 1, 48) : 16.667;
+      const delta = this.lastFrame ? clamp(time - this.lastFrame, 1, this.width <= 768 ? 100 : 48) : 16.667;
       this.lastFrame = time;
       let moving = false;
       if (!this.pointer && !this.reducedMotion) {
         const decay = Math.exp(-delta / 360);
-        this.target.x += this.velocity.x * delta;
-        this.target.y += this.velocity.y * delta;
+        const travel = this.width <= 768 ? 360 * (1 - decay) : delta;
+        this.target.x += this.velocity.x * travel;
+        this.target.y += this.velocity.y * travel;
         this.velocity.x *= decay;
         this.velocity.y *= decay;
         if (Math.abs(this.velocity.x) < 0.006) this.velocity.x = 0;
@@ -634,6 +714,17 @@
             card.x = x;
             card.y = y;
             card.vx = card.vy = 0;
+          } else if (mobile) {
+            // Closed-form spring: the same trajectory at 30/60/120 Hz and after a
+            // slow image frame, without accumulating substep error or extra momentum.
+            const decay = Math.exp(-damping * angularFrequency * delta);
+            const frequency = angularFrequency * Math.sqrt(1 - damping * damping);
+            const sine = Math.sin(frequency * delta), cosine = Math.cos(frequency * delta);
+            for (const [axis, velocity] of [['x', 'vx'], ['y', 'vy']]) {
+              const target = axis === 'x' ? x : y, difference = card[axis] - target, speed = card[velocity];
+              card[axis] = target + decay * (difference * cosine + (speed + damping * angularFrequency * difference) / frequency * sine);
+              card[velocity] = decay * (speed * cosine - (damping * angularFrequency * speed + angularFrequency * angularFrequency * difference) / frequency * sine);
+            }
           } else {
             // Substeps keep the damped spring stable on low-refresh and temporarily busy devices.
             const steps = Math.ceil(delta / 8);
@@ -646,8 +737,14 @@
             }
           }
           // Bound the trailing displacement so fast, reversing gestures keep neighboring cards apart.
-          card.x = clamp(card.x, x - this.gapX * 0.3, x + this.gapX * 0.3);
-          card.y = clamp(card.y, y - this.gapY * 0.3, y + this.gapY * 0.3);
+          const boundedX = clamp(card.x, x - this.gapX * 0.3, x + this.gapX * 0.3);
+          const boundedY = clamp(card.y, y - this.gapY * 0.3, y + this.gapY * 0.3);
+          if (mobile) {
+            if (boundedX !== card.x) card.vx = 0;
+            if (boundedY !== card.y) card.vy = 0;
+          }
+          card.x = boundedX;
+          card.y = boundedY;
           if (Math.abs(card.x - x) < 0.025 && Math.abs(card.vx) < 0.002) {
             card.x = x;
             card.vx = 0;

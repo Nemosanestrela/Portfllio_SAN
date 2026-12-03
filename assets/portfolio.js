@@ -273,6 +273,7 @@
     };
     const viewerZoom=new window.SanViewerZoom({viewer,stage:viewerStage,ready:()=>lightbox.open&&!lightbox.closing&&!lightbox.animation});
     let viewerMetadataMotion=null;
+    let stackCaption=null,stackCaptionMotion=null;
 
     const focusable = (root) => $$('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])', root)
       .filter((element) => !element.closest('[hidden], [inert]') && element.getClientRects().length > 0);
@@ -559,6 +560,16 @@
       lightbox.sourceImage = null;
       lightbox.sourceVisibility = '';
     }
+    function restoreStackCaption(animate=false) {
+      stackCaptionMotion?.cancel();stackCaptionMotion=null;
+      if(!stackCaption)return;
+      const {element,opacity}=stackCaption;stackCaption=null;
+      element.style.opacity=opacity;
+      if(animate&&element.isConnected&&galleryRoot.classList.contains('is-list')&&!reducedMotion.matches){
+        const motion=stackCaptionMotion=element.animate([{opacity:0,transform:'translateY(8px)'},{opacity:getComputedStyle(element).opacity,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+        motion.finished.then(()=>{if(stackCaptionMotion===motion){motion.cancel();stackCaptionMotion=null;}}).catch(()=>{});
+      }
+    }
     function concealSource(card) {
       restoreSource();
       if (card && card.image) {
@@ -797,6 +808,7 @@
       viewer.classList.remove('is-closing', 'is-open');
       viewer.classList.toggle('is-stack-viewer',galleryRoot.classList.contains('is-list'));
       restoreSource();
+      restoreStackCaption();
       lightbox.returnFocus = document.activeElement;
       lightbox.open = true;
       lightbox.closing = false;
@@ -827,6 +839,10 @@
         }
       }
       concealSource(card);
+      if(galleryRoot.classList.contains('is-list')){
+        const caption=card?.button.querySelector('.gallery-card-caption');
+        if(caption){stackCaption={element:caption,opacity:caption.style.opacity};caption.style.opacity='0';}
+      }
       syncGalleryAvailability();
       void viewer.offsetWidth;
       viewer.classList.add('is-open');
@@ -850,11 +866,12 @@
       }
     }
 
-    function finishViewerClose(restoreFocus) {
+    function finishViewerClose(restoreFocus,animateCaption=true) {
       viewerZoom.reset();
       setViewerDescriptionOpen(false);
       cancelImageAnimation();
       restoreSource();
+      restoreStackCaption(animateCaption&&state.view==='projects');
       viewer.hidden = true;
       viewerMetadataMotion?.cancel();viewerMetadataMotion=null;
       viewer.inert = true;
@@ -877,7 +894,7 @@
       if (!lightbox.open || !viewer) return;
       viewerZoom.reset(!immediate);
       if (lightbox.closing) {
-        if (immediate) { ++lightbox.token; finishViewerClose(restoreFocus); }
+        if (immediate) { ++lightbox.token; finishViewerClose(restoreFocus,false); }
         return;
       }
       if (!fromHistory && history.state?.sanProject === String(lightbox.item?.id)) {
@@ -900,7 +917,7 @@
       const currentRadius = parseFloat(getComputedStyle(viewerImage).borderTopLeftRadius);
       cancelImageAnimation();
       if (immediate || reducedMotion.matches) {
-        finishViewerClose(restoreFocus);
+        finishViewerClose(restoreFocus,false);
         return;
       }
       syncGalleryAvailability();

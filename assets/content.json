@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-03T11:28:38.093Z-1be93c98",
+  "revision": "2026-12-03T11:47:35.415Z-8ce33c1c",
   "categories": [
     {
       "id": "brand",
@@ -29,11 +29,9 @@
       "category": "brand",
       "categoryIds": [
         "brand",
-        "ecommerce",
-        "illustration",
         "category-d74dbb2c-938d-4409-a87e-7dcf521f2296"
       ],
-      "categoryLabel": "Brand / E-commerce / Ilustração / Web",
+      "categoryLabel": "Brand / Web",
       "title": "IZZO / DUNLOP",
       "hidden": false,
       "locked": false,
