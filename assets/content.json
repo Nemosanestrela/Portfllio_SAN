@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-02T21:46:49.857Z-a5333ac7",
+  "revision": "2026-12-03T11:28:38.093Z-1be93c98",
   "categories": [
     {
       "id": "brand",
@@ -651,7 +651,7 @@
     "footerBlur": true,
     "footerFade": true,
     "intro": "swarm",
-    "textSpeed": "normal",
+    "textSpeed": "slow",
     "galleryMode": "free",
     "featuredProjectId": null,
     "contactTitle": "TEM ALGUM PROJETO LEGAL?\nME MANDA UM OI!",
