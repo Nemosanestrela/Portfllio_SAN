@@ -399,7 +399,14 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
 .image-viewer.has-project-images .viewer-topbar::before,.image-viewer.is-image-zoomed .viewer-topbar::before{--edge-direction:to bottom;top:0;bottom:auto}
 .image-viewer.has-project-images .viewer-bottom::before,.image-viewer.is-image-zoomed .viewer-bottom::before{--edge-direction:to top;top:auto;bottom:calc(-1 * max(24px,env(safe-area-inset-bottom)))}
 .is-list .gallery-card-caption{background:none;isolation:isolate}
-.is-list .gallery-card-caption::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(to bottom,#0009 0%,#0007 15%,#0005 32%,#0003 52%,#0001 75%,transparent 100%);mask-image:linear-gradient(to bottom,var(--edge-mask-stops));-webkit-mask-image:linear-gradient(to bottom,var(--edge-mask-stops))}
+.is-list .gallery-card-caption::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(to bottom,#0009 0%,#0007 15%,#0005 32%,#0003 52%,#0001 75%,transparent 100%);mask-image:linear-gradient(to bottom,var(--edge-mask-stops));-webkit-mask-image:linear-gradient(to bottom,var(--edge-mask-stops));opacity:1;transition:opacity .9s cubic-bezier(.3,0,.25,1)}
+.is-list .gallery-card-caption.is-viewer-covered::before{opacity:0;transition:none}
+.image-viewer.is-stack-viewer.is-closing::before,.image-viewer.is-stack-viewer.is-closing::after{content:"";position:absolute;left:0;right:0;height:var(--edge-fade-height);z-index:2;pointer-events:none;opacity:1;background:linear-gradient(var(--edge-direction),var(--edge-fade-stops));mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));-webkit-mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));animation:viewer-return-edges var(--viewer-return-duration,.4s) ease-in-out both}
+.image-viewer.is-stack-viewer.is-closing::before{top:0;--edge-direction:to bottom}
+.image-viewer.is-stack-viewer.is-closing::after{bottom:0;--edge-direction:to top}
+.no-header-fade .image-viewer.is-stack-viewer.is-closing::before,.no-footer-fade .image-viewer.is-stack-viewer.is-closing::after{background:none}
+.no-header-blur .image-viewer.is-stack-viewer.is-closing::before,.no-footer-blur .image-viewer.is-stack-viewer.is-closing::after{backdrop-filter:none;-webkit-backdrop-filter:none}
+@keyframes viewer-return-edges{from{opacity:0}to{opacity:1}}
 .mobile-nav,.filter-toggle,.filter-options,.viewer-description-panel{background:var(--soft-glass-bg);backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur))}
 .viewer-description-toggle:hover{background:var(--soft-glass-bg)}
 .viewer-backdrop{backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur))}

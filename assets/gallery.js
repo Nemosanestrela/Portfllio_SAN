@@ -58,6 +58,8 @@
       this.pointer = null;
       this.suppressClickUntil = 0;
       this.camera = { x: 0, y: 0 };
+      this.cameraSpring={x:{position:0,velocity:0},y:{position:0,velocity:0}};
+      this.freeFollowFrequency=.08;
       this.target = { x: 0, y: 0 };
       this.velocity = { x: 0, y: 0 };
       this.motion = { x: 0, y: 0 };
@@ -100,6 +102,7 @@
         this.reducedMotion = event.matches;
         this.velocity.x = this.velocity.y = 0;
         this.motion.x = this.motion.y = 0;
+        this._resetCameraVelocity();
         this.camera.x = this.target.x;
         this.camera.y = this.target.y;
         this._requestFrame();
@@ -135,6 +138,7 @@
       this.filteredItems = this.items.filter(item => next === 'all' || (item.categoryIds||[item.category]).includes(next));
       this.velocity.x = this.velocity.y = 0;
       this.motion.x = this.motion.y = 0;
+      this._resetCameraVelocity();
       this.camera.x = this.camera.y = this.target.x = this.target.y = 0;
       this.focus.x = this.focus.y = 0;
       this.listMotion=null;
@@ -151,6 +155,7 @@
       this._stopFrame();
       this.velocity.x = this.velocity.y = 0;
       this.motion.x = this.motion.y = 0;
+      this._resetCameraVelocity();
       this.target.x = this.camera.x;
       this.target.y = this.camera.y;
       this.mode = next;
@@ -175,7 +180,8 @@
         this._cancelPointer();
         this.velocity.x = this.velocity.y = 0;
         this.motion.x = this.motion.y = 0;
-        for (const card of this.cards) {card.vx=card.vy=0;if(card.stackMotion)card.stackMotion.velocity=0;}
+        this._resetCameraVelocity();
+        for (const card of this.cards) {card.vx=card.vy=0;if(card.stackMotion)card.stackMotion.velocity=0;if(card.elastic)card.elastic.x.velocity=card.elastic.y.velocity=0;}
         this.target.x = this.camera.x;
         this.target.y = this.camera.y;
         this._stopFrame();
@@ -616,15 +622,20 @@
       this.lastFrame = 0;
     }
 
+    _resetCameraVelocity(){
+      this.cameraSpring.x.velocity=this.cameraSpring.y.velocity=0;
+      this.freeFollowFrequency=.08;
+    }
+
     _tick(time) {
       this.frame = 0;
       if (this.paused || this.destroyed || document.hidden || this.mode !== 'free') return;
-      const delta = this.lastFrame ? clamp(time - this.lastFrame, 1, this.width <= 768 ? 100 : 48) : 16.667;
+      const delta = this.lastFrame ? clamp(time - this.lastFrame, 1, 100) : 16.667;
       this.lastFrame = time;
       let moving = false;
       if (!this.pointer && !this.reducedMotion) {
         const decay = Math.exp(-delta / 360);
-        const travel = this.width <= 768 ? 360 * (1 - decay) : delta;
+        const travel = 360 * (1 - decay);
         this.target.x += this.velocity.x * travel;
         this.target.y += this.velocity.y * travel;
         this.velocity.x *= decay;
@@ -635,11 +646,17 @@
       }
       const previousX = this.camera.x;
       const previousY = this.camera.y;
-      const follow = this.reducedMotion ? 1 : 1 - Math.exp(-delta / (this.pointer ? 18 : 50));
-      this.camera.x += (this.target.x - this.camera.x) * follow;
-      this.camera.y += (this.target.y - this.camera.y) * follow;
-      if (Math.abs(this.target.x - this.camera.x) < 0.02) this.camera.x = this.target.x;
-      if (Math.abs(this.target.y - this.camera.y) < 0.02) this.camera.y = this.target.y;
+      // Releasing changes the damping gradually; it never replaces the camera's
+      // painted velocity with a different interpolation curve.
+      this.freeFollowFrequency+=((this.pointer?.08:.034)-this.freeFollowFrequency)*(1-Math.exp(-delta/140));
+      for(const axis of ['x','y']){
+        const state=this.cameraSpring[axis];state.position=this.camera[axis];
+        if(this.reducedMotion){state.position=this.target[axis];state.velocity=0;}
+        else spring(state,this.target[axis],this.freeFollowFrequency,1,delta);
+        if(Math.abs(state.position-this.target[axis])<.02&&Math.abs(state.velocity)<.002){state.position=this.target[axis];state.velocity=0;}
+        this.camera[axis]=state.position;
+        moving=Math.abs(state.velocity)>.002||moving;
+      }
       const motionFollow = this.reducedMotion ? 1 : 1 - Math.exp(-delta / 65);
       const motionX = this.reducedMotion ? 0 : clamp((this.camera.x - previousX) / delta, -4, 4);
       const motionY = this.reducedMotion ? 0 : clamp((this.camera.y - previousY) / delta, -4, 4);
@@ -691,7 +708,7 @@
           if(mobile&&!card.visible&&(x>this.width+preloadX||x+card.width<-preloadX||y>this.height+preloadY||y+card.height<-preloadY)){
             // Far recycled cells have no visible spring to simulate. Restart them
             // in the preload margin, well before they can enter the screen.
-            card.x=x;card.y=y;card.vx=card.vy=card.rotation=0;
+            card.x=x;card.y=y;card.vx=card.vy=card.rotation=0;card.elastic=null;
             if(fresh){card.button.style.visibility='hidden';card.button.tabIndex=-1;}
             continue;
           }
@@ -699,53 +716,23 @@
           const previousY = card.y;
           const distance = Math.hypot(worldX - this.focus.x, worldY - this.focus.y);
           const distanceFactor = clamp(distance / Math.max(this.width, this.height, this.spacingX * 1.5), 0, 1);
-          const angularFrequency = 1 / (22 + distanceFactor * 90);
-          const damping = 0.79;
-          if (fresh || immediate || this.reducedMotion) {
-            card.x = x;
-            card.y = y;
-            card.vx = card.vy = 0;
-          } else if (mobile) {
-            // Closed-form spring: the same trajectory at 30/60/120 Hz and after a
-            // slow image frame, without accumulating substep error or extra momentum.
-            const decay = Math.exp(-damping * angularFrequency * delta);
-            const frequency = angularFrequency * Math.sqrt(1 - damping * damping);
-            const sine = Math.sin(frequency * delta), cosine = Math.cos(frequency * delta);
-            const b = decay * sine / frequency, a = decay * cosine + damping * angularFrequency * b;
-            const c = -angularFrequency * angularFrequency * b, d = decay * cosine - damping * angularFrequency * b;
-            const dx = card.x - x, dy = card.y - y;
-            card.x = x + a * dx + b * card.vx;
-            card.y = y + a * dy + b * card.vy;
-            card.vx = c * dx + d * card.vx;
-            card.vy = c * dy + d * card.vy;
-          } else {
-            // Substeps keep the damped spring stable on low-refresh and temporarily busy devices.
-            const steps = Math.ceil(delta / 8);
-            const step = delta / steps;
-            for (let index = 0; index < steps; index++) {
-              card.vx += ((x - card.x) * angularFrequency * angularFrequency - 2 * damping * angularFrequency * card.vx) * step;
-              card.vy += ((y - card.y) * angularFrequency * angularFrequency - 2 * damping * angularFrequency * card.vy) * step;
-              card.x += card.vx * step;
-              card.y += card.vy * step;
+          // Camera translation and elastic offsets have separate owners. Bound
+          // the spring's destination softly, never the painted card position.
+          const lagTime=16+distanceFactor*34,frequency=1/(40+distanceFactor*50);
+          const limitX=this.gapX*.27,limitY=this.gapY*.27;
+          const offsetX=limitX*Math.tanh(this.motion.x*lagTime/limitX);
+          const offsetY=limitY*Math.tanh(this.motion.y*lagTime/limitY);
+          if(fresh||immediate||this.reducedMotion||!card.elastic)card.elastic={x:{position:0,velocity:0},y:{position:0,velocity:0}};
+          else{
+            spring(card.elastic.x,offsetX,frequency,.98,delta);
+            spring(card.elastic.y,offsetY,frequency,.98,delta);
+            for(const [axis,target]of [['x',offsetX],['y',offsetY]]){
+              const state=card.elastic[axis];
+              if(Math.abs(state.position-target)<.025&&Math.abs(state.velocity)<.002){state.position=target;state.velocity=0;}
             }
           }
-          // Bound the trailing displacement so fast, reversing gestures keep neighboring cards apart.
-          const boundedX = clamp(card.x, x - this.gapX * 0.3, x + this.gapX * 0.3);
-          const boundedY = clamp(card.y, y - this.gapY * 0.3, y + this.gapY * 0.3);
-          if (mobile) {
-            if (boundedX !== card.x) card.vx = 0;
-            if (boundedY !== card.y) card.vy = 0;
-          }
-          card.x = boundedX;
-          card.y = boundedY;
-          if (Math.abs(card.x - x) < 0.025 && Math.abs(card.vx) < 0.002) {
-            card.x = x;
-            card.vx = 0;
-          }
-          if (Math.abs(card.y - y) < 0.025 && Math.abs(card.vy) < 0.002) {
-            card.y = y;
-            card.vy = 0;
-          }
+          card.x=x+card.elastic.x.position;card.y=y+card.elastic.y.position;
+          card.vx=card.elastic.x.velocity;card.vy=card.elastic.y.velocity;
           const speedX = fresh || immediate ? 0 : (card.x - previousX) / delta;
           const speedY = fresh || immediate ? 0 : (card.y - previousY) / delta;
           const resting = card.x === x && card.y === y && !card.vx && !card.vy && this.camera.x === this.target.x && this.camera.y === this.target.y;
@@ -777,6 +764,8 @@
       if (this.mode !== 'free' || this.paused || this.pointer || !event.isPrimary || event.button !== 0) return;
       if (event.target.closest('a, input, textarea, select, [data-no-drag]')) return;
       this.velocity.x = this.velocity.y = 0;
+      this.target.x=this.camera.x;this.target.y=this.camera.y;
+      this._resetCameraVelocity();
       this._setFocus(event.clientX, event.clientY);
       this.pointer = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, time: event.timeStamp, dragging: false };
       window.addEventListener('pointermove', this.handlePointerMove, { passive: false });

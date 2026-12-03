@@ -273,7 +273,7 @@
     };
     const viewerZoom=new window.SanViewerZoom({viewer,stage:viewerStage,ready:()=>lightbox.open&&!lightbox.closing&&!lightbox.animation});
     let viewerMetadataMotion=null;
-    let stackCaption=null,stackCaptionMotion=null;
+    let stackCaption=null,stackCaptionMotions=[];
 
     const focusable = (root) => $$('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])', root)
       .filter((element) => !element.closest('[hidden], [inert]') && element.getClientRects().length > 0);
@@ -561,13 +561,17 @@
       lightbox.sourceVisibility = '';
     }
     function restoreStackCaption(animate=false) {
-      stackCaptionMotion?.cancel();stackCaptionMotion=null;
+      stackCaptionMotions.forEach(motion=>motion.cancel());stackCaptionMotions=[];
       if(!stackCaption)return;
-      const {element,opacity}=stackCaption;stackCaption=null;
-      element.style.opacity=opacity;
-      if(animate&&element.isConnected&&galleryRoot.classList.contains('is-list')&&!reducedMotion.matches){
-        const motion=stackCaptionMotion=element.animate([{opacity:0,transform:'translateY(8px)'},{opacity:getComputedStyle(element).opacity,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
-        motion.finished.then(()=>{if(stackCaptionMotion===motion){motion.cancel();stackCaptionMotion=null;}}).catch(()=>{});
+      const {element,labels}=stackCaption;stackCaption=null;
+      element.classList.remove('is-viewer-covered');
+      for(const {label,opacity}of labels){
+        label.style.opacity=opacity;
+        if(animate&&label.isConnected&&galleryRoot.classList.contains('is-list')&&!reducedMotion.matches){
+          const motion=label.animate([{opacity:0,transform:'translateY(8px)'},{opacity:getComputedStyle(label).opacity,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+          stackCaptionMotions.push(motion);
+          motion.finished.then(()=>{motion.cancel();stackCaptionMotions=stackCaptionMotions.filter(item=>item!==motion);}).catch(()=>{});
+        }
       }
     }
     function concealSource(card) {
@@ -842,8 +846,12 @@
       if(galleryRoot.classList.contains('is-list')){
         const caption=card?.button.querySelector('.gallery-card-caption');
         if(caption){
-          const opacity=getComputedStyle(caption).opacity;stackCaption={element:caption,opacity:caption.style.opacity};caption.style.opacity='0';
-          if(!reducedMotion.matches)stackCaptionMotion=caption.animate([{opacity},{opacity:0}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+          const labels=[...caption.querySelectorAll('.card-title,.card-category')].map(label=>({label,opacity:label.style.opacity}));
+          stackCaption={element:caption,labels};caption.classList.add('is-viewer-covered');
+          for(const {label}of labels){
+            const opacity=getComputedStyle(label).opacity;label.style.opacity='0';
+            if(!reducedMotion.matches)stackCaptionMotions.push(label.animate([{opacity},{opacity:0}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
+          }
         }
       }
       syncGalleryAvailability();
