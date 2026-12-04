@@ -340,7 +340,8 @@
     function prepareExploreContent(){
       const about=window.SAN_CONTENT?.about||{},name=$('#exploreAboutName'),copy=$('#exploreAboutCopy'),title=$('#exploreContactTitle');
       if(!name||!copy||!title)return;
-      name.firstElementChild.textContent=about.firstName||'RAFAEL';name.lastElementChild.textContent=about.lastName||'SAN';
+      const firstName=about.firstName||'RAFAEL',first=name.firstElementChild;
+      first.replaceChildren();for(const [index,text] of [firstName.slice(0,3),firstName.slice(3)].entries()){const part=document.createElement('span');part.className=index?'name-ael':'name-raf';part.textContent=text;first.append(part);}name.lastElementChild.textContent=about.lastName||'SAN';
       copy.replaceChildren();
       const appendText=(element,text)=>{
         let offset=0;for(const match of text.matchAll(/\*\*([\s\S]+?)\*\*/g)){
@@ -354,11 +355,13 @@
       if(form&&!exploreMenuMotion.formHome){exploreMenuMotion.formHome=document.createComment('contact-form-home');form.before(exploreMenuMotion.formHome);}
       if(form)$('#exploreContactForm').append(form);
       fitExploreTypography();
+      setExploreNameRole(null);
       prepareExploreReveals();
       requestAnimationFrame(resizeMessage);
     }
 
     function restoreExploreContent(){
+      setExploreNameRole(null);
       const form=$('#contactForm');
       if(form&&exploreMenuMotion.formHome)exploreMenuMotion.formHome.after(form);
     }
@@ -373,6 +376,8 @@
       };
       const name=$('#exploreAboutName'),nameFamily=getComputedStyle(name).fontFamily;
       fit(name,[{text:name.firstElementChild.textContent,weight:300},{text:name.lastElementChild.textContent,weight:700}],nameFamily,Infinity);
+      $('#exploreNameStage').style.fontSize=name.style.fontSize;
+      $('#exploreNameStage').style.setProperty('--first-name-width',name.firstElementChild.offsetWidth+'px');
       const title=$('#exploreContactTitle'),family=getComputedStyle(title).fontFamily;
       const largest=Math.max(...[...title.children].map((line,index)=>{context.font=`${index?700:300} 100px ${family}`;return context.measureText(line.textContent).width;}));
       if(largest)title.style.fontSize=title.clientWidth*100/largest+'px';
@@ -381,12 +386,12 @@
 
     function layoutExplorePreview(){
       const width=document.documentElement.clientWidth,height=innerHeight,mobile=width<=768,margin=mobile?0:16;
-      const scale=(width-margin*2)/width,previewHeight=mobile?Math.min(280,Math.max(160,height*.26)):Math.min(360,Math.max(220,height*.32));
+      const scale=(width-margin*2)/width,previewHeight=mobile?Math.min(280,Math.max(160,height*.26))*.85:Math.min(360,Math.max(220,height*.32));
       const top=(height-previewHeight/scale)/2,scroll=exploreMenuContent?.scrollTop||0;
       body.style.setProperty('--menu-gallery-scale',String(scale));
       body.style.setProperty('--menu-gallery-shift',`${margin-top*scale}px`);
       galleryRoot.style.setProperty('--menu-scroll-top',scroll+'px');
-      body.style.setProperty('--menu-gallery-clip',`inset(${top}px 0 ${top}px round ${mobile?12:24}px)`);
+      body.style.setProperty('--menu-gallery-clip',`inset(${top}px 0 ${top}px round 0 0 ${mobile?12:24}px ${mobile?12:24}px)`);
       body.style.setProperty('--menu-preview-bottom',`${margin+previewHeight}px`);
       const accent=getComputedStyle(root).getPropertyValue('--accent').trim();
       if(/^#[a-f\d]{6}$/i.test(accent))body.style.setProperty('--menu-accent-rgb',accent.slice(1).match(/../g).map(pair=>parseInt(pair,16)).join(' '));
@@ -395,8 +400,30 @@
     function updateExploreTheme(){
       if(!state.menuOpen)return;
       const top=$('.explore-contact').getBoundingClientRect().top,active=body.classList.contains('explore-contact-theme');
-      body.classList.toggle('explore-contact-theme',top<innerHeight*.88+(active?24:0));
+      const threshold=innerHeight*(innerWidth<=768?.72:.88);
+      body.classList.toggle('explore-contact-theme',exploreMenuContent.scrollTop>8&&top<threshold+(active?24:0));
     }
+
+    function setExploreNameRole(role){
+      const stage=$('#exploreNameStage'),track=$('#exploreNameTrack');if(!stage||!track||stage.dataset.role===(role||''))return;
+      stage.dataset.role=role||'';
+      if(role){
+        const label=role==='design'?'DESIGN GRÁFICO':'ILUSTRADOR',groups=[];
+        for(let group=0;group<2;group++){const element=document.createElement('span');element.className='explore-name-group';for(let index=0;index<2;index++){const word=document.createElement('span');word.textContent=label;element.append(word);}groups.push(element);}track.replaceChildren(...groups);
+      }
+    }
+
+    const nameStage=$('#exploreNameStage');
+    nameStage?.addEventListener('pointermove',event=>{
+      if(event.pointerType==='touch'||!finePointer.matches)return;
+      const rect=nameStage.getBoundingClientRect(),firstWidth=parseFloat(nameStage.style.getPropertyValue('--first-name-width'));
+      setExploreNameRole(event.clientX<rect.left+firstWidth?'design':'illustration');
+    });
+    nameStage?.addEventListener('pointerleave',()=>setExploreNameRole(null));
+    $('#exploreAboutName')?.addEventListener('keydown',event=>{
+      if(['ArrowLeft','ArrowRight','Escape'].includes(event.key)){event.preventDefault();event.stopPropagation();setExploreNameRole(event.key==='ArrowLeft'?'design':event.key==='ArrowRight'?'illustration':null);}
+    });
+    $('#exploreAboutName')?.addEventListener('blur',()=>setExploreNameRole(null));
 
     function prepareExploreReveals(){
       exploreMenuMotion.revealObserver?.disconnect();
@@ -419,7 +446,8 @@
       if(open===state.menuOpen&&(!exploreMenuMotion.active||open))return;
       clearTimeout(exploreMenuMotion.timer);
       const current=getComputedStyle(galleryRoot),rect=galleryRoot.getBoundingClientRect(),matrix=new DOMMatrix(current.transform),center=document.documentElement.clientWidth/2;
-      const from={transform:`matrix(${matrix.a},0,0,${matrix.d},${rect.left-center*(1-matrix.a)},${rect.top})`,clipPath:current.clipPath},wasActive=exploreMenuMotion.active;
+      const wasActive=exploreMenuMotion.active,scrollOffset=open&&wasActive?exploreMenuContent.scrollTop:0;
+      const from={transform:`matrix(${matrix.a},0,0,${matrix.d},${rect.left-center*(1-matrix.a)},${rect.top+scrollOffset})`,clipPath:current.clipPath};
       exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;
       exploreMenuMotion.active=true;
       state.menuOpen=open;
@@ -1395,7 +1423,17 @@
       function syncCursorContrast(){
         contrastFrame=0;const {x,y}=cursorPoint,element=document.elementFromPoint(x,y);if(!element)return;
         const caret=document.caretPositionFromPoint?.(x,y),range=caret?null:document.caretRangeFromPoint?.(x,y);
-        let light=glyphAtPoint(caret?.offsetNode||range?.startContainer,caret?.offset??range?.startOffset,x,y);
+        const identity=element.closest('.logo,#footerSignature,#siteFooter a');
+        let light=identity?colorLight(getComputedStyle(identity).color).light:null;
+        if(light===null&&nameStage?.dataset.role){
+          for(const word of $$('.explore-name-group>span',nameStage)){
+            const rect=word.getBoundingClientRect();if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)continue;
+            const node=word.firstChild,probe=document.createRange();let low=0,high=node.length;
+            while(low<high){const mid=(low+high)>>1;probe.setStart(node,0);probe.setEnd(node,mid+1);if(probe.getBoundingClientRect().right<x)low=mid+1;else high=mid;}
+            light=glyphAtPoint(node,Math.min(node.length,low+1),x,y);if(light!==null)break;
+          }
+        }
+        if(light===null)light=glyphAtPoint(caret?.offsetNode||range?.startContainer,caret?.offset??range?.startOffset,x,y);
         if(light===null){
           const image=element.tagName==='IMG'?element:element.closest('button')?.querySelector('img');light=imageAtPoint(image,x,y);
         }
@@ -1404,6 +1442,7 @@
         }
         if(light===null)light=colorLight(getComputedStyle(exploreMenuMotion.active?exploreMenuBackdrop:body).backgroundColor).light;
         cursor.style.backgroundColor=light>.66?getComputedStyle(root).getPropertyValue('--accent').trim():'#fff';
+        if(nameStage?.dataset.role&&finePointer.matches&&!contrastFrame)contrastFrame=requestAnimationFrame(syncCursorContrast);
       }
       document.addEventListener('pointermove', (event) => {
         if (!finePointer.matches || event.pointerType === 'touch') return;
