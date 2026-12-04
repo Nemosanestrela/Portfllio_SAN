@@ -735,7 +735,7 @@
     initCopyReveal({
       panelId: 'contactPanel',
       selector: '.contact-title',
-      family: siteSettings?.fontFamily?.(site?.contactFont, site?.fontLibrary) || 'Anton',
+      family: siteSettings?.fontFamily?.(site?.contactFont, site?.fontLibrary) || 'Humane',
       controller: 'sanContactTitleReveal',
       revealScale,
       phrases: [site?.contactUnderline ?? siteSettings?.defaults.contactUnderline ?? 'me manda um oi'],

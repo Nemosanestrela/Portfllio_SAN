@@ -3,13 +3,14 @@
 
   const defaults = Object.freeze({
     accent: '#1106ec',
+    backgroundColor: '#000000',
     bodyColor: null,
     chromeColor: '#ffffff',
     contactColor: '#ffffff',
     marqueeColor: null,
-    chromeFont: 'Anton',
+    chromeFont: 'Humane',
     bodyFont: 'Inter',
-    contactFont: 'Anton',
+    contactFont: 'Humane',
     marqueeFont: 'Inter',
     chromeScale: 100,
     bodyScale: 100,
@@ -23,6 +24,7 @@
     intro: 'smooth',
     textSpeed: 'normal',
     galleryMode: 'free',
+    galleryModes: Object.freeze({free:true,grid:true,list:true}),
     featuredProjectId: null,
     contactTitle: 'TEM UM PROJETO LEGAL?\nME MANDA UM OI!',
     contactAlign: 'center',
@@ -40,7 +42,9 @@
   });
 
   const limits = Object.freeze({ contactTitle: 160, socialUrl: 2048, footerSignature: 100, underline: 12000 });
-  const fonts = Object.freeze(['Anton', 'Inter']);
+  const fonts = Object.freeze(['Humane', 'Inter']);
+  // Existing saved portfolios keep working without rewriting their content file.
+  const normalizeFontKey = value => value === 'Anton' ? 'Humane' : value;
   const defaultCategories=Object.freeze([{id:'brand',label:'Brand'},{id:'ecommerce',label:'E-commerce'},{id:'illustration',label:'Ilustração'}].map(Object.freeze));
   const categoryIdPattern=/^category-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
   function normalizeCategories(value){
@@ -89,6 +93,7 @@
   }
 
   function fontFamily(key, library = []) {
+    key=normalizeFontKey(key);
     if (fonts.includes(key)) return key;
     const entry = library.find((font) => font.id === key);
     if (!entry) return undefined;
@@ -127,6 +132,13 @@
   function normalizeTypography(value){
     const output={};for(const device of ['desktop','mobile']){output[device]={};for(const role of ['chrome','body','contact','marquee']){const item=value?.[device]?.[role]||{};output[device][role]={lineHeight:Number.isFinite(item.lineHeight)&&item.lineHeight>=50&&item.lineHeight<=220?item.lineHeight:100,letterSpacing:Number.isFinite(item.letterSpacing)&&item.letterSpacing>=-.15&&item.letterSpacing<=.5?item.letterSpacing:0,fontWeight:Number.isInteger(item.fontWeight)&&item.fontWeight>=100&&item.fontWeight<=900?item.fontWeight:null};}}return output;
   }
+  function normalizeGalleryModes(value){
+    return Object.fromEntries(['free','grid','list'].map(mode=>[mode,typeof value?.[mode]==='boolean'?value[mode]:true]));
+  }
+  function resolveGalleryMode(value,modes){
+    const requested=['free','grid','list'].includes(value)?value:'free',available=normalizeGalleryModes(modes);
+    return available[requested]||!Object.values(available).some(Boolean)?requested:Object.keys(available).find(mode=>available[mode]);
+  }
   function normalizeLab(value){
     const number=(key,min,max,fallback)=>Number.isFinite(value?.[key])&&value[key]>=min&&value[key]<=max?value[key]:fallback;
     return {enabled:value?.enabled===true,margins:number('margins',50,200,100),spacing:number('spacing',50,200,100),coverSize:number('coverSize',60,150,100),radius:number('radius',0,80,24)};
@@ -157,7 +169,7 @@
     const schedule=()=>{if(!frame&&!dead)frame=requestAnimationFrame(sync);};const observer=new MutationObserver(records=>{if(records.some(record=>record.addedNodes.length||record.removedNodes.length))schedule();});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',schedule);mobile.addEventListener('change',schedule);document.fonts?.ready.then(schedule);sync();return {destroy(){dead=true;cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',schedule);mobile.removeEventListener('change',schedule);for(const [el,style] of originals)for(const key of ['lineHeight','letterSpacing','fontWeight'])el.style[key]=style[key];}};
   }
   const settings = Object.freeze({
-    defaults, underlines, limits, fonts, fontLimits, fontIdPattern, fontUploadPath, parseFontLink, fontFamily,textFormatting,normalizeTypography,applyTypography,normalizeLab,applyDesktopLab,defaultCategories,categoryIdPattern,normalizeCategories,
+    defaults, underlines, limits, fonts, fontLimits, fontIdPattern, fontUploadPath, parseFontLink, fontFamily,normalizeFontKey,textFormatting,normalizeTypography,applyTypography,normalizeLab,applyDesktopLab,defaultCategories,categoryIdPattern,normalizeCategories,normalizeGalleryModes,resolveGalleryMode,
   });
 
   if (typeof module === 'object' && module.exports) module.exports = settings;

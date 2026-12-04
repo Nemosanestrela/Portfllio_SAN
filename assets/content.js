@@ -63,18 +63,20 @@
     const scale = key => Number.isFinite(value[key]) && value[key]>=50 && value[key]<=180 ? value[key] : defaults[key];
     const fontLibrary = normalizeFontLibrary(value.fontLibrary);
     const fontChoices = [...fonts, ...fontLibrary.map((font) => font.id)];
+    const fontChoice=key=>{const font=window.SanSiteSettings.normalizeFontKey(value[key]);return fontChoices.includes(font)?font:defaults[key];};
     return {
       accent: color('accent'),
+      backgroundColor: color('backgroundColor'),
       typography:window.SanSiteSettings.normalizeTypography(value.typography),
       lab:window.SanSiteSettings.normalizeLab(value.lab),
       bodyColor: color('bodyColor'),
       chromeColor: color('chromeColor'),
       contactColor: color('contactColor'),
       marqueeColor: color('marqueeColor'),
-      chromeFont: choice('chromeFont', fontChoices),
-      bodyFont: choice('bodyFont', fontChoices),
-      contactFont: choice('contactFont', fontChoices),
-      marqueeFont: choice('marqueeFont', fontChoices),
+      chromeFont: fontChoice('chromeFont'),
+      bodyFont: fontChoice('bodyFont'),
+      contactFont: fontChoice('contactFont'),
+      marqueeFont: fontChoice('marqueeFont'),
       chromeScale: scale('chromeScale'),
       bodyScale: scale('bodyScale'),
       contactScale: scale('contactScale'),
@@ -86,7 +88,8 @@
       footerFade: toggle('footerFade'),
       intro: choice('intro', ['smooth', 'swarm', 'none']),
       textSpeed: choice('textSpeed', ['fast', 'normal', 'slow']),
-      galleryMode: choice('galleryMode', ['free', 'grid', 'list']),
+      galleryModes:window.SanSiteSettings.normalizeGalleryModes(value.galleryModes),
+      galleryMode:window.SanSiteSettings.resolveGalleryMode(value.galleryMode,value.galleryModes),
       featuredProjectId: ids.has(value.featuredProjectId) ? value.featuredProjectId : null,
       contactTitle: plainText(value.contactTitle).trim().slice(0, limits.contactTitle) || defaults.contactTitle,
       contactAlign: choice('contactAlign', ['left','center','right','justify-left','justify-right']),

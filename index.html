@@ -11,15 +11,16 @@
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='44' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/Humane-Variable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/Inter-Variable.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/portfolio.css?v=fa79df1f17">
+<link rel="stylesheet" href="assets/portfolio.css?v=8a0a2b6716">
 <script src="assets/projects.js?v=356de6d237" defer></script>
-<script src="assets/site-settings.js?v=11409918fb" defer></script>
-<script src="assets/content.js?v=a6f3186df2" defer></script>
+<script src="assets/site-settings.js?v=7788e1b4fe" defer></script>
+<script src="assets/content.js?v=8df0be4e44" defer></script>
 <script src="assets/responsive-images.js?v=ad5bd413bd" defer></script>
 <script src="assets/gallery.js?v=907a4b25f6" defer></script>
-<script src="assets/portfolio.js?v=ff7872b828" defer></script>
-<script src="assets/about.js?v=8b0df7c902" defer></script>
+<script src="assets/portfolio.js?v=1939caebfb" defer></script>
+<script src="assets/about.js?v=46ad82cf29" defer></script>
 </head>
 <body>
 <div id="cursor" aria-hidden="true"></div>
@@ -33,11 +34,24 @@
   </nav>
   <button class="burger" id="burgerBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNav"><span></span><span></span><span></span></button>
 </header>
-<nav class="mobile-nav" id="mobileNav" aria-label="Navegação mobile" aria-hidden="true" inert>
+<nav class="mobile-nav" id="mobileNav" aria-label="Navegação principal" aria-hidden="true" inert>
   <a href="#projetos" data-view="projects"><span class="nav-label">Projetos</span></a>
   <a href="#eu" data-view="about"><span class="nav-label">Eu</span></a>
   <a href="#contato" data-view="contact"><span class="nav-label">Contato</span></a>
 </nav>
+<div class="explore-menu-backdrop" id="exploreMenuBackdrop" aria-hidden="true"></div>
+<div class="explore-menu-content" id="exploreMenuContent" role="region" aria-label="Sobre Rafael San e contato" aria-hidden="true" inert>
+  <section class="explore-about" aria-labelledby="exploreAboutName">
+    <div class="explore-about-heading"><span class="explore-section-label">eu</span><h2 class="explore-about-name" id="exploreAboutName"><span></span><strong></strong></h2></div>
+    <div class="explore-about-copy" id="exploreAboutCopy"></div>
+  </section>
+  <section class="explore-contact" aria-labelledby="exploreContactTitle">
+    <span class="explore-section-label">contato</span>
+    <h2 class="explore-contact-title" id="exploreContactTitle"></h2>
+    <div class="explore-contact-form" id="exploreContactForm"></div>
+  </section>
+  <a class="explore-email" href="mailto:contato@rafasan.com.br">contato@rafasan.com.br</a>
+</div>
 <div class="filter-bar gallery-tools" aria-label="Categorias de projetos">
   <div class="filter-disclosure" id="filterDisclosure">
     <button class="filter-toggle" id="filterToggle" type="button" aria-label="Filtrar projetos" aria-expanded="false" aria-controls="filterOptions"><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
@@ -110,6 +124,7 @@
   </div>
 </section>
 <div class="footer-blur" id="footerBlur" aria-hidden="true"></div>
+<div class="footer-blur explore-footer-blur" id="exploreFooterBlur" aria-hidden="true"></div>
 <footer class="site-footer" id="siteFooter">
   <span id="footerSignature">©SAN 2026</span>
   <div><a href="https://www.instagram.com/nemosanestrela" target="_blank" rel="noopener noreferrer" data-social-link="instagram" aria-label="Instagram">IG</a><a href="#" target="_blank" rel="noopener noreferrer" data-social-link="behance" data-placeholder aria-label="Behance">BE</a></div>

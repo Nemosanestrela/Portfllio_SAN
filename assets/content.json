@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-03T11:47:35.415Z-8ce33c1c",
+  "revision": "2026-12-04T16:52:24.511Z-18db8c0a",
   "categories": [
     {
       "id": "brand",
@@ -20,53 +20,6 @@
     }
   ],
   "projects": [
-    {
-      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
-      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
-      "alt": "Palhetas DUNLOP",
-      "width": 1920,
-      "height": 550,
-      "category": "brand",
-      "categoryIds": [
-        "brand",
-        "category-d74dbb2c-938d-4409-a87e-7dcf521f2296"
-      ],
-      "categoryLabel": "Brand / Web",
-      "title": "IZZO / DUNLOP",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "ecommerce-02",
-      "src": "assets/gallery/05.jpg",
-      "alt": "Estudo digital 02",
-      "width": 1920,
-      "height": 1280,
-      "category": "brand",
-      "categoryIds": [
-        "brand",
-        "ecommerce"
-      ],
-      "categoryLabel": "Brand / E-commerce",
-      "title": "Estudo digital 02",
-      "hidden": false,
-      "locked": true,
-      "images": [
-        {
-          "src": "assets/uploads/3232-4ea295c9-7e8a-4ae7-90ff-712a15c5e09b.png",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
-          "src": "assets/uploads/magnific_para-produzir-uma-fotografia-still-de-p-9f20f013-970f-4399-833e-9d2c51710721.png",
-          "alt": "",
-          "width": 2304,
-          "height": 1728
-        }
-      ]
-    },
     {
       "id": "project-c09a369c-c837-403b-a27b-f03f2f3120b2",
       "src": "assets/uploads/wallpaper-timbra-50d8f30b-a026-4fbd-8685-54c999770160.png",
@@ -118,38 +71,6 @@
       ],
       "categoryLabel": "E-commerce",
       "title": "Elixir",
-      "hidden": false,
-      "locked": false,
-      "images": []
-    },
-    {
-      "id": "brand-02",
-      "src": "assets/gallery/02.jpg",
-      "alt": "Estudo de identidade visual 02",
-      "width": 1920,
-      "height": 1280,
-      "category": "ecommerce",
-      "categoryIds": [
-        "ecommerce"
-      ],
-      "categoryLabel": "E-commerce",
-      "title": "Estudo de marca 02",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-084b6a2d-fda9-43fb-97ef-f8682176588a",
-      "src": "assets/uploads/poster-2-43470eb1-db40-4959-b9a8-2e0b780b237d.png",
-      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-      "width": 1080,
-      "height": 1920,
-      "category": "brand",
-      "categoryIds": [
-        "brand"
-      ],
-      "categoryLabel": "Brand",
-      "title": "Timbra",
       "hidden": false,
       "locked": false,
       "images": []
