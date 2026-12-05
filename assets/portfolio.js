@@ -157,7 +157,8 @@
     const introMode = new URLSearchParams(location.search).get('intro') === 'swarm' ? 'swarm' : settings.intro;
     const panelClosures = new Map();
     const state = { view: null, category: 'all', mode: 'free', menuOpen: false, filtersOpen: false, interacted: false };
-    const exploreMenuMotion={active:false,animation:null,contentAnimation:null,timer:0,formHome:null,revealObserver:null,scrollFrame:0,layoutWidth:0,layoutHeight:0};
+    const exploreMenuMotion={active:false,animation:null,contentAnimation:null,timer:0,openDelay:0,formHome:null,revealObserver:null,scrollFrame:0,layoutWidth:0,layoutHeight:0};
+    const filterMotion={panel:null,content:null,button:null,timer:0};
     const emailLetters=[];
     const emailFontContext=document.createElement('canvas').getContext('2d');
     const roleWords=[],roleFontContext=document.createElement('canvas').getContext('2d');
@@ -300,7 +301,6 @@
     const viewerClose = $('#viewerClose');
     const viewerTitle = $('#viewerTitle');
     const viewerCategory = $('#viewerCategory');
-    let viewerDescriptionHideTimer = 0;
     const descriptionMotion={timer:0,animation:null,resolve:null,promise:Promise.resolve(true),source:null,closingViewer:false};
     const imageForViewport = window.SanResponsiveImage.select;
     const viewerTiming = { open: 500, mobileOpen: 650, detailsOut: 160, close: 400 };
@@ -361,10 +361,35 @@
       setInert(footer, lightbox.open || state.menuOpen&&!exploreMenuMotion.active);
     }
 
+    function animateFilterDisclosure(open,wasOpen,start){
+      const {painted,opacity,radiusX,radiusY}=start,interrupted=Boolean(filterMotion.panel);
+      clearTimeout(filterMotion.timer);
+      for(const key of ['panel','content','button']){filterMotion[key]?.cancel();filterMotion[key]=null;}
+      if(reducedMotion.matches||typeof filterOptions.animate!=='function')return;
+      const target=filterOptions.getBoundingClientRect(),button=filterToggle.getBoundingClientRect(),from=wasOpen||interrupted?painted:button,to=open?target:button;
+      const spring=(t,frequency,damping)=>{const phase=frequency*Math.sqrt(1-damping*damping);return 1-Math.exp(-damping*frequency*t)*(Math.cos(phase*t)+damping/Math.sqrt(1-damping*damping)*Math.sin(phase*t));};
+      const progress=(t,frequency,damping)=>spring(t,frequency,damping)/spring(1,frequency,damping),mix=(a,b,t)=>a+(b-a)*t,frames=[];
+      for(let index=0;index<=48;index++){
+        const t=index/48,travel=progress(t,11,.9),wide=progress(t,12,.83),tall=progress(t,11.5,.8),width=mix(from.width,to.width,wide),height=mix(from.height,to.height,tall);
+        const x=mix(from.x+from.width/2,to.x+to.width/2,travel)-(target.x+target.width/2),y=mix(from.y+from.height/2,to.y+to.height/2,travel)-(target.y+target.height/2);
+        const rx=mix(wasOpen||interrupted?radiusX:target.width/2,open?12:target.width/2,travel),ry=mix(wasOpen||interrupted?radiusY:target.height/2,open?12:target.height/2,travel);
+        frames.push({offset:t,transform:`translate3d(${x}px,${y}px,0) scale(${width/target.width},${height/target.height})`,borderRadius:`${rx}px / ${ry}px`,opacity:open?mix(wasOpen||interrupted?Number(opacity):0,1,Math.min(1,t*5)):mix(Number(opacity),0,Math.max(0,(t-.45)/.55)),visibility:'visible'});
+      }
+      const timing={duration:open?760:620,easing:'linear',fill:'both'},started=document.timeline.currentTime;
+      filterMotion.panel=filterOptions.animate(frames,timing);
+      filterMotion.content=filterOptions.firstElementChild.animate(open?[{opacity:0,filter:'blur(5px)',offset:0},{opacity:0,filter:'blur(4px)',offset:.2},{opacity:1,filter:'blur(0px)',offset:.7},{opacity:1,filter:'blur(0px)',offset:1}]:[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(4px)',offset:.3},{opacity:0,filter:'blur(4px)'}],timing);
+      filterMotion.button=filterToggle.animate([{transform:'scale(1)'},{transform:'scale(1.09,.91)',offset:.14},{transform:'scale(.97,1.04)',offset:.48},{transform:'scale(1)'}],timing);
+      for(const key of ['panel','content','button'])filterMotion[key].startTime=started;
+      filterMotion.timer=setTimeout(()=>{for(const key of ['panel','content','button']){filterMotion[key]?.cancel();filterMotion[key]=null;}},timing.duration+20);
+    }
+
     function setFiltersOpen(open, { restoreFocus = false, focusActive = false } = {}) {
       if (!filterDisclosure || !filterToggle || !filterOptions) return;
+      const wasOpen=state.filtersOpen;
+      const style=getComputedStyle(filterOptions),radius=style.borderTopLeftRadius.split(' ').map(parseFloat),start={painted:filterOptions.getBoundingClientRect(),opacity:style.opacity,radiusX:radius[0]||12,radiusY:radius[1]||radius[0]||12};
       state.filtersOpen = Boolean(open && state.view === 'projects' && !state.menuOpen && !lightbox.open);
       filterDisclosure.classList.toggle('is-open', state.filtersOpen);
+      if(wasOpen!==state.filtersOpen)animateFilterDisclosure(state.filtersOpen,wasOpen,start);
       filterToggle.setAttribute('aria-expanded', String(state.filtersOpen));
       const active = $('[data-filter][aria-pressed="true"]', filterOptions);
       const categoryLabel = active ? active.textContent.trim() : 'Todos';
@@ -473,9 +498,9 @@
       if(copy.firstElementChild)copy.style.setProperty('--intro-font-space',Math.max(0,lastNameInk.after+inkSpace(copy.firstElementChild).before)+'px');
       copy.style.removeProperty('margin-top');
       const introSpace=parseFloat(copy.style.getPropertyValue('--intro-font-space'))||0,baseMargin=parseFloat(getComputedStyle(copy).marginTop)||0;
-      copy.style.marginTop=(introSpace+baseMargin)*menuSettings[mobile?'introGapMobile':'introGapDesktop']/100-introSpace+'px';
+      copy.style.marginTop=(introSpace+baseMargin)*(mobile?1.2:1)*menuSettings[mobile?'introGapMobile':'introGapDesktop']/100-introSpace+'px';
       const titleGap=title.children[1]?Math.max(0,firstTitleInk.after+inkSpace(title.children[1]).before):0;
-      title.style.setProperty('--contact-line-overlap',titleGap*(1-(mobile?1:.4)*menuSettings[mobile?'contactGapMobile':'contactGapDesktop']/100)+'px');
+      title.style.setProperty('--contact-line-overlap',titleGap*(1-(mobile?1:.32)*menuSettings[mobile?'contactGapMobile':'contactGapDesktop']/100)+'px');
       const nameStage=$('#exploreNameStage'),roles=$('#exploreNameRoles');
       layoutRoleWords();
       name.tabIndex=mobile||!menuSettings.rolesEnabled||!professionLines.length?-1:0;
@@ -551,6 +576,16 @@
       emailLetters.forEach(letter=>{clearTimeout(letter.resetTimer);setEmailLetterWeight(letter,menuType.email.weight);});
     }
 
+    function animateEmailLetter(letter){
+      if(reducedMotion.matches||!menuSettings.emailAnimation)return;
+      clearTimeout(letter.resetTimer);
+      const weights=siteSettings.menuFontWeights(menuType.email.font).filter(weight=>weight!==letter.weight);
+      if(weights.length)setEmailLetterWeight(letter,weights[Math.floor(Math.random()*weights.length)]);
+    }
+    function returnEmailLetter(letter){
+      clearTimeout(letter.resetTimer);letter.resetTimer=setTimeout(()=>setEmailLetterWeight(letter,menuType.email.weight),menuSettings.emailDelay);
+    }
+
     const email=$('.explore-email'),emailText=email?.querySelector('.explore-email-text');
     if(emailText){
       const address=emailText.textContent;
@@ -564,14 +599,38 @@
         const letter={element,glyph,character,baseWidth:0,weight:menuType.email.weight,resetTimer:0};emailLetters.push(letter);
         element.addEventListener('pointerenter',event=>{
           if(event.pointerType==='touch'||!finePointer.matches||reducedMotion.matches||!menuSettings.emailAnimation)return;
-          clearTimeout(letter.resetTimer);
-          const weights=siteSettings.menuFontWeights(menuType.email.font).filter(weight=>weight!==letter.weight);if(!weights.length)return;
-          setEmailLetterWeight(letter,weights[Math.floor(Math.random()*weights.length)]);
+          animateEmailLetter(letter);
         });
-        const returnToOriginal=()=>{clearTimeout(letter.resetTimer);letter.resetTimer=setTimeout(()=>setEmailLetterWeight(letter,menuType.email.weight),menuSettings.emailDelay);};
+        const returnToOriginal=()=>returnEmailLetter(letter);
         element.addEventListener('pointerleave',returnToOriginal);
         element.addEventListener('pointercancel',returnToOriginal);
       }
+      let touch=null,suppressClickUntil=0;
+      // Horizontal strokes animate the letters; vertical swipes keep native scrolling.
+      const traceLetters=(from,to)=>{
+        for(const letter of emailLetters){
+          if(touch.visited.has(letter))continue;
+          const rect=letter.element.getBoundingClientRect();let low=0,high=1;
+          for(const [axis,min,max]of [['x',rect.left,rect.right],['y',rect.top,rect.bottom]]){
+            const delta=to[axis]-from[axis];
+            if(Math.abs(delta)<.001){if(from[axis]<min||from[axis]>max){high=-1;break;}}
+            else{const a=(min-from[axis])/delta,b=(max-from[axis])/delta;low=Math.max(low,Math.min(a,b));high=Math.min(high,Math.max(a,b));}
+          }
+          if(high>=low){touch.visited.add(letter);animateEmailLetter(letter);returnEmailLetter(letter);}
+        }
+      };
+      email.addEventListener('pointerdown',event=>{
+        if(event.pointerType!=='touch'||reducedMotion.matches||!menuSettings.emailAnimation)return;
+        const point={x:event.clientX,y:event.clientY};touch={id:event.pointerId,start:point,last:point,visited:new Set()};traceLetters(point,point);
+      },{passive:true});
+      email.addEventListener('pointermove',event=>{
+        if(!touch||touch.id!==event.pointerId)return;
+        const point={x:event.clientX,y:event.clientY};traceLetters(touch.last,point);touch.last=point;
+        if(Math.hypot(point.x-touch.start.x,point.y-touch.start.y)>8)suppressClickUntil=performance.now()+450;
+      },{passive:true});
+      const finishTouch=event=>{if(touch?.id===event.pointerId){touch.visited.forEach(returnEmailLetter);touch=null;}};
+      email.addEventListener('pointerup',finishTouch,{passive:true});email.addEventListener('pointercancel',finishTouch,{passive:true});
+      email.addEventListener('click',event=>{if(performance.now()<suppressClickUntil)event.preventDefault();});
     }
 
     function layoutExplorePreview(){
@@ -587,7 +646,7 @@
       body.style.setProperty('--menu-gallery-clip',`inset(${top}px 0 ${top}px round ${mobile?'0 0 12px 12px':'24px'})`);
       body.style.setProperty('--menu-preview-bottom',`${margin+previewHeight}px`);
       const notchWidth=(mobile?Math.min(340,width*.62):Math.min(340,Math.max(100,width*.158)))/scale,notchHeight=(mobile?Math.min(54,Math.max(26,width*.085)):Math.min(54,Math.max(18,width*.025)))/scale;
-      body.style.setProperty('--menu-notch-width',notchWidth+'px');body.style.setProperty('--menu-notch-height',notchHeight*64/60+'px');
+      body.style.setProperty('--menu-notch-width',notchWidth+'px');body.style.setProperty('--menu-notch-height',notchHeight*64/60+'px');body.style.setProperty('--menu-notch-cap-height',notchHeight+'px');
       body.style.setProperty('--menu-notch-left',Math.max(0,(width*(mobile?.04:.08)-margin)/scale)+'px');body.style.setProperty('--menu-notch-top',height-top-notchHeight+'px');
       body.style.setProperty('--menu-notch-mask','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64" preserveAspectRatio="none"><path d="M0 60C12 60 20 57 20 44C20 20 36 0 60 0H280C304 0 320 20 320 44C320 57 328 60 340 60V64H0Z"/></svg>')+'")');
       const accent=menuSettings.aboutBackground||getComputedStyle(root).getPropertyValue('--accent').trim();
@@ -641,12 +700,13 @@
       state.menuOpen=open;
       body.classList.add('explore-menu-is-active');
       root.classList.add('explore-menu-is-active');
+      body.classList.toggle('explore-menu-is-closing',!open);
       if(open){
         if(!wasActive){exploreMenuMotion.layoutWidth=0;exploreMenuMotion.layoutHeight=0;body.classList.remove('explore-contact-theme');root.classList.remove('explore-contact-theme');exploreMenuContent.scrollTop=0;prepareExploreContent();}
         layoutExplorePreview();
-        if(!wasActive){const size=`100% 100%,${body.style.getPropertyValue('--menu-notch-width')} 0px`,position=`0px 0px,${body.style.getPropertyValue('--menu-notch-left')} ${nextHeight}px`;from.maskSize=from.webkitMaskSize=size;from.maskPosition=from.webkitMaskPosition=position;}
+        if(!wasActive){const size=`100% 100%,${body.style.getPropertyValue('--menu-notch-width')} ${body.style.getPropertyValue('--menu-notch-height')}`,position=`0px 0px,${body.style.getPropertyValue('--menu-notch-left')} ${nextHeight}px`;from.maskSize=from.webkitMaskSize=size;from.maskPosition=from.webkitMaskPosition=position;from.clipPath=`inset(0px 0px -${body.style.getPropertyValue('--menu-notch-cap-height')} 0px round 0px)`;}
       }
-      const contentShift=Math.max(0,nextHeight-parseFloat(body.style.getPropertyValue('--menu-preview-bottom'))+exploreMenuContent.scrollTop);
+      const contentShift=Math.max(0,nextHeight+parseFloat(body.style.getPropertyValue('--menu-notch-cap-height'))-parseFloat(body.style.getPropertyValue('--menu-preview-bottom'))+exploreMenuContent.scrollTop);
       body.style.setProperty('--menu-content-shift',contentShift+'px');
       if(open&&!wasActive){contentFrom.transform=`translate3d(0,${contentShift}px,0)`;contentFrom.opacity='1';}
       body.classList.toggle('explore-menu-is-open',open);
@@ -671,7 +731,7 @@
       const complete=()=>{
         exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;
         exploreMenuMotion.contentAnimation?.cancel();exploreMenuMotion.contentAnimation=null;
-        if(!state.menuOpen){restoreExploreContent();exploreMenuMotion.revealObserver?.disconnect();$$('.menu-reveal',exploreMenuContent).forEach(el=>el.classList.remove('is-revealed'));exploreMenuMotion.active=false;body.classList.remove('explore-menu-is-active','explore-contact-theme');root.classList.remove('explore-menu-is-active','explore-contact-theme');syncNavigationPresentation();syncGalleryAvailability();}
+        if(!state.menuOpen){restoreExploreContent();exploreMenuMotion.revealObserver?.disconnect();$$('.menu-reveal',exploreMenuContent).forEach(el=>el.classList.remove('is-revealed'));exploreMenuMotion.active=false;body.classList.remove('explore-menu-is-active','explore-menu-is-closing','explore-contact-theme');root.classList.remove('explore-menu-is-active','explore-contact-theme');syncNavigationPresentation();syncGalleryAvailability();}
       };
       if(reducedMotion.matches)complete();else exploreMenuMotion.timer=setTimeout(complete,menuSettings.menuDuration+20);
       if(restoreFocus&&!open)focusWithoutScroll(burger);
@@ -679,6 +739,15 @@
 
     function setMobileMenu(open, restoreFocus = false) {
       setFiltersOpen(false);
+      if(exploreMenuMotion.openDelay){
+        if(open)return;
+        clearTimeout(exploreMenuMotion.openDelay);exploreMenuMotion.openDelay=0;body.classList.remove('explore-menu-is-preparing');return;
+      }
+      if(open&&document.documentElement.clientWidth<=768&&state.view==='projects'&&state.mode==='free'&&!exploreMenuMotion.active&&!reducedMotion.matches){
+        body.classList.add('explore-menu-is-preparing');
+        exploreMenuMotion.openDelay=setTimeout(()=>{exploreMenuMotion.openDelay=0;setExploreMenu(true);body.classList.remove('explore-menu-is-preparing');},160);
+        return;
+      }
       if((state.view==='projects'&&state.mode==='free')||exploreMenuMotion.active){setExploreMenu(open,restoreFocus);return;}
       state.menuOpen = Boolean(open && !lightbox.open);
       if (mobileNav) {
@@ -812,7 +881,11 @@
       navigateTo(link.dataset.view);
     }));
     $$('[data-close-panel]').forEach((button) => button.addEventListener('click', () => navigateTo('projects')));
-    if (burger) burger.addEventListener('click', () => setMobileMenu(!state.menuOpen));
+    if (burger) burger.addEventListener('click', event => {
+      const opening=!state.menuOpen&&!exploreMenuMotion.openDelay;
+      if(opening&&event.isTrusted&&document.documentElement.clientWidth<=768&&!reducedMotion.matches&&typeof navigator.vibrate==='function'){try{navigator.vibrate(12);}catch{}}
+      setMobileMenu(opening);
+    });
     exploreMenuBackdrop?.addEventListener('click',()=>setMobileMenu(false,true));
     if (filterToggle) {
       filterToggle.addEventListener('click', () => setFiltersOpen(!state.filtersOpen));
@@ -952,28 +1025,28 @@
     function isMobileViewer() {
       return document.documentElement.clientWidth <= 768;
     }
-    function resetDesktopDescription(){
+    function resetDescriptionReveal(){
       clearTimeout(descriptionMotion.timer);descriptionMotion.resolve?.(false);descriptionMotion.resolve=null;descriptionMotion.source=null;
       descriptionMotion.animation?.cancel();descriptionMotion.animation=null;
       viewerStage.style.transition='none';
-      viewer.classList.remove('is-description-view','is-desktop-description-active');
+      viewer.classList.remove('is-description-view','is-description-active');
       void viewerStage.offsetWidth;viewerStage.style.transition='';
     }
     function syncViewerDescriptionMode(){
-      const desktop=!isMobileViewer(),changed=viewer.classList.contains('has-desktop-description')!==desktop;
+      const mobile=isMobileViewer(),changed=!viewer.classList.contains('has-description-reveal')||viewer.classList.contains('has-mobile-description')!==mobile;
       if(changed){
-        resetDesktopDescription();lightbox.descriptionOpen=false;
+        resetDescriptionReveal();lightbox.descriptionOpen=false;
         viewerDescriptionDisclosure.classList.remove('is-open');viewerDescriptionPanel.classList.remove('is-open');
         viewerDescriptionPanel.hidden=true;viewerDescriptionPanel.inert=true;viewerDescriptionPanel.setAttribute('aria-hidden','true');
         viewerDescriptionToggle.setAttribute('aria-expanded','false');viewerDescriptionToggle.setAttribute('aria-label','Abrir descrição do projeto');
         viewer.removeAttribute('aria-describedby');
         for(const key of ['left','right','top','maxHeight'])viewerDescriptionPanel.style[key]='';
       }
-      viewer.classList.toggle('has-desktop-description',desktop);
-      const parent=desktop?viewer:viewerDescriptionDisclosure;if(viewerDescriptionPanel.parentElement!==parent)parent.append(viewerDescriptionPanel);
+      viewer.classList.add('has-description-reveal');viewer.classList.toggle('has-mobile-description',mobile);
+      if(viewerDescriptionPanel.parentElement!==viewer)viewer.append(viewerDescriptionPanel);
     }
-    function layoutDesktopDescription(){
-      const width=document.documentElement.clientWidth,height=innerHeight;
+    function layoutDescriptionReveal(){
+      const width=document.documentElement.clientWidth,height=innerHeight,mobile=isMobileViewer();
       const matrix=new DOMMatrix(getComputedStyle(viewerStage).transform),scale=matrix.a||1,center=width/2;
       const normalRect=image=>{const r=image.getBoundingClientRect();return {left:center+(r.left-center-matrix.e)/scale,top:(r.top-matrix.f)/scale,width:r.width/scale,height:r.height/scale};};
       if(!descriptionMotion.source?.isConnected){
@@ -985,11 +1058,11 @@
       }
       const raw=normalRect(descriptionMotion.source||viewerImage),left=Math.max(0,raw.left),top=Math.max(0,raw.top);
       const visibleWidth=Math.max(1,Math.min(width,raw.left+raw.width)-left),visibleHeight=Math.max(1,Math.min(height,raw.top+raw.height)-top);
-      const safeTop=Math.max(viewerClose.getBoundingClientRect().bottom,viewerInfo.getBoundingClientRect().bottom)+28;
-      const maxHeight=Math.max(100,Math.min(height*.46,height-safeTop-240));
-      const targetScale=Math.min(.78,maxHeight/visibleHeight,(width-80)/visibleWidth);
+      const safeTop=Math.max(viewerClose.getBoundingClientRect().bottom,viewerInfo.getBoundingClientRect().bottom)+(mobile?18:28);
+      const maxHeight=Math.max(72,Math.min(height*(mobile?.36:.46),height-safeTop-(mobile?190:240)));
+      const targetScale=Math.min(.78,maxHeight/visibleHeight,(width-(mobile?48:80))/visibleWidth);
       const targetLeft=(width-visibleWidth*targetScale)/2,shiftX=targetLeft-(center+(left-center)*targetScale),shiftY=safeTop-top*targetScale;
-      const textTop=safeTop+visibleHeight*targetScale+32,buttonTop=viewerDescriptionToggle.getBoundingClientRect().top;
+      const textTop=safeTop+visibleHeight*targetScale+(mobile?24:32),buttonTop=viewerDescriptionToggle.getBoundingClientRect().top;
       viewer.style.setProperty('--description-scale',String(targetScale));
       viewer.style.setProperty('--description-shift-x',shiftX+'px');viewer.style.setProperty('--description-shift-y',shiftY+'px');
       viewer.style.setProperty('--description-clip',`inset(${top}px ${Math.max(0,width-left-visibleWidth)}px ${Math.max(0,height-top-visibleHeight)}px ${left}px round ${24/targetScale}px)`);
@@ -998,20 +1071,8 @@
     }
     function layoutViewerDescription() {
       if (!viewerDescriptionPanel || !lightbox.descriptionOpen) return;
-      if(!isMobileViewer()){
-        for(const key of ['left','right','top','maxHeight'])viewerDescriptionPanel.style[key]='';
-        layoutDesktopDescription();return;
-      }
-      const button = viewerDescriptionToggle.getBoundingClientRect();
-      const disclosure = viewerDescriptionDisclosure.getBoundingClientRect();
-      const close = viewerClose.getBoundingClientRect();
-      const gap = 12;
-      const safeTop = Math.max(24, close.bottom + 24);
-      const width = viewerDescriptionPanel.offsetWidth;
-      viewerDescriptionPanel.style.maxHeight = `${Math.max(44, button.top - gap - safeTop)}px`;
-      viewerDescriptionPanel.style.right = 'auto';
-      viewerDescriptionPanel.style.left = `${(document.documentElement.clientWidth - width) / 2 - disclosure.left}px`;
-      viewerDescriptionPanel.style.top = `${button.top - gap - viewerDescriptionPanel.offsetHeight - disclosure.top}px`;
+      for(const key of ['left','right','top','maxHeight'])viewerDescriptionPanel.style[key]='';
+      layoutDescriptionReveal();
     }
     function fittedRect() {
       syncViewerMetadata();
@@ -1110,25 +1171,25 @@
     }
     function setViewerDescriptionOpen(open, { restoreFocus = false } = {}) {
       if (!viewerDescriptionDisclosure || !viewerDescriptionToggle || !viewerDescriptionPanel) return;
-      const wasOpen=lightbox.descriptionOpen,desktop=!isMobileViewer();
+      const wasOpen=lightbox.descriptionOpen;
       lightbox.descriptionOpen = Boolean(open && lightbox.open && !lightbox.closing && !viewerDescriptionDisclosure.hidden);
       viewerDescriptionDisclosure.classList.toggle('is-open', lightbox.descriptionOpen);
       viewerDescriptionToggle.setAttribute('aria-expanded', String(lightbox.descriptionOpen));
       viewerDescriptionToggle.setAttribute('aria-label', lightbox.descriptionOpen ? 'Fechar descrição do projeto' : 'Abrir descrição do projeto');
       viewerDescriptionPanel.inert = !lightbox.descriptionOpen;
       viewerDescriptionPanel.setAttribute('aria-hidden', String(!lightbox.descriptionOpen));
-      clearTimeout(viewerDescriptionHideTimer);
-      if(desktop){
-        if(wasOpen===lightbox.descriptionOpen&&viewer.classList.contains('is-desktop-description-active'))return descriptionMotion.promise;
-        const alreadyActive=viewer.classList.contains('is-desktop-description-active');
+      const alreadyActive=viewer.classList.contains('is-description-active');
+      if(!lightbox.descriptionOpen&&!alreadyActive){viewerDescriptionPanel.hidden=true;return Promise.resolve(true);}
+        if(wasOpen===lightbox.descriptionOpen&&viewer.classList.contains('is-description-active'))return descriptionMotion.promise;
         clearTimeout(descriptionMotion.timer);descriptionMotion.resolve?.(false);descriptionMotion.resolve=null;
         const currentStyle=getComputedStyle(viewerStage),from={transform:currentStyle.transform,clipPath:currentStyle.clipPath};
         descriptionMotion.animation?.cancel();descriptionMotion.animation=null;
         if(lightbox.descriptionOpen){
+          viewerZoom.reset();
           if(descriptionMotion.closingViewer&&descriptionMotion.closingFromHistory&&!history.state?.sanProject){const entry=historyEntry('projects');history.pushState({...entry,sanProject:String(lightbox.item.id)},'',location.href);}
-          viewerDescriptionPanel.hidden=false;viewer.classList.add('is-desktop-description-active');
+          viewerDescriptionPanel.hidden=false;viewer.classList.add('is-description-active');
           // Reversals keep their original destination and the currently painted frame.
-          if(!alreadyActive){layoutDesktopDescription();void viewerStage.offsetWidth;void viewerDescriptionPanel.offsetWidth;}
+          if(!alreadyActive){layoutDescriptionReveal();void viewerStage.offsetWidth;void viewerDescriptionPanel.offsetWidth;}
         }
         viewer.classList.toggle('is-description-view',lightbox.descriptionOpen);
         const targetStyle=getComputedStyle(viewerStage),to={transform:targetStyle.transform,clipPath:targetStyle.clipPath};
@@ -1138,25 +1199,13 @@
         viewerDescriptionPanel.classList.toggle('is-open',lightbox.descriptionOpen);viewerDescriptionPanel.tabIndex=lightbox.descriptionOpen?0:-1;
         if(lightbox.descriptionOpen)viewer.setAttribute('aria-describedby','viewerDescription');else viewer.removeAttribute('aria-describedby');
         if(restoreFocus&&!lightbox.descriptionOpen)focusWithoutScroll(viewerDescriptionToggle);
-        if(!viewer.classList.contains('is-desktop-description-active')){viewerDescriptionPanel.hidden=true;return Promise.resolve(true);}
+        if(!viewer.classList.contains('is-description-active')){viewerDescriptionPanel.hidden=true;return Promise.resolve(true);}
         descriptionMotion.promise=new Promise(resolve=>{
           descriptionMotion.resolve=resolve;
-          const finish=()=>{descriptionMotion.resolve=null;descriptionMotion.animation?.cancel();descriptionMotion.animation=null;if(!lightbox.descriptionOpen){viewerDescriptionPanel.hidden=true;viewer.classList.remove('is-desktop-description-active');descriptionMotion.source=null;}resolve(true);};
+          const finish=()=>{descriptionMotion.resolve=null;descriptionMotion.animation?.cancel();descriptionMotion.animation=null;if(!lightbox.descriptionOpen){viewerDescriptionPanel.hidden=true;viewer.classList.remove('is-description-active');descriptionMotion.source=null;}resolve(true);};
           if(reducedMotion.matches)finish();else descriptionMotion.timer=setTimeout(finish,780);
         });
         return descriptionMotion.promise;
-      }
-      if (lightbox.descriptionOpen) {
-        viewerDescriptionPanel.hidden = false;
-        void viewerDescriptionPanel.offsetWidth;
-      } else if (reducedMotion.matches) viewerDescriptionPanel.hidden = true;
-      else viewerDescriptionHideTimer = setTimeout(() => { if (!lightbox.descriptionOpen) viewerDescriptionPanel.hidden = true; }, 280);
-      viewerDescriptionPanel.classList.toggle('is-open', lightbox.descriptionOpen);
-      viewerDescriptionPanel.tabIndex = lightbox.descriptionOpen ? 0 : -1;
-      layoutViewerDescription();
-      if (lightbox.descriptionOpen) viewer.setAttribute('aria-describedby', 'viewerDescription');
-      else viewer.removeAttribute('aria-describedby');
-      if (restoreFocus && !lightbox.descriptionOpen) focusWithoutScroll(viewerDescriptionToggle);
     }
 
     function updateViewerLabels() {
@@ -1231,7 +1280,7 @@
       ++lightbox.token;
       const token = lightbox.token;
       cancelImageAnimation();
-      resetDesktopDescription();
+      resetDescriptionReveal();
       viewer.classList.remove('is-closing', 'is-open');
       viewer.classList.toggle('is-stack-viewer',galleryRoot.classList.contains('is-list'));
       restoreSource();
@@ -1302,7 +1351,7 @@
 
     function finishViewerClose(restoreFocus,animateCaption=true) {
       viewerZoom.reset();
-      resetDesktopDescription();
+      resetDescriptionReveal();
       setViewerDescriptionOpen(false);
       cancelImageAnimation();
       restoreSource();
@@ -1327,7 +1376,7 @@
     }
     function closeViewer({ immediate = false, restoreFocus = true, fromHistory = false } = {}) {
       if (!lightbox.open || !viewer) return;
-      if(!immediate&&viewer.classList.contains('is-desktop-description-active')){
+      if(!immediate&&viewer.classList.contains('is-description-active')){
         if(descriptionMotion.closingViewer)return;
         descriptionMotion.closingViewer=true;
         descriptionMotion.closingFromHistory=fromHistory;
