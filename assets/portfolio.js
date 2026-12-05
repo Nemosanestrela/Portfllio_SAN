@@ -1030,6 +1030,7 @@
       descriptionMotion.animation?.cancel();descriptionMotion.animation=null;
       viewerStage.style.transition='none';
       viewer.classList.remove('is-description-view','is-description-active');
+      if(descriptionMotion.floatingMetadata){descriptionMotion.floatingMetadata=false;syncViewerMetadata();}
       void viewerStage.offsetWidth;viewerStage.style.transition='';
     }
     function syncViewerDescriptionMode(){
@@ -1186,6 +1187,7 @@
         descriptionMotion.animation?.cancel();descriptionMotion.animation=null;
         if(lightbox.descriptionOpen){
           viewerZoom.reset();
+          if(isMobileViewer()&&viewerInfo.parentElement===viewerProject){viewerStage.after(viewerInfo);descriptionMotion.floatingMetadata=true;}
           if(descriptionMotion.closingViewer&&descriptionMotion.closingFromHistory&&!history.state?.sanProject){const entry=historyEntry('projects');history.pushState({...entry,sanProject:String(lightbox.item.id)},'',location.href);}
           viewerDescriptionPanel.hidden=false;viewer.classList.add('is-description-active');
           // Reversals keep their original destination and the currently painted frame.
@@ -1202,7 +1204,7 @@
         if(!viewer.classList.contains('is-description-active')){viewerDescriptionPanel.hidden=true;return Promise.resolve(true);}
         descriptionMotion.promise=new Promise(resolve=>{
           descriptionMotion.resolve=resolve;
-          const finish=()=>{descriptionMotion.resolve=null;descriptionMotion.animation?.cancel();descriptionMotion.animation=null;if(!lightbox.descriptionOpen){viewerDescriptionPanel.hidden=true;viewer.classList.remove('is-description-active');descriptionMotion.source=null;}resolve(true);};
+          const finish=()=>{descriptionMotion.resolve=null;descriptionMotion.animation?.cancel();descriptionMotion.animation=null;if(!lightbox.descriptionOpen){viewerDescriptionPanel.hidden=true;viewer.classList.remove('is-description-active');descriptionMotion.source=null;if(descriptionMotion.floatingMetadata){descriptionMotion.floatingMetadata=false;syncViewerMetadata();}}resolve(true);};
           if(reducedMotion.matches)finish();else descriptionMotion.timer=setTimeout(finish,780);
         });
         return descriptionMotion.promise;

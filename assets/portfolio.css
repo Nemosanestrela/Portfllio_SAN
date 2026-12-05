@@ -48,7 +48,7 @@ html.explore-menu-is-active.explore-contact-theme,body.explore-menu-is-active.ex
 .explore-menu-is-open .gallery-viewport{-webkit-mask-size:100% 100%,var(--menu-notch-width) var(--menu-notch-height);mask-size:100% 100%,var(--menu-notch-width) var(--menu-notch-height);-webkit-mask-position:0 0,var(--menu-notch-left) var(--menu-notch-top);mask-position:0 0,var(--menu-notch-left) var(--menu-notch-top)}
 .explore-menu-is-open .explore-menu-backdrop{opacity:1;pointer-events:auto}
 .explore-menu-is-active :is(.site-header,.site-footer){color:#fff;--chrome-color:#fff}
-.explore-menu-is-active :is(.header-blur,#footerBlur,.gallery-tools){opacity:0;pointer-events:none}
+.explore-menu-is-active .header-blur,.explore-menu-is-active #footerBlur,.explore-menu-is-active .gallery-tools{opacity:0;pointer-events:none}
 .header-blur,.footer-blur{transition:opacity .76s cubic-bezier(.22,.85,.25,1)}
 .explore-menu-is-active #cursor{background:#fff}
 .site-header .logo{transition:opacity .45s ease}
@@ -409,8 +409,6 @@ body:not(.is-ready) .gallery-tools.view-switch{transform:translate(-50%,18px)}
     max-height:max(66px,calc(100dvh - var(--mobile-footer-height) - 173px));
     overflow-y:auto;
     overscroll-behavior:contain;
-    transform:translateY(8px) scale(.98);
-    transform-origin:bottom right;
   }
   .is-grid .gallery-plane{
     --mobile-grid-top:132px;
@@ -530,7 +528,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
   .image-viewer.has-description-reveal .viewer-description-disclosure{left:auto;right:24px;bottom:max(24px,env(safe-area-inset-bottom));transform:none}
   .image-viewer.has-description-reveal>.viewer-description-panel{width:calc(100vw - 48px);padding:0}
   .image-viewer.has-description-reveal>.viewer-description-panel .viewer-description{font-size:calc(14px * var(--body-scale,1));line-height:1.55}
-  body.explore-menu-is-preparing .filter-bar{opacity:0;transform:translateY(4px) scale(.94);pointer-events:none;transition:opacity .14s ease,transform .16s cubic-bezier(.22,1,.36,1)}
+  body.has-explore-menu.explore-menu-is-preparing .filter-bar{opacity:0;transform:translateY(4px) scale(.94);pointer-events:none;transition:opacity .14s ease,transform .16s cubic-bezier(.22,1,.36,1)}
 }
 .site-header .logo,.site-header .desktop-nav a,.mobile-nav a,.site-footer,.view-switch button{font-weight:var(--chrome-weight,700)}
 .site-header a.logo,.site-footer,.site-footer a,.view-switch,.view-switch button{font-family:Anton,sans-serif;font-weight:400}
@@ -572,8 +570,8 @@ html.explore-menu-is-active.explore-contact-theme,body.explore-menu-is-active.ex
 .header-blur,.footer-blur{transition-duration:var(--menu-duration,760ms)}
 .explore-menu-is-active #footerBlur{transition-duration:var(--menu-theme-duration,850ms)}
 /* Gallery edges return during the closing motion, rather than after its cleanup. */
-body.explore-menu-is-closing .header-blur,body.explore-menu-is-closing #footerBlur{opacity:1;visibility:visible;backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));transition:opacity var(--menu-duration,760ms) cubic-bezier(.22,.85,.25,1),backdrop-filter var(--menu-duration,760ms) ease,-webkit-backdrop-filter var(--menu-duration,760ms) ease}
-body.explore-menu-is-closing #footerBlur{--edge-fade-stops:rgb(var(--bg-rgb)/1) 0%,rgb(var(--bg-rgb)/.933333) 15%,rgb(var(--bg-rgb)/.666667) 32%,rgb(var(--bg-rgb)/.333333) 52%,rgb(var(--bg-rgb)/.066667) 75%,rgb(var(--bg-rgb)/0) 100%}
+body.explore-menu-is-active.explore-menu-is-closing .header-blur,body.explore-menu-is-active.explore-menu-is-closing #footerBlur{opacity:1;visibility:visible;backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));transition:opacity var(--menu-duration,760ms) cubic-bezier(.22,.85,.25,1),backdrop-filter var(--menu-duration,760ms) ease,-webkit-backdrop-filter var(--menu-duration,760ms) ease}
+body.explore-menu-is-active.explore-menu-is-closing #footerBlur{--edge-fade-stops:rgb(var(--bg-rgb)/1) 0%,rgb(var(--bg-rgb)/.933333) 15%,rgb(var(--bg-rgb)/.666667) 32%,rgb(var(--bg-rgb)/.333333) 52%,rgb(var(--bg-rgb)/.066667) 75%,rgb(var(--bg-rgb)/0) 100%}
 .no-header-blur body.explore-menu-is-closing .header-blur,.no-footer-blur body.explore-menu-is-closing #footerBlur{backdrop-filter:none;-webkit-backdrop-filter:none}
 .explore-contact-form .contact-success{font-family:Inter,sans-serif;font-weight:200;font-size:calc(12.32px * var(--body-scale,1))}
 @media(max-width:768px){
