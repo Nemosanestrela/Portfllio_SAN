@@ -137,7 +137,7 @@
 
   function registerSelectedFonts(site) {
     if (!site) return Promise.resolve();
-    const selected = new Set([site.chromeFont, site.bodyFont, site.contactFont, site.marqueeFont]);
+    const selected = new Set([site.chromeFont, site.bodyFont, site.contactFont, site.marqueeFont,...Object.values(site.menu?.typography||{}).map(role=>role.font)]);
     const stylesheets = new Set();
     for (const font of site.fontLibrary) {
       if (!selected.has(font.id)) continue;

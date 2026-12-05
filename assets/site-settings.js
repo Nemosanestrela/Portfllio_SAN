@@ -27,7 +27,7 @@
       typography[role]={font,scale:valid('scale',50,180),lineHeight:valid('lineHeight',50,200),letterSpacing:valid('letterSpacing',-.15,.5),weight:closest('weight',fallback.weight),emphasisWeight:closest('emphasisWeight',fallback.emphasisWeight)};
     }
     let creditUrl=text('creditUrl','https://rajputrajesh-448.gumroad.com/',2048);
-    try{const url=new URL(creditUrl);if(url.protocol!=='https:'||url.username||url.password)throw new Error();creditUrl=url.href;}catch{creditUrl='https://rajputrajesh-448.gumroad.com/';}
+    if(creditUrl)try{const url=new URL(creditUrl);if(url.protocol!=='https:'||url.username||url.password)throw new Error();creditUrl=url.href;}catch{creditUrl='https://rajputrajesh-448.gumroad.com/';}
     const output={
       typography,nameLabel:text('nameLabel','eu',40),contactLabel:text('contactLabel','contato',40),
       professions:text('professions','ilustrador\ndesigner gráfico\ndiretor de arte',240).split('\n').map(line=>line.trim()).filter(Boolean).slice(0,3).join('\n'),
@@ -35,7 +35,7 @@
       emailAddress:email('emailAddress','contato@rafasan.com.br'),formRecipient:email('formRecipient','rafaelsanestrela@gmail.com'),
       creditFonts:text('creditFonts','Humane\nThunder',160),creditAuthor:text('creditAuthor','Rajesh Rajput',100),creditUrl,creditColor:color('creditColor','#313135'),creditScale:number('creditScale',50,150,100),creditLineHeight:number('creditLineHeight',100,200,120),
       rolesEnabled:input.rolesEnabled!==false,emailAnimation:input.emailAnimation!==false,
-      menuDuration:number('menuDuration',200,1600,760),revealDuration:number('revealDuration',200,1600,900),themeDuration:number('themeDuration',200,1800,850),emailDelay:number('emailDelay',0,5000,1000),emailDuration:number('emailDuration',200,2000,750),
+      menuDuration:number('menuDuration',200,1600,760),revealDuration:number('revealDuration',200,1600,900),themeDuration:number('themeDuration',200,1800,850),nameDuration:number('nameDuration',200,2000,1100),emailDelay:number('emailDelay',0,5000,1000),emailDuration:number('emailDuration',200,2000,750),
     };
     for(const device of ['Desktop','Mobile']){
       output['previewHeight'+device]=number('previewHeight'+device,50,150,100);

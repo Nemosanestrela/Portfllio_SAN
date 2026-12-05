@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-04T16:52:24.511Z-18db8c0a",
+  "revision": "2026-12-05T03:33:30.209Z-d4128a49",
   "categories": [
     {
       "id": "brand",
@@ -499,6 +499,7 @@
   },
   "site": {
     "accent": "#1106ec",
+    "backgroundColor": "#000000",
     "typography": {
       "desktop": {
         "chrome": {
@@ -552,14 +553,98 @@
       "coverSize": 100,
       "radius": 24
     },
+    "menu": {
+      "typography": {
+        "chrome": {
+          "font": "Anton",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 400,
+          "emphasisWeight": 400
+        },
+        "body": {
+          "font": "Inter",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 400,
+          "emphasisWeight": 700
+        },
+        "name": {
+          "font": "Humane",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 300,
+          "emphasisWeight": 700
+        },
+        "contact": {
+          "font": "Humane",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 300,
+          "emphasisWeight": 700
+        },
+        "email": {
+          "font": "Humane",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 300,
+          "emphasisWeight": 300
+        },
+        "roles": {
+          "font": "ThunderHC",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": -0.025,
+          "weight": 600,
+          "emphasisWeight": 600
+        }
+      },
+      "nameLabel": "eu",
+      "contactLabel": "contato",
+      "professions": "ilustrador\ndesigner gráfico\ndiretor de arte",
+      "aboutBackground": null,
+      "contactBackground": "#000000",
+      "aboutText": "#ffffff",
+      "contactText": "#ffffff",
+      "contactHeading": null,
+      "emailAddress": "contato@rafasan.com.br",
+      "formRecipient": "rafaelsanestrela@gmail.com",
+      "creditFonts": "Humane\nThunder",
+      "creditAuthor": "Rajesh Rajput",
+      "creditUrl": "https://rajputrajesh-448.gumroad.com/",
+      "creditColor": "#313135",
+      "creditScale": 100,
+      "creditLineHeight": 120,
+      "rolesEnabled": true,
+      "emailAnimation": true,
+      "menuDuration": 760,
+      "revealDuration": 900,
+      "themeDuration": 850,
+      "nameDuration": 1100,
+      "emailDelay": 1000,
+      "emailDuration": 750,
+      "previewHeightDesktop": 100,
+      "labelGapDesktop": 100,
+      "introGapDesktop": 100,
+      "contactGapDesktop": 100,
+      "previewHeightMobile": 100,
+      "labelGapMobile": 100,
+      "introGapMobile": 100,
+      "contactGapMobile": 100
+    },
     "bodyColor": null,
     "chromeColor": "#ffffff",
     "contactColor": "#ffffff",
     "marqueeColor": null,
     "fontLibrary": [],
-    "chromeFont": "Anton",
+    "chromeFont": "Humane",
     "bodyFont": "Inter",
-    "contactFont": "Anton",
+    "contactFont": "Humane",
     "marqueeFont": "Inter",
     "chromeScale": 100,
     "bodyScale": 100,
@@ -569,9 +654,14 @@
     "headerFade": true,
     "footerBlur": true,
     "footerFade": true,
-    "intro": "swarm",
-    "textSpeed": "slow",
+    "intro": "smooth",
+    "textSpeed": "normal",
     "galleryMode": "free",
+    "galleryModes": {
+      "free": true,
+      "grid": true,
+      "list": true
+    },
     "featuredProjectId": null,
     "contactTitle": "TEM ALGUM PROJETO LEGAL?\nME MANDA UM OI!",
     "contactAlign": "center",

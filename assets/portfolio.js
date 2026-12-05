@@ -149,6 +149,8 @@
     const site = window.SAN_CONTENT?.site;
     const siteSettings = window.SanSiteSettings;
     const settings = site || siteSettings?.defaults || {};
+    const menuSettings=siteSettings.normalizeMenuSettings(settings.menu,settings.fontLibrary||[]);
+    const menuType=menuSettings.typography;
     const categoryIds=new Set(['all',...(window.SAN_CONTENT?.categories||siteSettings.normalizeCategories()).map(item=>item.id)]);
     const familyFor = (key, fallback) => siteSettings?.fontFamily?.(settings[key], settings.fontLibrary) || fallback;
     const bodyFamily = familyFor('bodyFont', 'Inter');
@@ -208,13 +210,40 @@
         const scale=site[part+'Scale'];
         root.style.setProperty('--'+part+'-scale', String(Number.isFinite(scale)&&scale>=50&&scale<=180?scale/100:1));
       }
-      window.sanResponsiveTypography?.destroy();window.sanResponsiveTypography=siteSettings.applyTypography(site.typography);
+      window.sanResponsiveTypography?.destroy();
       siteSettings.applyDesktopLab(site.lab);
       root.classList.toggle('no-header-blur', site.headerBlur === false);
       root.classList.toggle('no-header-fade', site.headerFade === false);
       root.classList.toggle('no-footer-blur', site.footerBlur === false);
       root.classList.toggle('no-footer-fade', site.footerFade === false);
     }
+    for(const [role,choice] of Object.entries(menuType)){
+      const family=siteSettings.menuFontFamily(choice.font,settings.fontLibrary||[])||siteSettings.menuRoleDefaults[role].font;
+      for(const [key,value] of Object.entries({font:CSS.escape(family),scale:choice.scale/100,line:choice.lineHeight/100,letter:choice.letterSpacing+'em',weight:choice.weight,emphasis:choice.emphasisWeight}))root.style.setProperty(`--menu-${role}-${key}`,String(value));
+    }
+    root.style.setProperty('--body-font',root.style.getPropertyValue('--menu-body-font'));
+    root.style.setProperty('--body-scale',String(menuType.body.scale/100));
+    root.style.setProperty('--chrome-scale',String(menuType.chrome.scale/100));
+    const menuColors={'about-bg':menuSettings.aboutBackground||settings.accent,'contact-bg':menuSettings.contactBackground,'about-text':menuSettings.aboutText,'contact-text':menuSettings.contactText,'contact-heading':menuSettings.contactHeading||settings.accent,'credit-color':menuSettings.creditColor};
+    for(const [key,value] of Object.entries(menuColors))root.style.setProperty('--menu-'+key,value);
+    root.style.setProperty('--menu-contact-rgb',menuSettings.contactBackground.slice(1).match(/../g).map(pair=>parseInt(pair,16)).join(' '));
+    for(const key of ['menuDuration','revealDuration','themeDuration','nameDuration','emailDuration'])root.style.setProperty({'menuDuration':'--menu-duration','revealDuration':'--menu-reveal-duration','themeDuration':'--menu-theme-duration','nameDuration':'--name-split-duration','emailDuration':'--email-weight-duration'}[key],menuSettings[key]+'ms');
+    root.style.setProperty('--menu-credit-scale',String(menuSettings.creditScale/100));
+    root.style.setProperty('--menu-credit-line',String(menuSettings.creditLineHeight/100));
+    for(const device of ['Desktop','Mobile'])root.style.setProperty('--menu-label-gap-'+device.toLowerCase(),String(menuSettings['labelGap'+device]/100));
+    $('.explore-about-heading>.explore-section-label').textContent=menuSettings.nameLabel;
+    $('.explore-about-heading>.explore-section-label').hidden=!menuSettings.nameLabel;
+    $('.explore-contact>.explore-section-label').textContent=menuSettings.contactLabel;
+    $('.explore-contact>.explore-section-label').hidden=!menuSettings.contactLabel;
+    const professionLines=menuSettings.professions.split('\n').filter(Boolean);
+    $('#exploreNameRoles').replaceChildren(...professionLines.map(text=>{const span=document.createElement('span');span.textContent=text;return span;}));
+    const displayEmail=$('.explore-email');displayEmail.href='mailto:'+menuSettings.emailAddress;displayEmail.firstElementChild.textContent=menuSettings.emailAddress;
+    const recipient=encodeURIComponent(menuSettings.formRecipient).replace('%40','@'),form=$('#contactForm');
+    form.action='https://formsubmit.co/'+recipient;form.dataset.endpoint='https://formsubmit.co/ajax/'+recipient;
+    const credit=$('.explore-type-credit');credit.replaceChildren();
+    for(const text of menuSettings.creditFonts.split('\n').filter(Boolean)){const line=document.createElement('span');line.textContent=text;credit.append(line);}
+    if(menuSettings.creditAuthor){const author=document.createElement(menuSettings.creditUrl?'a':'span');author.textContent=menuSettings.creditAuthor;if(menuSettings.creditUrl){author.href=menuSettings.creditUrl;author.target='_blank';author.rel='noopener noreferrer';}credit.append(author);}
+    credit.hidden=!credit.children.length;
     if (introMode === 'none') body.classList.add('has-instant-intro');
     const contactTitle = $('#contactTitle');
     if (contactTitle && typeof site?.contactTitle === 'string') {
@@ -342,7 +371,7 @@
       if(!name||!copy||!title)return;
       name.firstElementChild.textContent=about.firstName||'RAFAEL';
       name.lastElementChild.textContent=about.lastName||'SAN';
-      name.setAttribute('aria-label',`${name.firstElementChild.textContent} ${name.lastElementChild.textContent}, ilustrador, designer gráfico e diretor de arte`);
+      name.setAttribute('aria-label',`${name.firstElementChild.textContent} ${name.lastElementChild.textContent}${professionLines.length?', '+professionLines.join(', '):''}`);
       setNameRoles(false);
       copy.replaceChildren();
       const appendText=(element,text)=>{
@@ -351,8 +380,15 @@
         }element.append(document.createTextNode(text.slice(offset)));
       };
       for(const text of (about.firstText||$('.about-copy-first')?.textContent||'').split(/\n\s*\n/).filter(text=>text.trim())){const p=document.createElement('p');appendText(p,text.trim());copy.append(p);}
+      const aboutRanges=Array.isArray(about.firstUnderlineRanges)?about.firstUnderlineRanges:siteSettings.textFormatting.legacyRanges(about.firstText||'',about.firstUnderline||'');
+      for(const range of siteSettings.textFormatting.renderedRanges(about.firstText||'',aboutRanges))wrapMenuUnderline(copy.children[range.paragraph],range.start,range.end);
+      applyMenuAlignment(copy,about.firstAlign==='default'||!about.firstAlign?'right':about.firstAlign);
       title.replaceChildren();
       (settings.contactTitle||siteSettings.defaults.contactTitle).split('\n').forEach((text,index)=>{const line=document.createElement('span');line.className=index?'is-emphasis':'';appendText(line,text);title.append(line);});
+      const contactRaw=settings.contactTitle||siteSettings.defaults.contactTitle,contactRanges=Array.isArray(settings.contactUnderlineRanges)?settings.contactUnderlineRanges:siteSettings.textFormatting.legacyRanges(contactRaw,settings.contactUnderline||'',true);
+      const segments=siteSettings.textFormatting.renderedRanges(contactRaw,contactRanges,true);let lineOffset=0;
+      for(const line of title.children){for(const range of segments){const start=Math.max(0,range.start-lineOffset),end=Math.min(line.textContent.length,range.end-lineOffset);if(end>start)wrapMenuUnderline(line,start,end);}lineOffset+=line.textContent.length+1;}
+      applyMenuAlignment(title,settings.contactAlign||'center');
       const form=$('#contactForm');
       if(form&&!exploreMenuMotion.formHome){exploreMenuMotion.formHome=document.createComment('contact-form-home');form.before(exploreMenuMotion.formHome);}
       if(form)$('#exploreContactForm').append(form);
@@ -368,34 +404,43 @@
       if(form&&exploreMenuMotion.formHome){exploreMenuMotion.formHome.after(form);requestAnimationFrame(resizeMessage);}
     }
 
+    function applyMenuAlignment(element,alignment){element.style.textAlign=alignment.startsWith('justify-')?'justify':alignment;element.style.textAlignLast=alignment.startsWith('justify-')?alignment.slice(8):'auto';}
+
+    function wrapMenuUnderline(element,start,end){
+      if(!element||end<=start)return;const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),nodes=[];let position=0;
+      for(let node;node=walker.nextNode();){nodes.push({node,start:position,end:position+node.length});position+=node.length;}
+      const first=nodes.find(item=>item.end>start),last=nodes.find(item=>item.end>=end);if(!first||!last)return;
+      const range=document.createRange();range.setStart(first.node,start-first.start);range.setEnd(last.node,end-last.start);const underline=document.createElement('u');underline.append(range.extractContents());range.insertNode(underline);
+    }
+
     function fitExploreTypography(){
       if(!exploreMenuContent)return;
       const context=document.createElement('canvas').getContext('2d');if(!context)return;
-      const fit=(element,parts,family,max)=>{
+      const fit=(element,parts,family,max,tracking=0,scale=1)=>{
         let natural=0;
-        for(const part of parts){context.font=`${part.weight} 100px ${family}`;natural+=context.measureText(part.text).width;}
-        if(natural)element.style.fontSize=Math.min(max,element.clientWidth*100/natural)+'px';
+        for(const part of parts){context.font=`${part.weight} 100px ${family}`;natural+=context.measureText(part.text).width+part.text.length*tracking*100;}
+        if(natural)element.style.fontSize=Math.min(max,element.clientWidth*100/natural)*scale+'px';
       };
       const name=$('#exploreAboutName'),nameFamily=getComputedStyle(name).fontFamily;
       const mobile=document.documentElement.clientWidth<=768;
-      const nameParts=[{element:name.firstElementChild,weight:300},{element:name.lastElementChild,weight:700}];
+      const nameParts=[{element:name.firstElementChild,weight:menuType.name.weight},{element:name.lastElementChild,weight:menuType.name.emphasisWeight}];
       if(mobile){
-        const sizes=nameParts.map(part=>{context.font=`${part.weight} 100px ${nameFamily}`;return name.getBoundingClientRect().width*100/context.measureText(part.element.textContent).width;});
-        const size=Math.max(...sizes.filter(Number.isFinite));
+        const sizes=nameParts.map(part=>{context.font=`${part.weight} 100px ${nameFamily}`;return name.getBoundingClientRect().width*100/(context.measureText(part.element.textContent).width+part.element.textContent.length*menuType.name.letterSpacing*100);});
+        const naturalSize=Math.max(...sizes.filter(Number.isFinite)),size=naturalSize*menuType.name.scale/100;
         name.style.fontSize=size+'px';
-        nameParts.forEach((part,index)=>part.element.style.setProperty('--mobile-name-scale',String(sizes[index]/size)));
+        nameParts.forEach((part,index)=>part.element.style.setProperty('--mobile-name-scale',String(sizes[index]/naturalSize)));
       }else{
         nameParts.forEach(part=>part.element.style.removeProperty('--mobile-name-scale'));
-        fit(name,nameParts.map(part=>({text:part.element.textContent,weight:part.weight})),nameFamily,Infinity);
+        fit(name,nameParts.map(part=>({text:part.element.textContent,weight:part.weight})),nameFamily,Infinity,menuType.name.letterSpacing,menuType.name.scale/100);
       }
       const title=$('#exploreContactTitle'),family=getComputedStyle(title).fontFamily;
       const largest=Math.max(...[...title.children].flatMap((line,index)=>{
-        context.font=`${index?700:300} 100px ${family}`;
+        context.font=`${index||line.querySelector('strong')?menuType.contact.emphasisWeight:menuType.contact.weight} 100px ${family}`;
         const words=line.textContent.trim().split(/\s+/),middle=Math.ceil(words.length/2);
         const lines=mobile&&words.length>1?[words.slice(0,middle).join(' '),words.slice(middle).join(' ')]:[line.textContent];
-        return lines.map(text=>context.measureText(text).width);
+        return lines.map(text=>context.measureText(text).width+text.length*menuType.contact.letterSpacing*100);
       }));
-      if(largest)title.style.fontSize=(title.getBoundingClientRect().width-(mobile?.5:0))*100/largest+'px';
+      if(largest)title.style.fontSize=(title.getBoundingClientRect().width-(mobile?.5:0))*100/largest*menuType.contact.scale/100+'px';
       const inkSpace=(element)=>{
         const style=getComputedStyle(element),size=parseFloat(style.fontSize),line=parseFloat(style.lineHeight)||size;
         context.font=`${style.fontWeight} ${size}px ${style.fontFamily}`;
@@ -411,29 +456,32 @@
         heading.style.setProperty('--intro-label-inset',Math.max(0,firstNameInk.left*scale-euInk.left)+'px');
       }
       if(copy.firstElementChild)copy.style.setProperty('--intro-font-space',Math.max(0,lastNameInk.after+inkSpace(copy.firstElementChild).before)+'px');
+      copy.style.removeProperty('margin-top');
+      const introSpace=parseFloat(copy.style.getPropertyValue('--intro-font-space'))||0,baseMargin=parseFloat(getComputedStyle(copy).marginTop)||0;
+      copy.style.marginTop=(introSpace+baseMargin)*menuSettings[mobile?'introGapMobile':'introGapDesktop']/100-introSpace+'px';
       const titleGap=title.children[1]?Math.max(0,firstTitleInk.after+inkSpace(title.children[1]).before):0;
-      title.style.setProperty('--contact-line-overlap',mobile?'0px':titleGap*.6+'px');
+      title.style.setProperty('--contact-line-overlap',titleGap*(1-(mobile?1:.4)*menuSettings[mobile?'contactGapMobile':'contactGapDesktop']/100)+'px');
       const nameStage=$('#exploreNameStage'),roles=$('#exploreNameRoles');
-      name.tabIndex=mobile?-1:0;
+      name.tabIndex=mobile||!menuSettings.rolesEnabled||!professionLines.length?-1:0;
       if(mobile)setNameRoles(false);
       else if(nameStage&&roles&&finePointer.matches){
-        const size=parseFloat(getComputedStyle(name).fontSize),widths=nameParts.map(part=>{context.font=`${part.weight} ${size}px ${nameFamily}`;return context.measureText(part.element.textContent).width;});
+        const size=parseFloat(getComputedStyle(name).fontSize),widths=nameParts.map(part=>{context.font=`${part.weight} ${size}px ${nameFamily}`;return context.measureText(part.element.textContent).width+part.element.textContent.length*menuType.name.letterSpacing*size;});
         const bias=(widths[1]-widths[0])/2,gap=roles.offsetWidth+32;
         nameStage.style.setProperty('--name-split-left',bias-gap/2+'px');
         nameStage.style.setProperty('--name-split-right',bias+gap/2+'px');
         nameStage.style.setProperty('--roles-center-y',(Math.min(firstNameInk.before,lastNameInk.before)-Math.min(firstNameInk.after,lastNameInk.after))/2+'px');
         const roleStyle=getComputedStyle(roles);
-        context.font=`600 ${roleStyle.fontSize} "Thunder HC"`;
+        context.font=`${menuType.roles.weight} ${roleStyle.fontSize} ${roleStyle.fontFamily}`;
         const roleInk=[...roles.children].map(line=>context.measureText(line.textContent));
-        const firstOffset=roleInk[1].actualBoundingBoxDescent+roleInk[2].actualBoundingBoxAscent-roleInk[0].actualBoundingBoxDescent-roleInk[1].actualBoundingBoxAscent;
+        const firstOffset=roleInk.length>=3?roleInk[1].actualBoundingBoxDescent+roleInk[2].actualBoundingBoxAscent-roleInk[0].actualBoundingBoxDescent-roleInk[1].actualBoundingBoxAscent:0;
         roles.style.setProperty('--roles-first-offset',Math.max(0,firstOffset)+'px');
       }
-      const email=$('.explore-email');fit(email,[{text:email.textContent,weight:300}],getComputedStyle(email).fontFamily,Infinity);
+      const email=$('.explore-email');fit(email,[{text:email.textContent,weight:menuType.email.weight}],getComputedStyle(email).fontFamily,Infinity,menuType.email.letterSpacing,menuType.email.scale/100);
       layoutEmailLetters();
     }
 
     function setNameRoles(open){
-      $('#exploreNameStage')?.classList.toggle('is-open',Boolean(open&&state.menuOpen&&finePointer.matches&&document.documentElement.clientWidth>768));
+      $('#exploreNameStage')?.classList.toggle('is-open',Boolean(open&&menuSettings.rolesEnabled&&professionLines.length&&state.menuOpen&&finePointer.matches&&document.documentElement.clientWidth>768));
     }
 
     $('#exploreAboutName')?.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')setNameRoles(true);});
@@ -445,7 +493,7 @@
 
     function setEmailLetterWeight(letter,weight){
       if(!emailFontContext)return;
-      emailFontContext.font=`${weight} 100px Humane`;
+      emailFontContext.font=`${weight} 100px ${getComputedStyle($('.explore-email')).fontFamily}`;
       const width=emailFontContext.measureText(letter.character).width;
       letter.weight=weight;
       letter.glyph.style.fontWeight=String(weight);
@@ -457,10 +505,10 @@
       if(!text||!emailFontContext)return;
       let total=0;
       for(const letter of emailLetters){
-        emailFontContext.font='300 100px Humane';
+        emailFontContext.font=`${menuType.email.weight} 100px ${getComputedStyle(email).fontFamily}`;
         letter.baseWidth=emailFontContext.measureText(letter.character).width;
-        letter.element.style.width=letter.baseWidth/100+'em';
-        total+=letter.baseWidth;
+        letter.element.style.width=(letter.baseWidth/100+menuType.email.letterSpacing)+'em';
+        total+=letter.baseWidth+menuType.email.letterSpacing*100;
         setEmailLetterWeight(letter,letter.weight);
       }
       const width=total*parseFloat(getComputedStyle(email).fontSize)/100;
@@ -468,7 +516,7 @@
     }
 
     function resetEmailLetters(){
-      emailLetters.forEach(letter=>{clearTimeout(letter.resetTimer);setEmailLetterWeight(letter,300);});
+      emailLetters.forEach(letter=>{clearTimeout(letter.resetTimer);setEmailLetterWeight(letter,menuType.email.weight);});
     }
 
     const email=$('.explore-email'),emailText=email?.querySelector('.explore-email-text');
@@ -481,14 +529,14 @@
         const element=document.createElement('span'),glyph=document.createElement('span');
         element.className='explore-email-letter';glyph.className='explore-email-glyph';glyph.textContent=character;
         element.append(glyph);emailText.append(element);
-        const letter={element,glyph,character,baseWidth:0,weight:300,resetTimer:0};emailLetters.push(letter);
+        const letter={element,glyph,character,baseWidth:0,weight:menuType.email.weight,resetTimer:0};emailLetters.push(letter);
         element.addEventListener('pointerenter',event=>{
-          if(event.pointerType==='touch'||!finePointer.matches||reducedMotion.matches)return;
+          if(event.pointerType==='touch'||!finePointer.matches||reducedMotion.matches||!menuSettings.emailAnimation)return;
           clearTimeout(letter.resetTimer);
-          const weights=[100,200,300,400,500,600,700].filter(weight=>weight!==letter.weight);
+          const weights=siteSettings.menuFontWeights(menuType.email.font).filter(weight=>weight!==letter.weight);if(!weights.length)return;
           setEmailLetterWeight(letter,weights[Math.floor(Math.random()*weights.length)]);
         });
-        const returnToOriginal=()=>{clearTimeout(letter.resetTimer);letter.resetTimer=setTimeout(()=>setEmailLetterWeight(letter,300),1000);};
+        const returnToOriginal=()=>{clearTimeout(letter.resetTimer);letter.resetTimer=setTimeout(()=>setEmailLetterWeight(letter,menuType.email.weight),menuSettings.emailDelay);};
         element.addEventListener('pointerleave',returnToOriginal);
         element.addEventListener('pointercancel',returnToOriginal);
       }
@@ -499,14 +547,14 @@
       const height=mobile&&exploreMenuMotion.layoutWidth===width&&exploreMenuMotion.layoutHeight?exploreMenuMotion.layoutHeight:innerHeight;
       exploreMenuMotion.layoutWidth=width;exploreMenuMotion.layoutHeight=height;
       body.style.setProperty('--menu-layout-height',height+'px');
-      const scale=(width-margin*2)/width,previewHeight=mobile?Math.min(280,Math.max(160,height*.26))*.85:Math.min(360,Math.max(220,height*.32));
+      const scale=(width-margin*2)/width,previewHeight=mobile?Math.min(280,Math.max(160,height*.26))*.85*menuSettings.previewHeightMobile/100:Math.min(360,Math.max(220,height*.32))*menuSettings.previewHeightDesktop/100;
       const top=(height-previewHeight/scale)/2,scroll=exploreMenuContent?.scrollTop||0;
       body.style.setProperty('--menu-gallery-scale',String(scale));
       body.style.setProperty('--menu-gallery-shift',`${margin-top*scale}px`);
       galleryRoot.style.setProperty('--menu-scroll-top',scroll+'px');
       body.style.setProperty('--menu-gallery-clip',`inset(${top}px 0 ${top}px round ${mobile?'0 0 12px 12px':'24px'})`);
       body.style.setProperty('--menu-preview-bottom',`${margin+previewHeight}px`);
-      const accent=getComputedStyle(root).getPropertyValue('--accent').trim();
+      const accent=menuSettings.aboutBackground||getComputedStyle(root).getPropertyValue('--accent').trim();
       if(/^#[a-f\d]{6}$/i.test(accent))body.style.setProperty('--menu-accent-rgb',accent.slice(1).match(/../g).map(pair=>parseInt(pair,16)).join(' '));
     }
 
@@ -568,13 +616,13 @@
       syncGalleryAvailability();
       const destination=getComputedStyle(galleryRoot),to={transform:destination.transform,clipPath:destination.clipPath};
       if(!reducedMotion.matches&&typeof galleryRoot.animate==='function'){
-        exploreMenuMotion.animation=galleryRoot.animate([from,to],{duration:760,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'});
+        exploreMenuMotion.animation=galleryRoot.animate([from,to],{duration:menuSettings.menuDuration,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'});
       }
       const complete=()=>{
         exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;
         if(!state.menuOpen){restoreExploreContent();exploreMenuMotion.revealObserver?.disconnect();$$('.menu-reveal',exploreMenuContent).forEach(el=>el.classList.remove('is-revealed'));exploreMenuMotion.active=false;body.classList.remove('explore-menu-is-active','explore-contact-theme');root.classList.remove('explore-menu-is-active','explore-contact-theme');syncNavigationPresentation();syncGalleryAvailability();}
       };
-      if(reducedMotion.matches)complete();else exploreMenuMotion.timer=setTimeout(complete,780);
+      if(reducedMotion.matches)complete();else exploreMenuMotion.timer=setTimeout(complete,menuSettings.menuDuration+20);
       if(restoreFocus&&!open)focusWithoutScroll(burger);
     }
 
@@ -1861,6 +1909,11 @@
     applyView(initialView);
     updateGalleryHint();
     startPageIntro();
+    const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
+    if(window.parent!==window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^[a-f0-9-]{36}$/i.test(previewParams.get('preview')||'')&&['about','contact'].includes(previewSection)){
+      setExploreMenu(true);
+      if(previewSection==='contact')setTimeout(()=>{if(state.menuOpen)exploreMenuContent.scrollTop+=$('.explore-contact').getBoundingClientRect().top-100;},reducedMotion.matches?0:menuSettings.menuDuration+40);
+    }
   };
 
   const start = () => Promise.resolve(window.sanContentReady).then(initialize);
