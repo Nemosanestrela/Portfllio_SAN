@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-05T03:33:30.209Z-d4128a49",
+  "revision": "2026-12-05T16:32:40.138Z",
   "categories": [
     {
       "id": "brand",
@@ -476,19 +476,10 @@
       "width": 1932,
       "height": 1179
     },
-    "firstUnderline": "uma maneira de traduzir pensamentos",
+    "firstUnderline": "",
     "lastUnderline": "uma mistura de experiências, influências e um desejo constante de continuar explorando o novo",
-    "firstAlign": "left",
-    "firstUnderlineRanges": [
-      {
-        "start": 282,
-        "end": 317
-      },
-      {
-        "start": 319,
-        "end": 360
-      }
-    ],
+    "firstAlign": "right",
+    "firstUnderlineRanges": [],
     "lastAlign": "right",
     "lastUnderlineRanges": [
       {
@@ -568,7 +559,7 @@
           "scale": 100,
           "lineHeight": 100,
           "letterSpacing": 0,
-          "weight": 400,
+          "weight": 200,
           "emphasisWeight": 700
         },
         "name": {
@@ -665,13 +656,8 @@
     "featuredProjectId": null,
     "contactTitle": "TEM ALGUM PROJETO LEGAL?\nME MANDA UM OI!",
     "contactAlign": "center",
-    "contactUnderline": "ME MANDA UM OI",
-    "contactUnderlineRanges": [
-      {
-        "start": 25,
-        "end": 39
-      }
-    ],
+    "contactUnderline": "",
+    "contactUnderlineRanges": [],
     "instagram": "https://www.instagram.com/nemosanestrela",
     "behance": "https://www.instagram.com/nemosanestrela",
     "footerSignature": "©SAN 2026"

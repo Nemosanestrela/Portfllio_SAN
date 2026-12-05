@@ -4,13 +4,13 @@
   const menuFonts=Object.freeze(['Humane','Anton','Inter','ThunderHC']);
   const menuRoleDefaults=Object.freeze({
     chrome:{font:'Anton',scale:100,lineHeight:100,letterSpacing:0,weight:400,emphasisWeight:400},
-    body:{font:'Inter',scale:100,lineHeight:100,letterSpacing:0,weight:400,emphasisWeight:700},
+    body:{font:'Inter',scale:100,lineHeight:100,letterSpacing:0,weight:200,emphasisWeight:700},
     name:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:700},
     contact:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:700},
     email:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:300},
     roles:{font:'ThunderHC',scale:100,lineHeight:100,letterSpacing:-.025,weight:600,emphasisWeight:600},
   });
-  function menuFontWeights(font){return font==='Anton'?[400]:font==='ThunderHC'?[600]:Array.from({length:font==='Humane'?7:9},(_,index)=>(index+1)*100);}
+  function menuFontWeights(font){return font==='Anton'?[400]:Array.from({length:font==='Humane'?7:9},(_,index)=>(index+1)*100);}
   function menuFontFamily(key,library=[]){return key==='ThunderHC'?'Thunder HC':menuFonts.includes(key)?key:fontFamily(key,library);}
   function normalizeMenuSettings(value,library=[]){
     const input=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
