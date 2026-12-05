@@ -155,7 +155,7 @@
     const introMode = new URLSearchParams(location.search).get('intro') === 'swarm' ? 'swarm' : settings.intro;
     const panelClosures = new Map();
     const state = { view: null, category: 'all', mode: 'free', menuOpen: false, filtersOpen: false, interacted: false };
-    const exploreMenuMotion={active:false,animation:null,timer:0,formHome:null,revealObserver:null,scrollFrame:0};
+    const exploreMenuMotion={active:false,animation:null,timer:0,formHome:null,revealObserver:null,scrollFrame:0,layoutWidth:0,layoutHeight:0};
     const emailLetters=[];
     const emailFontContext=document.createElement('canvas').getContext('2d');
     let gallery = null;
@@ -342,6 +342,8 @@
       if(!name||!copy||!title)return;
       name.firstElementChild.textContent=about.firstName||'RAFAEL';
       name.lastElementChild.textContent=about.lastName||'SAN';
+      name.setAttribute('aria-label',`${name.firstElementChild.textContent} ${name.lastElementChild.textContent}, ilustrador, designer gráfico e diretor de arte`);
+      setNameRoles(false);
       copy.replaceChildren();
       const appendText=(element,text)=>{
         let offset=0;for(const match of text.matchAll(/\*\*([\s\S]+?)\*\*/g)){
@@ -360,6 +362,7 @@
     }
 
     function restoreExploreContent(){
+      setNameRoles(false);
       resetEmailLetters();
       const form=$('#contactForm');
       if(form&&exploreMenuMotion.formHome){exploreMenuMotion.formHome.after(form);requestAnimationFrame(resizeMessage);}
@@ -393,9 +396,47 @@
         return lines.map(text=>context.measureText(text).width);
       }));
       if(largest)title.style.fontSize=(title.getBoundingClientRect().width-(mobile?.5:0))*100/largest+'px';
+      const inkSpace=(element)=>{
+        const style=getComputedStyle(element),size=parseFloat(style.fontSize),line=parseFloat(style.lineHeight)||size;
+        context.font=`${style.fontWeight} ${size}px ${style.fontFamily}`;
+        const ink=context.measureText(element.textContent),ascent=ink.fontBoundingBoxAscent??size*.73,descent=ink.fontBoundingBoxDescent??size*.16;
+        const baseline=(line-ascent-descent)/2+ascent;
+        return {before:baseline-ink.actualBoundingBoxAscent,after:line-baseline-ink.actualBoundingBoxDescent,left:-ink.actualBoundingBoxLeft};
+      };
+      const heading=$('.explore-about-heading'),copy=$('#exploreAboutCopy'),eu=$('.explore-about-heading>.explore-section-label'),contact=$('.explore-contact>.explore-section-label');
+      const firstNameInk=inkSpace(name.firstElementChild),lastNameInk=inkSpace(name.lastElementChild),euInk=inkSpace(eu),contactInk=inkSpace(contact),firstTitleInk=title.firstElementChild?inkSpace(title.firstElementChild):{before:0,after:0};
+      heading.style.setProperty('--intro-label-correction',contactInk.after-euInk.after+firstTitleInk.before-firstNameInk.before+'px');
+      if(mobile){
+        const scale=Number(name.firstElementChild.style.getPropertyValue('--mobile-name-scale'))||1;
+        heading.style.setProperty('--intro-label-inset',Math.max(0,firstNameInk.left*scale-euInk.left)+'px');
+      }
+      if(copy.firstElementChild)copy.style.setProperty('--intro-font-space',Math.max(0,lastNameInk.after+inkSpace(copy.firstElementChild).before)+'px');
+      const titleGap=title.children[1]?Math.max(0,firstTitleInk.after+inkSpace(title.children[1]).before):0;
+      title.style.setProperty('--contact-line-overlap',mobile?'0px':titleGap*.6+'px');
+      const nameStage=$('#exploreNameStage'),roles=$('#exploreNameRoles');
+      name.tabIndex=mobile?-1:0;
+      if(mobile)setNameRoles(false);
+      else if(nameStage&&roles&&finePointer.matches){
+        const size=parseFloat(getComputedStyle(name).fontSize),widths=nameParts.map(part=>{context.font=`${part.weight} ${size}px ${nameFamily}`;return context.measureText(part.element.textContent).width;});
+        const bias=(widths[1]-widths[0])/2,gap=roles.offsetWidth+32;
+        nameStage.style.setProperty('--name-split-left',bias-gap/2+'px');
+        nameStage.style.setProperty('--name-split-right',bias+gap/2+'px');
+        nameStage.style.setProperty('--roles-center-y',(Math.min(firstNameInk.before,lastNameInk.before)-Math.min(firstNameInk.after,lastNameInk.after))/2+'px');
+      }
       const email=$('.explore-email');fit(email,[{text:email.textContent,weight:300}],getComputedStyle(email).fontFamily,Infinity);
       layoutEmailLetters();
     }
+
+    function setNameRoles(open){
+      $('#exploreNameStage')?.classList.toggle('is-open',Boolean(open&&state.menuOpen&&finePointer.matches&&document.documentElement.clientWidth>768));
+    }
+
+    $('#exploreAboutName')?.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')setNameRoles(true);});
+    $('#exploreAboutName')?.addEventListener('pointerleave',()=>setNameRoles(false));
+    $('#exploreAboutName')?.addEventListener('focus',()=>setNameRoles(true));
+    $('#exploreAboutName')?.addEventListener('blur',()=>setNameRoles(false));
+    finePointer.addEventListener('change',()=>{if(!finePointer.matches)setNameRoles(false);});
+    document.fonts?.addEventListener('loadingdone',()=>{if(exploreMenuMotion.active)fitExploreTypography();});
 
     function setEmailLetterWeight(letter,weight){
       if(!emailFontContext)return;
@@ -422,7 +463,7 @@
     }
 
     function resetEmailLetters(){
-      emailLetters.forEach(letter=>setEmailLetterWeight(letter,300));
+      emailLetters.forEach(letter=>{clearTimeout(letter.resetTimer);setEmailLetterWeight(letter,300);});
     }
 
     const email=$('.explore-email'),emailText=email?.querySelector('.explore-email-text');
@@ -435,17 +476,24 @@
         const element=document.createElement('span'),glyph=document.createElement('span');
         element.className='explore-email-letter';glyph.className='explore-email-glyph';glyph.textContent=character;
         element.append(glyph);emailText.append(element);
-        const letter={element,glyph,character,baseWidth:0,weight:300};emailLetters.push(letter);
+        const letter={element,glyph,character,baseWidth:0,weight:300,resetTimer:0};emailLetters.push(letter);
         element.addEventListener('pointerenter',event=>{
           if(event.pointerType==='touch'||!finePointer.matches||reducedMotion.matches)return;
+          clearTimeout(letter.resetTimer);
           const weights=[100,200,300,400,500,600,700].filter(weight=>weight!==letter.weight);
           setEmailLetterWeight(letter,weights[Math.floor(Math.random()*weights.length)]);
         });
+        const returnToOriginal=()=>{clearTimeout(letter.resetTimer);letter.resetTimer=setTimeout(()=>setEmailLetterWeight(letter,300),1000);};
+        element.addEventListener('pointerleave',returnToOriginal);
+        element.addEventListener('pointercancel',returnToOriginal);
       }
     }
 
     function layoutExplorePreview(){
-      const width=document.documentElement.clientWidth,height=innerHeight,mobile=width<=768,margin=mobile?0:16;
+      const width=document.documentElement.clientWidth,mobile=width<=768,margin=mobile?0:16;
+      const height=mobile&&exploreMenuMotion.layoutWidth===width&&exploreMenuMotion.layoutHeight?exploreMenuMotion.layoutHeight:innerHeight;
+      exploreMenuMotion.layoutWidth=width;exploreMenuMotion.layoutHeight=height;
+      body.style.setProperty('--menu-layout-height',height+'px');
       const scale=(width-margin*2)/width,previewHeight=mobile?Math.min(280,Math.max(160,height*.26))*.85:Math.min(360,Math.max(220,height*.32));
       const top=(height-previewHeight/scale)/2,scroll=exploreMenuContent?.scrollTop||0;
       body.style.setProperty('--menu-gallery-scale',String(scale));
@@ -487,12 +535,20 @@
       const current=getComputedStyle(galleryRoot),rect=galleryRoot.getBoundingClientRect(),matrix=new DOMMatrix(current.transform),center=document.documentElement.clientWidth/2;
       const wasActive=exploreMenuMotion.active,scrollOffset=open&&wasActive?exploreMenuContent.scrollTop:0;
       const from={transform:`matrix(${matrix.a},0,0,${matrix.d},${rect.left-center*(1-matrix.a)},${rect.top+scrollOffset})`,clipPath:current.clipPath};
+      const width=document.documentElement.clientWidth;
+      const nextHeight=open&&wasActive&&exploreMenuMotion.layoutWidth===width?exploreMenuMotion.layoutHeight:innerHeight;
+      const heightChange=nextHeight-parseFloat(current.height);
+      if(width<=768&&Math.abs(heightChange)>.1&&current.clipPath.startsWith('inset(')){
+        const [inset,round]=current.clipPath.slice(6,-1).split(/\s+round\s+/),values=inset.trim().split(/\s+/).map(parseFloat);
+        const top=values[0],right=values[1]??top,bottom=values[2]??top,left=values[3]??right;
+        from.clipPath=`inset(${top}px ${right}px ${bottom+heightChange}px ${left}px${round?' round '+round:''})`;
+      }
       exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;
       exploreMenuMotion.active=true;
       state.menuOpen=open;
       body.classList.add('explore-menu-is-active');
       if(open){
-        if(!wasActive){body.classList.remove('explore-contact-theme');exploreMenuContent.scrollTop=0;prepareExploreContent();}
+        if(!wasActive){exploreMenuMotion.layoutWidth=0;exploreMenuMotion.layoutHeight=0;body.classList.remove('explore-contact-theme');exploreMenuContent.scrollTop=0;prepareExploreContent();}
         layoutExplorePreview();
       }
       body.classList.toggle('explore-menu-is-open',open);
@@ -1484,9 +1540,13 @@
     window.addEventListener('resize', () => {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => {
-        if(exploreMenuMotion.active){exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;layoutExplorePreview();fitExploreTypography();}
+        const stableMobileMenu=exploreMenuMotion.active&&document.documentElement.clientWidth<=768&&exploreMenuMotion.layoutWidth===document.documentElement.clientWidth;
+        if(exploreMenuMotion.active){
+          if(stableMobileMenu)updateExploreTheme();
+          else{exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;layoutExplorePreview();fitExploreTypography();}
+        }
         else if (innerWidth > 768 && state.menuOpen) setMobileMenu(false);
-        resizeMessage();
+        if(!stableMobileMenu)resizeMessage();
         if (!lightbox.open) return;
         if (!lightbox.closing) {
           const mobile = window.SanResponsiveImage.isMobile();
