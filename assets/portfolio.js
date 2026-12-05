@@ -596,9 +596,9 @@
 
     function updateExploreTheme(){
       if(!state.menuOpen)return;
-      const top=$('.explore-contact').getBoundingClientRect().top,active=body.classList.contains('explore-contact-theme');
-      const threshold=innerHeight*(innerWidth<=768?.72:.88);
-      const contactTheme=exploreMenuContent.scrollTop>8&&top<threshold+(active?24:0);
+      const label=$('.explore-contact>.explore-section-label'),anchor=label&&!label.hidden?label:$('.explore-contact'),box=anchor.getBoundingClientRect();
+      const offset=label&&!label.hidden?new DOMMatrix(getComputedStyle(label).transform).m42:0,center=box.top-offset+box.height/2,active=body.classList.contains('explore-contact-theme');
+      const contactTheme=exploreMenuContent.scrollTop>8&&center<innerHeight*.5+(active?8:0);
       body.classList.toggle('explore-contact-theme',contactTheme);
       root.classList.toggle('explore-contact-theme',contactTheme);
     }
