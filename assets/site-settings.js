@@ -1,6 +1,49 @@
 (() => {
   'use strict';
 
+  const menuFonts=Object.freeze(['Humane','Anton','Inter','ThunderHC']);
+  const menuRoleDefaults=Object.freeze({
+    chrome:{font:'Anton',scale:100,lineHeight:100,letterSpacing:0,weight:400,emphasisWeight:400},
+    body:{font:'Inter',scale:100,lineHeight:100,letterSpacing:0,weight:400,emphasisWeight:700},
+    name:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:700},
+    contact:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:700},
+    email:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:300},
+    roles:{font:'ThunderHC',scale:100,lineHeight:100,letterSpacing:-.025,weight:600,emphasisWeight:600},
+  });
+  function menuFontWeights(font){return font==='Anton'?[400]:font==='ThunderHC'?[600]:Array.from({length:font==='Humane'?7:9},(_,index)=>(index+1)*100);}
+  function menuFontFamily(key,library=[]){return key==='ThunderHC'?'Thunder HC':menuFonts.includes(key)?key:fontFamily(key,library);}
+  function normalizeMenuSettings(value,library=[]){
+    const input=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    const number=(key,min,max,fallback)=>Number.isFinite(input[key])&&input[key]>=min&&input[key]<=max?input[key]:fallback;
+    const text=(key,fallback,max)=>typeof input[key]==='string'?input[key].replace(/\r\n?/g,'\n').trim().slice(0,max):fallback;
+    const color=(key,fallback)=>/^#[a-f\d]{6}$/i.test(input[key])?input[key]:fallback;
+    const optionalColor=key=>input[key]===null||input[key]===''?null:color(key,null);
+    const email=(key,fallback)=>{const result=text(key,fallback,254);return /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(result)?result:fallback;};
+    const fontIds=new Set([...menuFonts,...library.map(item=>item.id)]),typography={};
+    for(const [role,fallback] of Object.entries(menuRoleDefaults)){
+      const item=input.typography?.[role]||{},font=fontIds.has(item.font)?item.font:fallback.font,weights=menuFontWeights(font);
+      const closest=(key,base)=>weights.reduce((best,weight)=>Math.abs(weight-(Number.isFinite(item[key])?item[key]:base))<Math.abs(best-(Number.isFinite(item[key])?item[key]:base))?weight:best,weights[0]);
+      const valid=(key,min,max)=>Number.isFinite(item[key])&&item[key]>=min&&item[key]<=max?item[key]:fallback[key];
+      typography[role]={font,scale:valid('scale',50,180),lineHeight:valid('lineHeight',50,200),letterSpacing:valid('letterSpacing',-.15,.5),weight:closest('weight',fallback.weight),emphasisWeight:closest('emphasisWeight',fallback.emphasisWeight)};
+    }
+    let creditUrl=text('creditUrl','https://rajputrajesh-448.gumroad.com/',2048);
+    try{const url=new URL(creditUrl);if(url.protocol!=='https:'||url.username||url.password)throw new Error();creditUrl=url.href;}catch{creditUrl='https://rajputrajesh-448.gumroad.com/';}
+    const output={
+      typography,nameLabel:text('nameLabel','eu',40),contactLabel:text('contactLabel','contato',40),
+      professions:text('professions','ilustrador\ndesigner gráfico\ndiretor de arte',240).split('\n').map(line=>line.trim()).filter(Boolean).slice(0,3).join('\n'),
+      aboutBackground:optionalColor('aboutBackground'),contactBackground:color('contactBackground','#000000'),aboutText:color('aboutText','#ffffff'),contactText:color('contactText','#ffffff'),contactHeading:optionalColor('contactHeading'),
+      emailAddress:email('emailAddress','contato@rafasan.com.br'),formRecipient:email('formRecipient','rafaelsanestrela@gmail.com'),
+      creditFonts:text('creditFonts','Humane\nThunder',160),creditAuthor:text('creditAuthor','Rajesh Rajput',100),creditUrl,creditColor:color('creditColor','#313135'),creditScale:number('creditScale',50,150,100),creditLineHeight:number('creditLineHeight',100,200,120),
+      rolesEnabled:input.rolesEnabled!==false,emailAnimation:input.emailAnimation!==false,
+      menuDuration:number('menuDuration',200,1600,760),revealDuration:number('revealDuration',200,1600,900),themeDuration:number('themeDuration',200,1800,850),emailDelay:number('emailDelay',0,5000,1000),emailDuration:number('emailDuration',200,2000,750),
+    };
+    for(const device of ['Desktop','Mobile']){
+      output['previewHeight'+device]=number('previewHeight'+device,50,150,100);
+      for(const gap of ['labelGap','introGap','contactGap'])output[gap+device]=number(gap+device,30,200,100);
+    }
+    return output;
+  }
+
   const defaults = Object.freeze({
     accent: '#1106ec',
     backgroundColor: '#000000',
@@ -31,6 +74,7 @@
     contactUnderline: 'me manda um oi',
     typography:normalizeTypography(),
     lab:normalizeLab(),
+    menu:normalizeMenuSettings(),
     instagram: 'https://www.instagram.com/nemosanestrela',
     behance: '',
     footerSignature: '©SAN 2026',
@@ -169,7 +213,7 @@
     const schedule=()=>{if(!frame&&!dead)frame=requestAnimationFrame(sync);};const observer=new MutationObserver(records=>{if(records.some(record=>record.addedNodes.length||record.removedNodes.length))schedule();});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',schedule);mobile.addEventListener('change',schedule);document.fonts?.ready.then(schedule);sync();return {destroy(){dead=true;cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',schedule);mobile.removeEventListener('change',schedule);for(const [el,style] of originals)for(const key of ['lineHeight','letterSpacing','fontWeight'])el.style[key]=style[key];}};
   }
   const settings = Object.freeze({
-    defaults, underlines, limits, fonts, fontLimits, fontIdPattern, fontUploadPath, parseFontLink, fontFamily,normalizeFontKey,textFormatting,normalizeTypography,applyTypography,normalizeLab,applyDesktopLab,defaultCategories,categoryIdPattern,normalizeCategories,normalizeGalleryModes,resolveGalleryMode,
+    defaults, underlines, limits, fonts, fontLimits, fontIdPattern, fontUploadPath, parseFontLink, fontFamily,normalizeFontKey,textFormatting,normalizeTypography,applyTypography,normalizeLab,applyDesktopLab,defaultCategories,categoryIdPattern,normalizeCategories,normalizeGalleryModes,resolveGalleryMode,menuFonts,menuRoleDefaults,menuFontWeights,menuFontFamily,normalizeMenuSettings,
   });
 
   if (typeof module === 'object' && module.exports) module.exports = settings;

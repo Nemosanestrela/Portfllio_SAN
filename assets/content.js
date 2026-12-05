@@ -69,6 +69,7 @@
       backgroundColor: color('backgroundColor'),
       typography:window.SanSiteSettings.normalizeTypography(value.typography),
       lab:window.SanSiteSettings.normalizeLab(value.lab),
+      menu:window.SanSiteSettings.normalizeMenuSettings(value.menu,fontLibrary),
       bodyColor: color('bodyColor'),
       chromeColor: color('chromeColor'),
       contactColor: color('contactColor'),

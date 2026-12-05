@@ -422,6 +422,11 @@
         nameStage.style.setProperty('--name-split-left',bias-gap/2+'px');
         nameStage.style.setProperty('--name-split-right',bias+gap/2+'px');
         nameStage.style.setProperty('--roles-center-y',(Math.min(firstNameInk.before,lastNameInk.before)-Math.min(firstNameInk.after,lastNameInk.after))/2+'px');
+        const roleStyle=getComputedStyle(roles);
+        context.font=`600 ${roleStyle.fontSize} "Thunder HC"`;
+        const roleInk=[...roles.children].map(line=>context.measureText(line.textContent));
+        const firstOffset=roleInk[1].actualBoundingBoxDescent+roleInk[2].actualBoundingBoxAscent-roleInk[0].actualBoundingBoxDescent-roleInk[1].actualBoundingBoxAscent;
+        roles.style.setProperty('--roles-first-offset',Math.max(0,firstOffset)+'px');
       }
       const email=$('.explore-email');fit(email,[{text:email.textContent,weight:300}],getComputedStyle(email).fontFamily,Infinity);
       layoutEmailLetters();
@@ -509,7 +514,9 @@
       if(!state.menuOpen)return;
       const top=$('.explore-contact').getBoundingClientRect().top,active=body.classList.contains('explore-contact-theme');
       const threshold=innerHeight*(innerWidth<=768?.72:.88);
-      body.classList.toggle('explore-contact-theme',exploreMenuContent.scrollTop>8&&top<threshold+(active?24:0));
+      const contactTheme=exploreMenuContent.scrollTop>8&&top<threshold+(active?24:0);
+      body.classList.toggle('explore-contact-theme',contactTheme);
+      root.classList.toggle('explore-contact-theme',contactTheme);
     }
 
     function prepareExploreReveals(){
@@ -547,8 +554,9 @@
       exploreMenuMotion.active=true;
       state.menuOpen=open;
       body.classList.add('explore-menu-is-active');
+      root.classList.add('explore-menu-is-active');
       if(open){
-        if(!wasActive){exploreMenuMotion.layoutWidth=0;exploreMenuMotion.layoutHeight=0;body.classList.remove('explore-contact-theme');exploreMenuContent.scrollTop=0;prepareExploreContent();}
+        if(!wasActive){exploreMenuMotion.layoutWidth=0;exploreMenuMotion.layoutHeight=0;body.classList.remove('explore-contact-theme');root.classList.remove('explore-contact-theme');exploreMenuContent.scrollTop=0;prepareExploreContent();}
         layoutExplorePreview();
       }
       body.classList.toggle('explore-menu-is-open',open);
@@ -564,7 +572,7 @@
       }
       const complete=()=>{
         exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;
-        if(!state.menuOpen){restoreExploreContent();exploreMenuMotion.revealObserver?.disconnect();$$('.menu-reveal',exploreMenuContent).forEach(el=>el.classList.remove('is-revealed'));exploreMenuMotion.active=false;body.classList.remove('explore-menu-is-active','explore-contact-theme');syncNavigationPresentation();syncGalleryAvailability();}
+        if(!state.menuOpen){restoreExploreContent();exploreMenuMotion.revealObserver?.disconnect();$$('.menu-reveal',exploreMenuContent).forEach(el=>el.classList.remove('is-revealed'));exploreMenuMotion.active=false;body.classList.remove('explore-menu-is-active','explore-contact-theme');root.classList.remove('explore-menu-is-active','explore-contact-theme');syncNavigationPresentation();syncGalleryAvailability();}
       };
       if(reducedMotion.matches)complete();else exploreMenuMotion.timer=setTimeout(complete,780);
       if(restoreFocus&&!open)focusWithoutScroll(burger);
@@ -1511,6 +1519,16 @@
         const caret=document.caretPositionFromPoint?.(x,y),range=caret?null:document.caretRangeFromPoint?.(x,y);
         const identity=element.closest('.logo,#footerSignature,#siteFooter a');
         let light=identity?colorLight(getComputedStyle(identity).color).light:null;
+        if(light===null&&state.menuOpen){
+          for(const word of $$('#exploreAboutName>span,#exploreAboutName>strong,#exploreNameRoles>span')){
+            const box=word.getBoundingClientRect(),style=getComputedStyle(word);
+            if(style.visibility==='hidden'||Number(style.opacity)<.66||x<box.left||x>box.right||y<box.top||y>box.bottom)continue;
+            const node=word.firstChild;if(node?.nodeType!==Node.TEXT_NODE)continue;
+            const probe=document.createRange();let low=0,high=node.length;
+            while(low<high){const middle=(low+high)>>1;probe.setStart(node,0);probe.setEnd(node,middle+1);if(probe.getBoundingClientRect().right<x)low=middle+1;else high=middle;}
+            light=glyphAtPoint(node,Math.min(node.length,low+1),x,y);if(light!==null)break;
+          }
+        }
         if(light===null)light=glyphAtPoint(caret?.offsetNode||range?.startContainer,caret?.offset??range?.startOffset,x,y);
         if(light===null){
           const image=element.tagName==='IMG'?element:element.closest('button')?.querySelector('img');light=imageAtPoint(image,x,y);
