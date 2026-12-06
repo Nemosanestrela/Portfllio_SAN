@@ -605,7 +605,7 @@ body.explore-menu-is-active.explore-menu-is-closing #footerBlur{--edge-fade-stop
   .mobile-loop-role{font-family:Humane,sans-serif;font-weight:100;color:#000}
   .mobile-loop-name{font-weight:inherit;color:inherit}
   .explore-name-stage #exploreAboutName{transition:opacity .65s cubic-bezier(.22,1,.36,1)}
-  .is-mobile-name-looping #exploreAboutName{opacity:0}
-  .is-mobile-name-looping .mobile-name-loops{opacity:1}
+  .has-mobile-name-loops #exploreAboutName{opacity:0}
+  .has-mobile-name-loops .mobile-name-loops{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.mobile-name-loops{display:none!important}.explore-name-stage #exploreAboutName{opacity:1;transition:none}}
