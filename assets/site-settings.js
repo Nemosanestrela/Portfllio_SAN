@@ -8,6 +8,11 @@
     name:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:700},
     contact:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:700},
     email:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:300},
+    galleryCategory:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:300},
+    galleryTitle:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:400,emphasisWeight:400},
+    imageCategory:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:300,emphasisWeight:300},
+    imageTitle:{font:'Humane',scale:100,lineHeight:100,letterSpacing:0,weight:400,emphasisWeight:400},
+    imageDescription:{font:'Inter',scale:100,lineHeight:100,letterSpacing:0,weight:200,emphasisWeight:700},
     roles:{font:'ThunderHC',scale:100,lineHeight:100,letterSpacing:-.025,weight:600,emphasisWeight:600},
   });
   function menuFontWeights(font){return font==='Anton'?[400]:Array.from({length:font==='Humane'?7:9},(_,index)=>(index+1)*100);}
@@ -32,7 +37,9 @@
       typography,nameLabel:text('nameLabel','eu',40),contactLabel:text('contactLabel','contato',40),
       professions:text('professions','ilustrador\ndesigner gráfico\ndiretor de arte',240).split('\n').map(line=>line.trim()).filter(Boolean).slice(0,3).join('\n'),
       professionsUnderlineRanges:rebaseRanges(typeof input.professions==='string'?input.professions:'',text('professions','ilustrador\ndesigner gráfico\ndiretor de arte',240).split('\n').map(line=>line.trim()).filter(Boolean).slice(0,3).join('\n'),input.professionsUnderlineRanges),professionsAlign:['left','center','right','justify-left','justify-right'].includes(input.professionsAlign)?input.professionsAlign:'default',
-      textColors:Object.fromEntries(['identity','presentation','contact'].map(key=>[key,/^#[a-f\d]{6}$/i.test(input.textColors?.[key])?input.textColors[key]:null])),
+      textColors:Object.fromEntries(['identity','firstName','lastName','nameLabel','professions','presentation','contact','contactLabel','emailAddress'].map(key=>[key,/^#[a-f\d]{6}$/i.test(input.textColors?.[key])?input.textColors[key]:null])),
+      fieldFormatting:Object.fromEntries(['firstName','lastName','nameLabel','contactLabel','emailAddress'].map(key=>{const f=input.fieldFormatting?.[key]||{};return[key,{align:['left','center','right','justify-left','justify-right'].includes(f.align)?f.align:'default',underlineRanges:normalizeRanges(f.underlineRanges,254),boldRanges:normalizeRanges(f.boldRanges,254)}];})),
+      imageDetailsBackground:color('imageDetailsBackground','#1c1c1c'),
       aboutBackground:optionalColor('aboutBackground'),contactBackground:color('contactBackground','#000000'),aboutText:color('aboutText','#ffffff'),contactText:color('contactText','#ffffff'),contactHeading:optionalColor('contactHeading'),
       emailAddress:email('emailAddress','contato@rafasan.com.br'),formRecipient:email('formRecipient','rafaelsanestrela@gmail.com'),
       creditFonts:text('creditFonts','Humane\nThunder',160),creditAuthor:text('creditAuthor','Rajesh Rajput',100),creditUrl,creditColor:color('creditColor','#313135'),creditScale:number('creditScale',50,150,100),creditLineHeight:number('creditLineHeight',100,200,120),

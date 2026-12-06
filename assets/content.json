@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06T14:43:57.319Z-da19aa22",
+  "revision": "2026-12-06T17:33:30.357Z-e097c95f",
   "categories": [
     {
       "id": "brand",
@@ -23,7 +23,7 @@
     {
       "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
       "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
-      "alt": "Palhetas DUNLOP",
+      "alt": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
       "width": 1920,
       "height": 550,
       "category": "brand",
@@ -639,6 +639,30 @@
           "weight": 300,
           "emphasisWeight": 300
         },
+        "imageCategory": {
+          "font": "Humane",
+          "scale": 100,
+          "lineHeight": 50,
+          "letterSpacing": 0,
+          "weight": 300,
+          "emphasisWeight": 300
+        },
+        "imageTitle": {
+          "font": "Humane",
+          "scale": 100,
+          "lineHeight": 50,
+          "letterSpacing": 0,
+          "weight": 400,
+          "emphasisWeight": 400
+        },
+        "imageDescription": {
+          "font": "Inter",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 200,
+          "emphasisWeight": 700
+        },
         "roles": {
           "font": "ThunderHC",
           "scale": 100,
@@ -651,6 +675,47 @@
       "nameLabel": "eu",
       "contactLabel": "contato",
       "professions": "ilustrador\ndesigner gráfico\ndiretor de arte",
+      "professionsUnderlineRanges": [],
+      "professionsAlign": "default",
+      "textColors": {
+        "identity": null,
+        "firstName": null,
+        "lastName": null,
+        "nameLabel": null,
+        "professions": null,
+        "presentation": null,
+        "contact": null,
+        "contactLabel": null,
+        "emailAddress": null
+      },
+      "fieldFormatting": {
+        "firstName": {
+          "align": "default",
+          "underlineRanges": [],
+          "boldRanges": []
+        },
+        "lastName": {
+          "align": "default",
+          "underlineRanges": [],
+          "boldRanges": []
+        },
+        "nameLabel": {
+          "align": "default",
+          "underlineRanges": [],
+          "boldRanges": []
+        },
+        "contactLabel": {
+          "align": "default",
+          "underlineRanges": [],
+          "boldRanges": []
+        },
+        "emailAddress": {
+          "align": "default",
+          "underlineRanges": [],
+          "boldRanges": []
+        }
+      },
+      "imageDetailsBackground": "#0a0a0a",
       "aboutBackground": null,
       "contactBackground": "#000000",
       "aboutText": "#ffffff",
