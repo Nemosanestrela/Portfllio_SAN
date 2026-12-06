@@ -654,3 +654,21 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 /* Mobile artwork moves as one layer; dim it with an overlay rather than rerasterizing a brightness filter. */
 @media(max-width:768px) and (pointer:coarse){.gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked) img{filter:none!important;transition:none}.gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked) .gallery-card-media::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;background:rgba(0,0,0,.3);pointer-events:none}.gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked):focus-visible .gallery-card-media::after{background:transparent}}
 .viewer-zoom-layer .viewer-zoom-image{will-change:auto}.viewer-zoom-button[aria-busy=true]{cursor:progress}
+
+/* VIEWER_BUTTON_MOTION_START */
+.has-viewer-button-motion .image-viewer{overflow:clip}
+.viewer-motion-button>.viewer-motion-glyph{position:absolute;inset:0;z-index:2;pointer-events:none;transform-origin:50% 50%}
+.viewer-motion-button>.viewer-motion-glyph>svg{position:absolute;left:50%;top:50%;translate:-50% -50%;transform:none;width:26px;height:26px}
+.viewer-motion-button.viewer-zoom-button>.viewer-motion-glyph>svg{width:24px;height:24px}
+.viewer-motion-button>.viewer-motion-glyph>span{position:absolute;left:50%;top:50%;width:21.6px;height:2.4px;background:currentColor;transform-origin:center}
+.viewer-motion-button>.lg-material-layer{transform-origin:50% 50%}
+
+.viewer-motion-button>.viewer-motion-glyph>svg{pointer-events:auto}
+
+/* The close/zoom return follows the click, not the slower image settling. */
+.has-viewer-button-motion .is-local-image-details .viewer-topbar{visibility:visible;opacity:1!important}
+.has-viewer-button-motion .is-local-image-details :is(.viewer-close,.viewer-zoom-button){visibility:hidden;opacity:0!important;pointer-events:none;transition:opacity .18s ease}
+.has-viewer-button-motion .is-local-image-details.is-image-details-returning :is(.viewer-close,.viewer-zoom-button){visibility:visible;opacity:1!important;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.has-viewer-button-motion .is-local-image-details :is(.viewer-close,.viewer-zoom-button){transition:none}}
+
+/* VIEWER_BUTTON_MOTION_END */
