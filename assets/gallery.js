@@ -261,7 +261,7 @@
         ? Math.max(height, window.screen.height)
         : height;
       const canKeepCards = !force && width <= 768 && width === this.width && pixelRatio === this.pixelRatio &&
-        (this.mode !== 'free' || Math.ceil(poolHeight / this.spacingY) + 4 === this.rows);
+        (this.mode !== 'free' || Math.ceil(poolHeight / this.spacingY) + 2 === this.rows);
       if (canKeepCards) {
         const offsetY = (height - this.height) / 2;
         this.height = height;
@@ -289,8 +289,8 @@
       }
       this.spacingX = this.cardWidth + this.gapX;
       this.spacingY = this.cardHeight + this.gapY;
-      this.columns = Math.ceil(width / this.spacingX) + 4;
-      this.rows = Math.ceil(poolHeight / this.spacingY) + 4;
+      this.columns = Math.ceil(width / this.spacingX) + (width<=768?2:4);
+      this.rows = Math.ceil(poolHeight / this.spacingY) + (width<=768?2:4);
       this.root.style.setProperty('--card-width', this.cardWidth + 'px');
       this._buildCards();
       this._measureGridGeometry();
@@ -359,7 +359,8 @@
       if (locked) card.button.setAttribute('aria-disabled', 'true');
       else card.button.removeAttribute('aria-disabled');
       card.lockMessage.hidden = !locked;
-      const source = window.SanResponsiveImage.select(item);
+      const original=window.SanResponsiveImage.select(item),source=this.mode==='free'&&this.width<=768?(window.SanResponsiveImage.selectPreview?.(item,card.width,card.width*1340/1080)||original):original;
+      card.image.dataset.fullSource=original.src;
       card.source = source.src;
       if (this.mode === 'grid') this._loadCardImage(card, source.src);
       card.image.alt = source.alt || item.title || 'Imagem do projeto';
@@ -372,11 +373,13 @@
     _loadCardImage(card, source) {
       const image = card.image;
       card.requestedSource = source;
+      if(image.getAttribute('src')===source&&image.complete&&image.naturalWidth){card.button.style.removeProperty('opacity');return;}
       if (this.mode !== 'free') {
         image.src = source;
         return;
       }
       const version = ++card.imageVersion;
+      if(card.presented)card.button.style.transitionDuration='160ms';
       let decoding = false;
       card.button.style.opacity = '0';
       const reveal = async () => {
@@ -386,7 +389,7 @@
           try { await image.decode(); } catch (_) { /* Keep a loaded image usable if decoding is unavailable. */ }
         }
         if (this.destroyed || version !== card.imageVersion) return;
-        card.button.style.removeProperty('opacity');
+        card.presented=true;card.button.style.removeProperty('opacity');
         image.onload = image.onerror = null;
       };
       const failed = () => {
@@ -617,11 +620,16 @@
     }
 
     _stopFrame() {
+      clearTimeout(this.trimTimer);
       cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.lastFrame = 0;
     }
 
+    _trimFarImages(){
+      if(this.destroyed||this.paused||this.pointer||this.mode!=='free'||this.width>768)return;
+      for(const card of this.cards){if(card.visible||!card.requestedSource)continue;const far=card.x+card.width<-this.spacingX/2||card.x>this.width+this.spacingX/2||card.y+card.height<-this.spacingY/2||card.y>this.height+this.spacingY/2;if(!far)continue;card.imageVersion++;card.image.onload=card.image.onerror=null;card.image.removeAttribute('src');card.requestedSource=null;}
+    }
     _resetCameraVelocity(){
       this.cameraSpring.x.velocity=this.cameraSpring.y.velocity=0;
       this.freeFollowFrequency=.08;
@@ -667,8 +675,8 @@
       moving = Boolean(this.motion.x || this.motion.y) || moving;
       moving = this.camera.x !== this.target.x || this.camera.y !== this.target.y || moving;
       moving = this._render(delta, false) || moving;
-      if (moving) this._requestFrame();
-      else this.lastFrame = 0;
+      if (moving){clearTimeout(this.trimTimer);this._requestFrame();}
+      else{this.lastFrame=0;clearTimeout(this.trimTimer);this.trimTimer=setTimeout(()=>this._trimFarImages(),650);}
     }
 
     _render(delta, immediate) {
@@ -763,11 +771,15 @@
       if(this.mode==='list'&&this.listLayout?.mobile){this._startMobileList(event);return;}
       if (this.mode !== 'free' || this.paused || this.pointer || !event.isPrimary || event.button !== 0) return;
       if (event.target.closest('a, input, textarea, select, [data-no-drag]')) return;
+      this.suppressClickUntil=0;
       this.velocity.x = this.velocity.y = 0;
       this.target.x=this.camera.x;this.target.y=this.camera.y;
       this._resetCameraVelocity();
       this._setFocus(event.clientX, event.clientY);
-      this.pointer = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, time: event.timeStamp, dragging: false };
+      clearTimeout(this.trimTimer);
+      const mobileTouch=this.width<=768&&event.pointerType==='touch',button=event.target.closest('.gallery-card');
+      if(mobileTouch)this._stopFrame();
+      this.pointer = { mobileTouch,button:button&&this.plane.contains(button)?button:null,id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, time: event.timeStamp, dragging: false };
       window.addEventListener('pointermove', this.handlePointerMove, { passive: false });
       window.addEventListener('pointerup', this.handlePointerUp);
       window.addEventListener('pointercancel', this.handlePointerCancel);
@@ -777,7 +789,7 @@
       const pointer = this.pointer;
       if (!pointer || event.pointerId !== pointer.id) return;
       if(pointer.kind==='list'){this._moveMobileList(event);return;}
-      if (!pointer.dragging && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) < 6) return;
+      if (!pointer.dragging && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) < (pointer.mobileTouch?10:6)) return;
       if (!pointer.dragging) {
         pointer.dragging = true;
         this.root.classList.add('is-dragging');
@@ -803,11 +815,12 @@
     _onPointerUp(event) {
       if (!this.pointer || event.pointerId !== this.pointer.id) return;
       if(this.pointer.kind==='list'){this._endMobileList(event);return;}
-      const dragged = this.pointer.dragging;
+      const pointer=this.pointer,dragged=pointer.dragging,card=pointer.mobileTouch&&!dragged&&pointer.button?this.cardRecords.get(pointer.button):null;
       if (dragged) this.suppressClickUntil = performance.now() + 250;
       if (!dragged || event.timeStamp - this.pointer.time > 90 || this.reducedMotion) this.velocity.x = this.velocity.y = 0;
       this._cancelPointer();
-      this._requestFrame();
+      if(card?.item&&card.item.locked!==true){this.suppressClickUntil=performance.now()+400;this._markInteracted();this.onOpen(card.item,this._cardOrigin(card));}
+      else this._requestFrame();
     }
 
     _onPointerCancel(event) {
@@ -844,7 +857,7 @@
 
     _cardOrigin(card) {
       const { button, image, media } = card;
-      return { button, image, media, rect: image.getBoundingClientRect(), radius: parseFloat(getComputedStyle(image).borderTopLeftRadius) || 0 };
+      return { button, image, media, filter:this.width<=768&&matchMedia('(pointer:coarse)').matches&&!card.item.locked&&!button.matches(':focus-visible')?'brightness(.7)':getComputedStyle(image).filter, rect: image.getBoundingClientRect(), radius: parseFloat(getComputedStyle(image).borderTopLeftRadius) || 0 };
     }
 
     _onWheel(event) {

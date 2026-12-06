@@ -6,17 +6,12 @@
   const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
   const spring=(value,velocity,target,dt)=>{const frequency=.018,difference=value-target,c=velocity+frequency*difference,decay=Math.exp(-frequency*dt);return [target+(difference+c*dt)*decay,(velocity-frequency*c*dt)*decay];};
   window.SanViewerZoom=class {
-    constructor({viewer,stage,ready}){
-      this.viewer=viewer;this.stage=stage;this.ready=ready;this.state=null;this.candidate=null;this.frame=0;this.lastFrame=0;this.suppressClickUntil=0;this.exitLayer=null;this.exitAnimation=null;
+    constructor({viewer,stage,ready,settled=()=>true}){
+      this.viewer=viewer;this.stage=stage;this.ready=ready;this.settled=settled;this.requestToken=0;this.pending=false;this.state=null;this.candidate=null;this.frame=0;this.lastFrame=0;this.suppressClickUntil=0;this.exitLayer=null;this.exitAnimation=null;
       const button=this.button=document.createElement('button');button.type='button';button.className='viewer-zoom-button';button.id='viewerZoomButton';button.setAttribute('aria-label','Ampliar imagem');button.setAttribute('aria-pressed','false');
       button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6"/><path class="zoom-plus" d="M10.5 7.5v6"/></svg>';
       viewer.querySelector('.viewer-topbar').prepend(button);
-      button.addEventListener('click',()=>{
-        if(this.state){this.reset(true);return;}if(!this.ready()||innerWidth>768)return;
-        const source=this.visibleImage();if(!source)return;this.activate(source);
-        const s=this.state,scale=2,bounds=this.bounds(scale),x=(s.rect.width-s.rect.width*scale)/2,y=(s.rect.height-s.rect.height*scale)/2;
-        s.target={scale,x:clamp(x,bounds.x[0],bounds.x[1]),y:clamp(y,bounds.y[0],bounds.y[1])};s.phase='spring';this.schedule();
-      });
+      button.addEventListener('click',()=>this.toggle());
       viewer.addEventListener('touchstart',event=>this.start(event),{passive:false});
       viewer.addEventListener('touchmove',event=>this.move(event),{passive:false});
       viewer.addEventListener('touchend',event=>this.end(event),{passive:false});
@@ -25,9 +20,15 @@
       viewer.addEventListener('click',event=>{if(performance.now()<this.suppressClickUntil&&!event.target.closest('button,a')){event.preventDefault();event.stopPropagation();}},{capture:true});
       this.stageLabel=stage.getAttribute('aria-label');
     }
+    async toggle(){
+      if(this.state){this.reset(true);return;}if(this.pending||!this.ready()||innerWidth>768)return;
+      const token=++this.requestToken;this.pending=true;this.button.setAttribute('aria-busy','true');
+      try{while(this.ready()&&!this.settled()&&token===this.requestToken)await new Promise(requestAnimationFrame);if(!this.ready()||token!==this.requestToken)return;let source=this.visibleImage();if(!source){const candidate=this.stage.querySelector('#viewerImage');if(candidate?.decode)await Promise.race([candidate.decode().catch(()=>{}),new Promise(resolve=>{candidate.addEventListener('load',resolve,{once:true});candidate.addEventListener('error',resolve,{once:true});})]);source=this.visibleImage();}if(!source||!this.ready()||token!==this.requestToken)return;this.activate(source);const s=this.state;if(!s)return;const scale=Math.min(2,s.maxScale),bounds=this.bounds(scale),x=(s.rect.width-s.rect.width*scale)/2,y=(s.rect.height-s.rect.height*scale)/2;s.target={scale,x:clamp(x,...bounds.x),y:clamp(y,...bounds.y)};s.phase='spring';this.schedule();}
+      finally{if(token===this.requestToken){this.pending=false;this.button.removeAttribute('aria-busy');}}
+    }
     get active(){return Boolean(this.state);}
     visibleImage(){
-      return Array.from(this.stage.querySelectorAll('#viewerImage,.viewer-project-photo img')).filter(image=>image.naturalWidth).sort((a,b)=>{
+      return Array.from(this.stage.querySelectorAll('#viewerImage,.viewer-project-photo img')).filter(image=>image.complete&&image.naturalWidth).sort((a,b)=>{
         const score=image=>{const r=image.getBoundingClientRect(),visible=Math.max(0,Math.min(innerHeight-24,r.bottom)-Math.max(72,r.top))*Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left)),distance=Math.abs(r.top+r.height/2-(72+innerHeight-24)/2);return visible/(1+distance/innerHeight);};return score(b)-score(a);
       })[0];
     }
@@ -35,9 +36,9 @@
       if(this.state||!source?.naturalWidth)return;
       this.exitAnimation?.cancel();this.exitLayer?.remove();this.exitAnimation=null;this.exitLayer=null;
       const scroll=this.stage.scrollTop,overflow=this.stage.style.overflowY;this.stage.style.overflowY='hidden';this.stage.scrollTop=scroll;
-      const rect=source.getBoundingClientRect(),layer=document.createElement('div'),image=source.cloneNode(false);layer.className='viewer-zoom-layer';layer.setAttribute('aria-hidden','true');image.removeAttribute('id');image.className='viewer-zoom-image';image.draggable=false;image.loading='eager';image.src=source.currentSrc||source.src;
+      const rect=source.getBoundingClientRect(),layer=document.createElement('div'),image=source.cloneNode(false);layer.className='viewer-zoom-layer';layer.setAttribute('aria-hidden','true');image.removeAttribute('id');image.className='viewer-zoom-image';image.draggable=false;image.loading='eager';image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=source.currentSrc||source.src;
       Object.assign(image.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transform:'none',filter:'none',clipPath:'none',opacity:1});layer.append(image);this.viewer.append(layer);
-      this.state={rect,layer,image,current:{scale:1,x:0,y:0},velocity:{scale:0,x:0,y:0},gesture:null,phase:'idle',target:null,overflow,scroll};
+      this.state={rect,layer,image,maxScale:clamp(Math.min(source.naturalWidth/rect.width,source.naturalHeight/rect.height),1,5),current:{scale:1,x:0,y:0},velocity:{scale:0,x:0,y:0},gesture:null,phase:'idle',target:null,overflow,scroll};
       this.viewer.classList.add('is-image-zoomed');this.stage.setAttribute('aria-label','Imagem ampliada. Use dois dedos para ajustar o zoom e arraste para explorar.');this.button.setAttribute('aria-label','Redefinir zoom');this.button.setAttribute('aria-pressed','true');
     }
     pair(touches,gesture){
@@ -50,7 +51,7 @@
       else s.gesture=null;
     }
     start(event){
-      if(innerWidth>768||!this.ready()||event.target.closest('button,a'))return;
+      if(innerWidth>768||!this.ready()||!this.settled()||event.target.closest('button,a'))return;
       if(!this.state&&event.touches.length===1)this.candidate=event.target.closest('#viewerImage,.viewer-project-photo img');
       if(!this.state&&event.touches.length>=2)this.activate(this.candidate||event.target.closest('#viewerImage,.viewer-project-photo img'));
       if(!this.state)return;if(event.cancelable)event.preventDefault();this.rebase(event.touches,event.timeStamp);
@@ -61,7 +62,7 @@
         if(g.type!=='pinch'){this.rebase(event.touches,event.timeStamp);return;}
         const pair=this.pair(event.touches,g),center=midpoint(pair),nextDistance=Math.max(1,distance(pair));
         const anchorX=(g.center.x-s.rect.left-p.x)/p.scale,anchorY=(g.center.y-s.rect.top-p.y)/p.scale,raw=p.scale*nextDistance/g.distance;
-        p.scale=raw<1?1-(1-raw)*.25:raw>5?5+(raw-5)*.15:raw;
+        p.scale=raw<1?1-(1-raw)*.25:raw>s.maxScale?s.maxScale+(raw-s.maxScale)*.15:raw;
         p.x=center.x-s.rect.left-anchorX*p.scale;p.y=center.y-s.rect.top-anchorY*p.scale;
         g.center=center;g.distance=nextDistance;g.time=event.timeStamp;
       }else if(event.touches.length===1){
@@ -92,7 +93,7 @@
     settle(){
       const s=this.state;if(!s)return;
       if(s.current.scale<=1.025){this.reset(true);return;}
-      if(s.current.scale>5){const b=this.bounds(5);s.target={scale:5,x:clamp(s.current.x,...b.x),y:clamp(s.current.y,...b.y)};s.phase='spring';}
+      if(s.current.scale>s.maxScale){const b=this.bounds(s.maxScale);s.target={scale:s.maxScale,x:clamp(s.current.x,...b.x),y:clamp(s.current.y,...b.y)};s.phase='spring';}
       else{s.phase='inertia';s.target=null;}this.schedule();
     }
     schedule(){if(!this.frame&&this.state)this.frame=requestAnimationFrame(time=>this.tick(time));}
@@ -108,13 +109,13 @@
         }
         if(!moving){this.constrain();v.x=v.y=0;s.phase='idle';}
       }
-      s.image.style.transform=`translate3d(${p.x.toFixed(3)}px,${p.y.toFixed(3)}px,0) scale(${p.scale.toFixed(5)})`;
+      const scale=Number(p.scale.toFixed(5));if(s.paintedScale!==scale){s.image.style.width=(s.rect.width*scale)+'px';s.image.style.height=(s.rect.height*scale)+'px';s.paintedScale=scale;}s.image.style.transform=`translate3d(${p.x.toFixed(3)}px,${p.y.toFixed(3)}px,0)`;
       if(!s.gesture&&s.phase!=='idle')this.schedule();else this.lastFrame=0;
     }
     reset(animate=false){
-      const s=this.state;if(!s)return;cancelAnimationFrame(this.frame);this.frame=0;this.lastFrame=0;this.state=null;this.candidate=null;this.stage.style.overflowY=s.overflow;this.stage.scrollTop=s.scroll;this.viewer.classList.remove('is-image-zoomed');this.stage.setAttribute('aria-label',this.stageLabel);this.button.setAttribute('aria-label','Ampliar imagem');this.button.setAttribute('aria-pressed','false');this.suppressClickUntil=performance.now()+350;
+      this.requestToken++;this.pending=false;this.button.removeAttribute('aria-busy');const s=this.state;if(!s)return;cancelAnimationFrame(this.frame);this.frame=0;this.lastFrame=0;this.state=null;this.candidate=null;this.stage.style.overflowY=s.overflow;this.stage.scrollTop=s.scroll;this.viewer.classList.remove('is-image-zoomed');this.stage.setAttribute('aria-label',this.stageLabel);this.button.setAttribute('aria-label','Ampliar imagem');this.button.setAttribute('aria-pressed','false');this.suppressClickUntil=performance.now()+350;
       if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-        s.layer.style.pointerEvents='none';this.exitLayer=s.layer;const motion=this.exitAnimation=s.layer.animate([{opacity:1},{opacity:0}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'}),cleanup=()=>{s.layer.remove();if(this.exitLayer===s.layer){this.exitLayer=null;this.exitAnimation=null;}};motion.finished.then(cleanup,cleanup);s.image.animate([{transform:s.image.style.transform},{transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+        s.layer.style.pointerEvents='none';this.exitLayer=s.layer;const motion=this.exitAnimation=s.layer.animate([{opacity:1},{opacity:0}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'}),cleanup=()=>{s.layer.remove();if(this.exitLayer===s.layer){this.exitLayer=null;this.exitAnimation=null;}};motion.finished.then(cleanup,cleanup);s.image.animate([{width:s.image.style.width,height:s.image.style.height,transform:s.image.style.transform},{width:s.rect.width+'px',height:s.rect.height+'px',transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
       }else s.layer.remove();
     }
   };
@@ -332,7 +333,7 @@
       historyClosing: false,
       mobile: window.SanResponsiveImage.isMobile(),
     };
-    const viewerZoom=new window.SanViewerZoom({viewer,stage:viewerStage,ready:()=>lightbox.open&&!lightbox.closing&&!lightbox.animation});
+    const viewerZoom=new window.SanViewerZoom({viewer,stage:viewerStage,ready:()=>lightbox.open&&!lightbox.closing&&!lightbox.descriptionOpen,settled:()=>!lightbox.animation});
     let viewerMetadataMotion=null;
     let stackCaption=null,stackCaptionMotions=[];
 
@@ -1407,7 +1408,7 @@
       let from = { ...destination, opacity: '0', transform: 'scale(.97)' };
       if (cardIsVisible(card)) {
         const radius = card.radius ?? 24;
-        const filter = getComputedStyle(card.image).filter;
+        const filter = card.filter??getComputedStyle(card.image).filter;
         if (mobileViewer) {
           destination.clipPath = 'inset(0px round 12px)';
           from = { ...destination, ...mobileOpeningFrame(card.rect, fitted, radius), filter };
