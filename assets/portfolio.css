@@ -609,3 +609,9 @@ body.explore-menu-is-active.explore-menu-is-closing #footerBlur{--edge-fade-stop
   .has-mobile-name-loops .mobile-name-loops{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.mobile-name-loops{display:none!important}.explore-name-stage #exploreAboutName{opacity:1;transition:none}}
+
+/* Optional text colors belong to content blocks, with the existing theme as default. */
+.explore-about-name,.explore-about-heading>.explore-section-label,.explore-name-roles{color:var(--menu-text-identity,var(--menu-about-text,#fff))}
+.explore-about-copy,.about-copy-first{color:var(--menu-text-presentation,var(--menu-about-text,#fff))}
+.explore-contact-title{color:var(--menu-text-contact,var(--menu-about-text,#fff))}.explore-contact-theme .explore-contact-title{color:var(--menu-text-contact,var(--menu-contact-heading,var(--accent)))}
+.mobile-loop-role{color:var(--menu-text-identity,#000)}

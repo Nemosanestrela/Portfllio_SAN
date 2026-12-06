@@ -238,13 +238,15 @@
     $('.explore-about-heading>.explore-section-label').hidden=!menuSettings.nameLabel;
     $('.explore-contact>.explore-section-label').textContent=menuSettings.contactLabel;
     $('.explore-contact>.explore-section-label').hidden=!menuSettings.contactLabel;
-    const professionLines=menuSettings.professions.split('\n').filter(Boolean);
+    for(const [key,value]of Object.entries(menuSettings.textColors||{}))if(value)root.style.setProperty('--menu-text-'+key,value);else root.style.removeProperty('--menu-text-'+key);
+    const professionMap=siteSettings.textFormatting.plainTextMap(menuSettings.professions),professionLines=professionMap.plain.split('\n').filter(Boolean),professionUnderlines=siteSettings.textFormatting.renderedRanges(menuSettings.professions,menuSettings.professionsUnderlineRanges,true),professionBold=[...menuSettings.professions.matchAll(/\*\*([\s\S]+?)\*\*/g)].map(match=>({start:professionMap.offsets.filter(offset=>offset<match.index+2).length,end:professionMap.offsets.filter(offset=>offset<match.index+match[0].length-2).length}));let professionLineOffset=0;
     $('#exploreNameRoles').replaceChildren(...professionLines.map(text=>{
-      const line=document.createElement('span');line.className='explore-role-line';
-      for(const part of text.split(/(\s+)/)){
+      const line=document.createElement('span');line.className='explore-role-line';const base=professionLineOffset;professionLineOffset+=text.length+1;if(menuSettings.professionsAlign!=='default'){line.style.textAlign=menuSettings.professionsAlign.startsWith('justify-')?'justify':menuSettings.professionsAlign;line.style.textAlignLast=menuSettings.professionsAlign.startsWith('justify-')?menuSettings.professionsAlign.slice(8):'auto';}
+      for(const token of text.matchAll(/\s+|\S+/g)){const part=token[0],start=base+token.index,end=start+part.length;
         if(!part)continue;if(/^\s+$/.test(part)){line.append(document.createTextNode(part));continue;}
         const element=document.createElement('span'),glyph=document.createElement('span');element.className='explore-role-word';glyph.className='explore-role-glyph';glyph.textContent=part;element.append(glyph);line.append(element);
-        const word={element,glyph,text:part,weight:menuType.roles.weight,baseWidth:0,resetTimer:0};roleWords.push(word);
+        const cuts=[...new Set([start,end,...[...professionBold,...professionUnderlines].flatMap(range=>[Math.max(start,Math.min(end,range.start)),Math.max(start,Math.min(end,range.end))])])].sort((a,b)=>a-b),segments=[];glyph.replaceChildren();for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1];if(b<=a)continue;const bold=professionBold.some(range=>range.start<=a&&range.end>=b),underlined=professionUnderlines.some(range=>range.start<=a&&range.end>=b),span=document.createElement('span'),value=part.slice(a-start,b-start);span.textContent=value;if(bold)span.style.fontWeight='700';if(underlined)span.style.textDecoration='underline';glyph.append(span);segments.push({text:value,bold});}
+        const word={element,glyph,text:part,segments,weight:menuType.roles.weight,baseWidth:0,resetTimer:0};roleWords.push(word);
         element.addEventListener('pointerenter',event=>{
           if(event.pointerType==='touch'||!finePointer.matches||reducedMotion.matches)return;
           clearTimeout(word.resetTimer);const weights=siteSettings.menuFontWeights(menuType.roles.font).filter(weight=>weight!==word.weight);if(weights.length)setRoleWordWeight(word,weights[Math.floor(Math.random()*weights.length)],false);
@@ -441,11 +443,11 @@
 
 
     // Mobile-only marquee: the accessible heading keeps its original layout and reveal.
-    const mobileNameLoop={host:null,rows:[],frame:0,lastTime:0,speed:0,elapsed:0,direction:1,lastScroll:0,started:false,visible:true,observer:null};
+    const mobileNameLoop={host:null,rows:[],frame:0,lastTime:0,speed:0,elapsed:0,started:false,visible:true,observer:null};
     function pauseMobileNameLoop(){cancelAnimationFrame(mobileNameLoop.frame);mobileNameLoop.frame=0;mobileNameLoop.lastTime=0;}
-    function resetMobileNameLoop(){pauseMobileNameLoop();mobileNameLoop.started=false;mobileNameLoop.speed=0;mobileNameLoop.elapsed=0;mobileNameLoop.direction=1;mobileNameLoop.lastScroll=0;mobileNameLoop.rows.forEach(row=>row.distance=0);$('#exploreNameStage')?.classList.remove('is-mobile-name-looping');paintMobileNameLoop();}
+    function resetMobileNameLoop(){pauseMobileNameLoop();mobileNameLoop.started=false;mobileNameLoop.speed=0;mobileNameLoop.elapsed=0;mobileNameLoop.rows.forEach(row=>row.distance=0);$('#exploreNameStage')?.classList.remove('is-mobile-name-looping');paintMobileNameLoop();}
     function paintMobileNameLoop(){for(const row of mobileNameLoop.rows){if(!row.period)continue;const offset=(row.distance%row.period)*row.direction/row.scale;row.track.style.transform='translate3d('+(row.origin+offset)+'px,0,0)';}}
-    function runMobileNameLoop(now){mobileNameLoop.frame=0;if(!mobileNameLoop.started||!mobileNameLoop.visible||document.hidden||reducedMotion.matches||!state.menuOpen||exploreMenuMotion.animation||document.documentElement.clientWidth>768){mobileNameLoop.lastTime=0;return;}const dt=mobileNameLoop.lastTime?Math.max(0,Math.min(.05,(now-mobileNameLoop.lastTime)/1000)):0;mobileNameLoop.lastTime=now;mobileNameLoop.elapsed+=dt;const ramp=Math.min(1,mobileNameLoop.elapsed/2.4);const target=mobileNameLoop.direction*30*ramp*ramp*ramp*(10+ramp*(-15+6*ramp));mobileNameLoop.speed+=(target-mobileNameLoop.speed)*(1-Math.exp(-dt/.55));for(const row of mobileNameLoop.rows)row.distance=((row.distance+mobileNameLoop.speed*dt)%row.period+row.period)%row.period;paintMobileNameLoop();mobileNameLoop.frame=requestAnimationFrame(runMobileNameLoop);}
+    function runMobileNameLoop(now){mobileNameLoop.frame=0;if(!mobileNameLoop.started||!mobileNameLoop.visible||document.hidden||reducedMotion.matches||!state.menuOpen||exploreMenuMotion.animation||document.documentElement.clientWidth>768){mobileNameLoop.lastTime=0;return;}const dt=mobileNameLoop.lastTime?Math.max(0,Math.min(.05,(now-mobileNameLoop.lastTime)/1000)):0;mobileNameLoop.lastTime=now;mobileNameLoop.elapsed+=dt;const ramp=Math.min(1,mobileNameLoop.elapsed/2.4);const target=30*ramp*ramp*ramp*(10+ramp*(-15+6*ramp));mobileNameLoop.speed+=(target-mobileNameLoop.speed)*(1-Math.exp(-dt/.55));for(const row of mobileNameLoop.rows)row.distance=((row.distance+mobileNameLoop.speed*dt)%row.period+row.period)%row.period;paintMobileNameLoop();mobileNameLoop.frame=requestAnimationFrame(runMobileNameLoop);}
     function wakeMobileNameLoop(){if(mobileNameLoop.started&&mobileNameLoop.visible&&!mobileNameLoop.frame&&!document.hidden&&!reducedMotion.matches&&state.menuOpen&&!exploreMenuMotion.animation&&document.documentElement.clientWidth<=768)mobileNameLoop.frame=requestAnimationFrame(runMobileNameLoop);}
     function startMobileNameLoop(){if(document.documentElement.clientWidth>768||reducedMotion.matches||!state.menuOpen||exploreMenuMotion.animation||exploreMenuContent.scrollTop<=3||!mobileNameLoop.rows.length)return;mobileNameLoop.started=true;$('#exploreNameStage').classList.add('is-mobile-name-looping');wakeMobileNameLoop();}
     function layoutMobileNameLoop(){
@@ -589,17 +591,18 @@
       if(!active)for(const word of roleWords){clearTimeout(word.resetTimer);setRoleWordWeight(word,menuType.roles.weight,true);}
     }
 
+    function measureRoleWord(word,weight,style){let width=0;for(const segment of word.segments||[{text:word.text,bold:false}]){roleFontContext.font=`${segment.bold?700:weight} 100px ${style.fontFamily}`;width+=roleFontContext.measureText(segment.text).width+segment.text.length*menuType.roles.letterSpacing*100;}return width;}
     function setRoleWordWeight(word,weight,returning){
       if(returning!==undefined)word.glyph.classList.toggle('is-weight-returning',returning);
       if(!roleFontContext)return;const style=getComputedStyle($('#exploreNameRoles'));
       roleFontContext.font=`${weight} 100px ${style.fontFamily}`;
-      const width=roleFontContext.measureText(word.text).width+word.text.length*menuType.roles.letterSpacing*100;
+      const width=measureRoleWord(word,weight,style);
       word.weight=weight;word.glyph.style.fontWeight=String(weight);word.glyph.style.scale=`${width&&word.baseWidth?word.baseWidth/width:1} 1`;
     }
     function layoutRoleWords(){
       if(!roleFontContext)return;const style=getComputedStyle($('#exploreNameRoles'));
       roleFontContext.font=`${menuType.roles.weight} 100px ${style.fontFamily}`;
-      for(const word of roleWords){word.baseWidth=roleFontContext.measureText(word.text).width+word.text.length*menuType.roles.letterSpacing*100;word.element.style.width=word.baseWidth/100+'em';setRoleWordWeight(word,word.weight);roleFontContext.font=`${menuType.roles.weight} 100px ${style.fontFamily}`;}
+      for(const word of roleWords){word.baseWidth=measureRoleWord(word,menuType.roles.weight,style);word.element.style.width=word.baseWidth/100+'em';setRoleWordWeight(word,word.weight);roleFontContext.font=`${menuType.roles.weight} 100px ${style.fontFamily}`;}
     }
 
     $('#exploreAboutName')?.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')setNameRoles(true);});
@@ -741,7 +744,7 @@
 
     exploreMenuContent?.addEventListener('scroll',()=>{
       if(!exploreMenuMotion.active||exploreMenuMotion.scrollFrame)return;
-      exploreMenuMotion.scrollFrame=requestAnimationFrame(()=>{exploreMenuMotion.scrollFrame=0;updateExploreTheme();galleryRoot.style.setProperty('--menu-scroll-top',exploreMenuContent.scrollTop+'px');const next=exploreMenuContent.scrollTop,delta=next-mobileNameLoop.lastScroll;mobileNameLoop.lastScroll=next;if(Math.abs(delta)>.5&&state.menuOpen)mobileNameLoop.direction=delta>0?1:-1;startMobileNameLoop();});
+      exploreMenuMotion.scrollFrame=requestAnimationFrame(()=>{exploreMenuMotion.scrollFrame=0;updateExploreTheme();galleryRoot.style.setProperty('--menu-scroll-top',exploreMenuContent.scrollTop+'px');startMobileNameLoop();});
     },{passive:true});
     exploreMenuContent?.addEventListener('click',event=>{const bottom=parseFloat(body.style.getPropertyValue('--menu-preview-bottom'))-exploreMenuContent.scrollTop;if(event.target===exploreMenuContent&&event.clientY<bottom)setMobileMenu(false,true);});
     document.fonts?.ready.then(()=>{if(exploreMenuMotion.active)fitExploreTypography();});
