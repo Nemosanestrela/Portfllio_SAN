@@ -721,12 +721,12 @@
       const current=getComputedStyle(galleryRoot),rect=galleryRoot.getBoundingClientRect(),matrix=new DOMMatrix(current.transform),center=document.documentElement.clientWidth/2;
       const wasActive=exploreMenuMotion.active,scrollOffset=open&&wasActive?exploreMenuContent.scrollTop:0;
       const contentVisual=getComputedStyle(exploreMenuContent),contentFrom={transform:contentVisual.transform,opacity:contentVisual.opacity};
-      const from={transform:`matrix(${matrix.a},0,0,${matrix.d},${rect.left-center*(1-matrix.a)},${rect.top+scrollOffset})`,clipPath:current.clipPath,maskSize:current.maskSize,maskPosition:current.maskPosition,webkitMaskSize:current.webkitMaskSize,webkitMaskPosition:current.webkitMaskPosition};
+      const from={transform:`matrix(${matrix.a},0,0,${matrix.d},${rect.left-center*(1-matrix.a)},${rect.top+scrollOffset})`,clipPath:window.SanLiquidGlass?.getMenuClip(galleryRoot)||current.clipPath,maskSize:current.maskSize,maskPosition:current.maskPosition,webkitMaskSize:current.webkitMaskSize,webkitMaskPosition:current.webkitMaskPosition};
       const width=document.documentElement.clientWidth;
       const nextHeight=open&&wasActive&&exploreMenuMotion.layoutWidth===width?exploreMenuMotion.layoutHeight:innerHeight;
       const heightChange=nextHeight-parseFloat(current.height);
-      if(width<=768&&Math.abs(heightChange)>.1&&current.clipPath.startsWith('inset(')){
-        const [inset,round]=current.clipPath.slice(6,-1).split(/\s+round\s+/),values=inset.trim().split(/\s+/).map(parseFloat);
+      if(width<=768&&Math.abs(heightChange)>.1&&from.clipPath.startsWith('inset(')){
+        const [inset,round]=from.clipPath.slice(6,-1).split(/\s+round\s+/),values=inset.trim().split(/\s+/).map(parseFloat);
         const top=values[0],right=values[1]??top,bottom=values[2]??top,left=values[3]??right;
         from.clipPath=`inset(${top}px ${right}px ${bottom+heightChange}px ${left}px${round?' round '+round:''})`;
       }
@@ -753,7 +753,10 @@
       header?.classList.toggle('is-menu-open',open);
       syncGalleryAvailability();
       const destination=getComputedStyle(galleryRoot),to={transform:destination.transform,clipPath:destination.clipPath,maskSize:destination.maskSize,maskPosition:destination.maskPosition,webkitMaskSize:destination.webkitMaskSize,webkitMaskPosition:destination.webkitMaskPosition};
-      if(!reducedMotion.matches&&typeof galleryRoot.animate==='function'){
+      const localLiquidMenu=!reducedMotion.matches&&(['127.0.0.1','localhost','[::1]'].includes(location.hostname)||/^(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(location.hostname)||location.protocol==='file:')&&new URLSearchParams(location.search).get('liquidMenu')!=='0'&&window.SanLiquidGlass?.animateMenuPreview;
+      if(localLiquidMenu){
+        exploreMenuMotion.animation=window.SanLiquidGlass.animateMenuPreview({surface:galleryRoot,content:exploreMenuContent,from,to,contentFrom,contentShift,open,duration:menuSettings.menuDuration});
+      }else if(!reducedMotion.matches&&typeof galleryRoot.animate==='function'){
         const timing={duration:menuSettings.menuDuration,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'},started=document.timeline.currentTime;
         exploreMenuMotion.animation=galleryRoot.animate([from,to],timing);
         exploreMenuMotion.contentAnimation=exploreMenuContent.animate([
@@ -769,7 +772,7 @@
         exploreMenuMotion.contentAnimation?.cancel();exploreMenuMotion.contentAnimation=null;
         if(!state.menuOpen){restoreExploreContent();exploreMenuMotion.revealObserver?.disconnect();$$('.menu-reveal',exploreMenuContent).forEach(el=>el.classList.remove('is-revealed'));exploreMenuMotion.active=false;body.classList.remove('explore-menu-is-active','explore-menu-is-closing','explore-contact-theme');root.classList.remove('explore-menu-is-active','explore-contact-theme');syncNavigationPresentation();syncGalleryAvailability();}
       };
-      if(reducedMotion.matches)complete();else exploreMenuMotion.timer=setTimeout(complete,menuSettings.menuDuration+20);
+      if(reducedMotion.matches)complete();else if(localLiquidMenu){const animation=exploreMenuMotion.animation;animation.finished.then(()=>{if(exploreMenuMotion.animation===animation)complete();});}else exploreMenuMotion.timer=setTimeout(complete,menuSettings.menuDuration+20);
       if(restoreFocus&&!open)focusWithoutScroll(burger);
     }
 

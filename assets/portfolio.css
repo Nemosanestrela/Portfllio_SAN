@@ -588,3 +588,7 @@ body.explore-menu-is-active.explore-menu-is-closing #footerBlur{--edge-fade-stop
 
 /* Smooth return to the original weight; shared by email letters and role words. */
 .explore-email-glyph.is-weight-returning,.explore-role-glyph.is-weight-returning{transition-property:font-weight,scale;transition-duration:600ms;transition-timing-function:cubic-bezier(.45,0,.55,1)}
+
+/* Keep font attribution links above the fixed footer's hit area on touch devices. */
+.explore-type-credit>a{position:relative;pointer-events:auto;touch-action:manipulation}
+@media(max-width:768px){.explore-menu-content{padding-bottom:calc(var(--edge-fade-height,150px) + 48px)}.explore-type-credit>a{min-height:44px;display:flex;align-items:center;justify-content:flex-end}}

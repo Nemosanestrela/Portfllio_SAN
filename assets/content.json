@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06T00:36:43.482Z-4205160d",
+  "revision": "2026-12-06T13:03:37.223Z-db4d6aec",
   "categories": [
     {
       "id": "brand",
@@ -20,6 +20,40 @@
     }
   ],
   "projects": [
+    {
+      "id": "project-505c6f7b-6078-43d2-8b5f-b4047490f186",
+      "src": "assets/uploads/banner_dunlop_palhetas_desktop-e55a4734-3817-4310-8d86-0e92bac27227.png",
+      "alt": "Palhetas DUNLOP",
+      "width": 1920,
+      "height": 550,
+      "category": "brand",
+      "categoryIds": [
+        "brand",
+        "category-d74dbb2c-938d-4409-a87e-7dcf521f2296"
+      ],
+      "categoryLabel": "Brand / Web",
+      "title": "IZZO / DUNLOP",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "ecommerce-02",
+      "src": "assets/gallery/05.jpg",
+      "alt": "Estudo digital 02",
+      "width": 1920,
+      "height": 1280,
+      "category": "brand",
+      "categoryIds": [
+        "brand",
+        "ecommerce"
+      ],
+      "categoryLabel": "Brand / E-commerce",
+      "title": "Estudo digital 02",
+      "hidden": false,
+      "locked": false,
+      "images": []
+    },
     {
       "id": "project-c09a369c-c837-403b-a27b-f03f2f3120b2",
       "src": "assets/uploads/wallpaper-timbra-50d8f30b-a026-4fbd-8685-54c999770160.png",
@@ -49,7 +83,7 @@
       "categoryLabel": "Brand",
       "title": "SG Nickel +",
       "hidden": false,
-      "locked": false,
+      "locked": true,
       "images": [
         {
           "src": "assets/uploads/e-mail-e2070969-352f-482d-bec5-46350adfd931.png",
