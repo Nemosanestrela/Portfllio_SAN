@@ -439,7 +439,33 @@
       burger?.setAttribute('aria-controls',reveal?'exploreMenuContent':'mobileNav');
     }
 
+
+    // Mobile-only marquee: the accessible heading keeps its original layout and reveal.
+    const mobileNameLoop={host:null,rows:[],frame:0,lastTime:0,speed:0,elapsed:0,started:false,visible:true,observer:null};
+    function pauseMobileNameLoop(){cancelAnimationFrame(mobileNameLoop.frame);mobileNameLoop.frame=0;mobileNameLoop.lastTime=0;}
+    function resetMobileNameLoop(){pauseMobileNameLoop();mobileNameLoop.started=false;mobileNameLoop.speed=0;mobileNameLoop.elapsed=0;mobileNameLoop.rows.forEach(row=>row.distance=0);$('#exploreNameStage')?.classList.remove('is-mobile-name-looping');paintMobileNameLoop();}
+    function paintMobileNameLoop(){for(const row of mobileNameLoop.rows){if(!row.period)continue;const offset=(row.distance%row.period)*row.direction/row.scale;row.track.style.transform='translate3d('+(row.origin+offset)+'px,0,0)';}}
+    function runMobileNameLoop(now){mobileNameLoop.frame=0;if(!mobileNameLoop.started||!mobileNameLoop.visible||document.hidden||reducedMotion.matches||!state.menuOpen||exploreMenuMotion.animation||document.documentElement.clientWidth>768){mobileNameLoop.lastTime=0;return;}const dt=mobileNameLoop.lastTime?Math.max(0,Math.min(.05,(now-mobileNameLoop.lastTime)/1000)):0;mobileNameLoop.lastTime=now;mobileNameLoop.elapsed+=dt;const ramp=Math.min(1,mobileNameLoop.elapsed/2.4);mobileNameLoop.speed=30*ramp*ramp*ramp*(10+ramp*(-15+6*ramp));for(const row of mobileNameLoop.rows)row.distance=(row.distance+mobileNameLoop.speed*dt)%row.period;paintMobileNameLoop();mobileNameLoop.frame=requestAnimationFrame(runMobileNameLoop);}
+    function wakeMobileNameLoop(){if(mobileNameLoop.started&&mobileNameLoop.visible&&!mobileNameLoop.frame&&!document.hidden&&!reducedMotion.matches&&state.menuOpen&&!exploreMenuMotion.animation&&document.documentElement.clientWidth<=768)mobileNameLoop.frame=requestAnimationFrame(runMobileNameLoop);}
+    function startMobileNameLoop(){if(document.documentElement.clientWidth>768||reducedMotion.matches||!state.menuOpen||exploreMenuMotion.animation||exploreMenuContent.scrollTop<=3||!mobileNameLoop.rows.length)return;mobileNameLoop.started=true;$('#exploreNameStage').classList.add('is-mobile-name-looping');wakeMobileNameLoop();}
+    function layoutMobileNameLoop(){
+      const stage=$('#exploreNameStage'),name=$('#exploreAboutName');if(!stage||!name)return;
+      if(document.documentElement.clientWidth>768||reducedMotion.matches){resetMobileNameLoop();mobileNameLoop.host?.remove();mobileNameLoop.host=null;mobileNameLoop.rows=[];return;}
+      const sources=[name.firstElementChild,name.lastElementChild],words=sources.map(el=>el.textContent),key=words.join('|');
+      if(!mobileNameLoop.host||mobileNameLoop.host.dataset.words!==key){
+        resetMobileNameLoop();mobileNameLoop.host?.remove();const host=document.createElement('div');host.className='mobile-name-loops';host.dataset.words=key;host.setAttribute('aria-hidden','true');mobileNameLoop.rows=[];
+        sources.forEach((source,index)=>{const row=document.createElement('div'),scale=document.createElement('div'),track=document.createElement('div');row.className='mobile-name-loop-row';scale.className='mobile-name-loop-scale';track.className='mobile-name-loop-track';const sequence=index?['DIRETOR DE ARTE',words[index],'ILUSTRADOR',words[index]]:['ILUSTRADOR',words[index],'DESIGNER GRÁFICO',words[index]];for(let copy=0;copy<3;copy++){const cycle=document.createElement('span');cycle.className='mobile-name-loop-cycle';sequence.forEach((text,part)=>{const word=document.createElement('span');word.className=part%2===1?'mobile-loop-name':'mobile-loop-role';word.textContent=text;cycle.append(word);});track.append(cycle);}scale.append(track);row.append(scale);host.append(row);mobileNameLoop.rows.push({el:row,wrapper:scale,track,source,direction:index?1:-1,distance:0,scale:1,period:0,origin:0});});stage.append(host);mobileNameLoop.host=host;
+        if(!mobileNameLoop.observer){mobileNameLoop.observer=new IntersectionObserver(entries=>{mobileNameLoop.visible=entries.some(entry=>entry.isIntersecting);if(mobileNameLoop.visible)wakeMobileNameLoop();else pauseMobileNameLoop();},{root:exploreMenuContent,threshold:0});mobileNameLoop.observer.observe(stage);}
+      }
+      const viewport=document.documentElement.clientWidth;
+      for(const row of mobileNameLoop.rows){const style=getComputedStyle(row.source),scale=Number(row.source.style.getPropertyValue('--mobile-name-scale'))||1;Object.assign(row.el.style,{top:row.source.offsetTop+'px',height:row.source.offsetHeight+'px',fontSize:style.fontSize,fontFamily:style.fontFamily,fontWeight:style.fontWeight,lineHeight:style.lineHeight,letterSpacing:style.letterSpacing,color:style.color});row.el.style.setProperty('--loop-gap',Math.max(22,Math.min(42,viewport*.065))/scale+'px');row.wrapper.style.transform='scaleX('+scale+')';const cycle=row.track.firstElementChild,label=cycle.children[1],period=cycle.getBoundingClientRect().width;row.scale=scale;row.period=period;row.origin=viewport/2/scale-(cycle.offsetWidth+label.offsetLeft+label.offsetWidth/2);}
+      paintMobileNameLoop();if(mobileNameLoop.started)wakeMobileNameLoop();
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMobileNameLoop();else wakeMobileNameLoop();});
+    reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)resetMobileNameLoop();if(exploreMenuMotion.active)layoutMobileNameLoop();});
+
     function prepareExploreContent(){
+      resetMobileNameLoop();
       const about=window.SAN_CONTENT?.about||{},name=$('#exploreAboutName'),copy=$('#exploreAboutCopy'),title=$('#exploreContactTitle');
       if(!name||!copy||!title)return;
       name.firstElementChild.textContent=about.firstName||'RAFAEL';
@@ -467,10 +493,12 @@
       if(form)$('#exploreContactForm').append(form);
       fitExploreTypography();
       prepareExploreReveals();
+      layoutMobileNameLoop();
       requestAnimationFrame(resizeMessage);
     }
 
     function restoreExploreContent(){
+      resetMobileNameLoop();
       setNameRoles(false);
       resetEmailLetters();
       const form=$('#contactForm');
@@ -552,6 +580,7 @@
       }
       const email=$('.explore-email');fit(email,[{text:email.textContent,weight:menuType.email.weight}],getComputedStyle(email).fontFamily,Infinity,menuType.email.letterSpacing,menuType.email.scale/100);
       layoutEmailLetters();
+      layoutMobileNameLoop();
     }
 
     function setNameRoles(open){
@@ -711,7 +740,7 @@
 
     exploreMenuContent?.addEventListener('scroll',()=>{
       if(!exploreMenuMotion.active||exploreMenuMotion.scrollFrame)return;
-      exploreMenuMotion.scrollFrame=requestAnimationFrame(()=>{exploreMenuMotion.scrollFrame=0;updateExploreTheme();galleryRoot.style.setProperty('--menu-scroll-top',exploreMenuContent.scrollTop+'px');});
+      exploreMenuMotion.scrollFrame=requestAnimationFrame(()=>{exploreMenuMotion.scrollFrame=0;updateExploreTheme();galleryRoot.style.setProperty('--menu-scroll-top',exploreMenuContent.scrollTop+'px');startMobileNameLoop();});
     },{passive:true});
     exploreMenuContent?.addEventListener('click',event=>{const bottom=parseFloat(body.style.getPropertyValue('--menu-preview-bottom'))-exploreMenuContent.scrollTop;if(event.target===exploreMenuContent&&event.clientY<bottom)setMobileMenu(false,true);});
     document.fonts?.ready.then(()=>{if(exploreMenuMotion.active)fitExploreTypography();});
@@ -772,6 +801,7 @@
       const complete=()=>{
         exploreMenuMotion.animation?.cancel();exploreMenuMotion.animation=null;
         exploreMenuMotion.contentAnimation?.cancel();exploreMenuMotion.contentAnimation=null;
+        if(state.menuOpen)startMobileNameLoop();
         if(!state.menuOpen){restoreExploreContent();exploreMenuMotion.revealObserver?.disconnect();$$('.menu-reveal',exploreMenuContent).forEach(el=>el.classList.remove('is-revealed'));exploreMenuMotion.active=false;body.classList.remove('explore-menu-is-active','explore-menu-is-closing','explore-contact-theme');root.classList.remove('explore-menu-is-active','explore-contact-theme');syncNavigationPresentation();syncGalleryAvailability();}
       };
       if(reducedMotion.matches)complete();else if(liquidMenu){const animation=exploreMenuMotion.animation;animation.finished.then(()=>{if(exploreMenuMotion.animation===animation)complete();});}else exploreMenuMotion.timer=setTimeout(complete,menuSettings.menuDuration+20);
