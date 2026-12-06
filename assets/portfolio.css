@@ -585,3 +585,6 @@ body.explore-menu-is-active.explore-menu-is-closing #footerBlur{--edge-fade-stop
   .explore-type-credit{font-size:calc(10.26px * var(--menu-credit-scale,1))}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition-duration:0s!important}.has-copy-reveal :is(.about-copy,.contact-title){opacity:1;transform:none}.about-marquee-track,.gallery-card{will-change:auto}}
+
+/* Smooth return to the original weight; shared by email letters and role words. */
+.explore-email-glyph.is-weight-returning,.explore-role-glyph.is-weight-returning{transition-property:font-weight,scale;transition-duration:600ms;transition-timing-function:cubic-bezier(.45,0,.55,1)}

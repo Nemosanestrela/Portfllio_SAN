@@ -247,9 +247,9 @@
         const word={element,glyph,text:part,weight:menuType.roles.weight,baseWidth:0,resetTimer:0};roleWords.push(word);
         element.addEventListener('pointerenter',event=>{
           if(event.pointerType==='touch'||!finePointer.matches||reducedMotion.matches)return;
-          clearTimeout(word.resetTimer);const weights=siteSettings.menuFontWeights(menuType.roles.font).filter(weight=>weight!==word.weight);if(weights.length)setRoleWordWeight(word,weights[Math.floor(Math.random()*weights.length)]);
+          clearTimeout(word.resetTimer);const weights=siteSettings.menuFontWeights(menuType.roles.font).filter(weight=>weight!==word.weight);if(weights.length)setRoleWordWeight(word,weights[Math.floor(Math.random()*weights.length)],false);
         });
-        const reset=()=>{clearTimeout(word.resetTimer);word.resetTimer=setTimeout(()=>setRoleWordWeight(word,menuType.roles.weight),menuSettings.emailDelay);};
+        const reset=()=>{clearTimeout(word.resetTimer);word.resetTimer=setTimeout(()=>setRoleWordWeight(word,menuType.roles.weight,true),menuSettings.emailDelay);};
         element.addEventListener('pointerleave',reset);element.addEventListener('pointercancel',reset);
       }
       return line;
@@ -557,10 +557,11 @@
     function setNameRoles(open){
       const active=Boolean(open&&menuSettings.rolesEnabled&&professionLines.length&&state.menuOpen&&finePointer.matches&&document.documentElement.clientWidth>768);
       $('#exploreNameStage')?.classList.toggle('is-open',active);
-      if(!active)for(const word of roleWords){clearTimeout(word.resetTimer);setRoleWordWeight(word,menuType.roles.weight);}
+      if(!active)for(const word of roleWords){clearTimeout(word.resetTimer);setRoleWordWeight(word,menuType.roles.weight,true);}
     }
 
-    function setRoleWordWeight(word,weight){
+    function setRoleWordWeight(word,weight,returning){
+      if(returning!==undefined)word.glyph.classList.toggle('is-weight-returning',returning);
       if(!roleFontContext)return;const style=getComputedStyle($('#exploreNameRoles'));
       roleFontContext.font=`${weight} 100px ${style.fontFamily}`;
       const width=roleFontContext.measureText(word.text).width+word.text.length*menuType.roles.letterSpacing*100;
@@ -581,7 +582,8 @@
     finePointer.addEventListener('change',()=>{if(!finePointer.matches)setNameRoles(false);});
     document.fonts?.addEventListener('loadingdone',()=>{if(exploreMenuMotion.active)fitExploreTypography();});
 
-    function setEmailLetterWeight(letter,weight){
+    function setEmailLetterWeight(letter,weight,returning){
+      if(returning!==undefined)letter.glyph.classList.toggle('is-weight-returning',returning);
       if(!emailFontContext)return;
       emailFontContext.font=`${weight} 100px ${getComputedStyle($('.explore-email')).fontFamily}`;
       const width=emailFontContext.measureText(letter.character).width;
@@ -606,17 +608,17 @@
     }
 
     function resetEmailLetters(){
-      emailLetters.forEach(letter=>{clearTimeout(letter.resetTimer);setEmailLetterWeight(letter,menuType.email.weight);});
+      emailLetters.forEach(letter=>{clearTimeout(letter.resetTimer);setEmailLetterWeight(letter,menuType.email.weight,true);});
     }
 
     function animateEmailLetter(letter){
       if(reducedMotion.matches||!menuSettings.emailAnimation)return;
       clearTimeout(letter.resetTimer);
       const weights=siteSettings.menuFontWeights(menuType.email.font).filter(weight=>weight!==letter.weight);
-      if(weights.length)setEmailLetterWeight(letter,weights[Math.floor(Math.random()*weights.length)]);
+      if(weights.length)setEmailLetterWeight(letter,weights[Math.floor(Math.random()*weights.length)],false);
     }
     function returnEmailLetter(letter){
-      clearTimeout(letter.resetTimer);letter.resetTimer=setTimeout(()=>setEmailLetterWeight(letter,menuType.email.weight),menuSettings.emailDelay);
+      clearTimeout(letter.resetTimer);letter.resetTimer=setTimeout(()=>setEmailLetterWeight(letter,menuType.email.weight,true),menuSettings.emailDelay);
     }
 
     const email=$('.explore-email'),emailText=email?.querySelector('.explore-email-text');
@@ -1619,11 +1621,12 @@
         data._replyto = String(data.email || '').trim();
         const controls = Array.from(contactForm.querySelectorAll('input:not([type="hidden"]),textarea'));
         const readonly = controls.map(control => control.readOnly);
-        const originalLabel = submitButton.textContent;
+        const submitLabel = submitButton.querySelector('.lg-button-label') || submitButton;
+        const originalLabel = submitLabel.textContent;
         sending = true;
         contactForm.setAttribute('aria-busy', 'true');
         submitButton.disabled = true;
-        submitButton.textContent = 'Enviando…';
+        submitLabel.textContent = 'Enviando…';
         controls.forEach(control => { control.readOnly = true; });
         showContactStatus('Enviando sua mensagem…');
         const controller = new AbortController();
@@ -1653,7 +1656,7 @@
           sending = false;
           contactForm.removeAttribute('aria-busy');
           submitButton.disabled = false;
-          submitButton.textContent = originalLabel;
+          submitLabel.textContent = originalLabel;
           controls.forEach((control, index) => { control.readOnly = readonly[index]; });
         }
       });
