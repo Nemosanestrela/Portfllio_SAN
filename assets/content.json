@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06T13:03:37.223Z-db4d6aec",
+  "revision": "2026-12-06T13:55:28.612Z-fea38961",
   "categories": [
     {
       "id": "brand",
@@ -34,7 +34,7 @@
       "categoryLabel": "Brand / Web",
       "title": "IZZO / DUNLOP",
       "hidden": false,
-      "locked": true,
+      "locked": false,
       "images": []
     },
     {
