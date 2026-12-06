@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06T13:55:28.612Z-fea38961",
+  "revision": "2026-12-06T14:42:28.069Z-5d459c8e",
   "categories": [
     {
       "id": "brand",
@@ -639,11 +639,11 @@
       "contactHeading": null,
       "emailAddress": "contato@rafasan.com.br",
       "formRecipient": "rafaelsanestrela@gmail.com",
-      "creditFonts": "Humane\nThunder",
+      "creditFonts": "Humane/Thunder",
       "creditAuthor": "Rajesh Rajput",
       "creditUrl": "https://rajputrajesh-448.gumroad.com/",
-      "creditColor": "#313135",
-      "creditScale": 100,
+      "creditColor": "#2e2e66",
+      "creditScale": 105,
       "creditLineHeight": 120,
       "rolesEnabled": true,
       "emailAnimation": true,
