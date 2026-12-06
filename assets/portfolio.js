@@ -1257,7 +1257,7 @@
       });
     }
 
-    const localImageDetailsEnabled=Boolean(window.SanLiquidGlass?.animateImageDetails&&(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||/^(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(location.hostname)||location.protocol==='file:')&&new URLSearchParams(location.search).get('viewerDetails')!=='0');
+    const localImageDetailsEnabled=Boolean(window.SanLiquidGlass?.animateImageDetails&&new URLSearchParams(location.search).get('viewerDetails')!=='0');
     body.classList.toggle('is-local-explore-type',localImageDetailsEnabled);
     if(localImageDetailsEnabled)window.SanLiquidGlass.bindViewerButtons?.([viewerDescriptionToggle,$('#viewerClose'),$('#viewerZoomButton')]);
     let localImageDetails=null;
