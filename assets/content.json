@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-05T16:32:40.138Z",
+  "revision": "2026-12-06T00:36:43.482Z-4205160d",
   "categories": [
     {
       "id": "brand",
@@ -617,8 +617,8 @@
       "revealDuration": 900,
       "themeDuration": 850,
       "nameDuration": 1100,
-      "emailDelay": 1000,
-      "emailDuration": 750,
+      "emailDelay": 700,
+      "emailDuration": 700,
       "previewHeightDesktop": 100,
       "labelGapDesktop": 100,
       "introGapDesktop": 100,

@@ -87,7 +87,7 @@ html.explore-menu-is-active.explore-contact-theme,body.explore-menu-is-active.ex
 .explore-email{position:relative;display:block;width:92%;max-width:1600px;height:.9em;margin:clamp(60px,8vw,110px) auto 0;color:#fff;font-family:Humane,sans-serif;font-weight:300;line-height:.9;letter-spacing:0;white-space:nowrap;text-align:center;touch-action:pan-y pinch-zoom;transition:color var(--menu-theme-duration,850ms) ease}
 .explore-email-text{position:absolute;top:0;left:50%;display:flex;width:max-content;translate:-50% 0;transform-origin:center}
 .explore-email-letter{position:relative;display:block;flex:none;height:.9em}
-.explore-email-glyph{position:absolute;top:0;left:50%;display:block;width:max-content;translate:-50% 0;pointer-events:none;transform-origin:center;font-weight:300;transition:font-weight .75s cubic-bezier(.22,1,.36,1),scale .75s cubic-bezier(.22,1,.36,1)}
+.explore-email-glyph{position:absolute;top:0;left:50%;display:block;width:max-content;translate:-50% 0;pointer-events:none;transform-origin:center;font-weight:300;transition:font-weight .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
 .explore-type-credit{width:92%;max-width:1600px;margin:20px auto 0;color:#313135;font-family:Inter,sans-serif;font-size:11.97px;font-weight:400;line-height:1.2;text-align:right}
 .explore-type-credit>span,.explore-type-credit>a{display:block}
 .explore-contact>.explore-section-label{transition:color var(--menu-theme-duration,850ms) ease}
@@ -115,7 +115,7 @@ body.explore-menu-is-active:not(.explore-menu-is-open) .explore-menu-content{ove
   .explore-name-roles>span:first-child{position:relative;top:var(--roles-first-offset,0px)}
   .explore-name-stage.is-open .explore-name-roles{visibility:visible;pointer-events:auto;transition-delay:0s}
   .explore-role-word{position:relative;display:inline-block;vertical-align:baseline;white-space:pre}
-  .explore-role-glyph{position:relative;left:50%;display:block;width:max-content;translate:-50% 0;transform-origin:center;transition:font-weight var(--email-weight-duration,750ms) cubic-bezier(.22,1,.36,1),scale var(--email-weight-duration,750ms) cubic-bezier(.22,1,.36,1)}
+  .explore-role-glyph{position:relative;left:50%;display:block;width:max-content;translate:-50% 0;transform-origin:center;transition:font-weight var(--email-weight-duration,700ms) cubic-bezier(.22,1,.36,1),scale var(--email-weight-duration,700ms) cubic-bezier(.22,1,.36,1)}
   .explore-name-stage.is-open .explore-name-roles>span{opacity:1;transform:none;transition-delay:80ms}
   .explore-name-stage.is-open .explore-name-roles>span:nth-child(2){transition-delay:140ms}
   .explore-name-stage.is-open .explore-name-roles>span:nth-child(3){transition-delay:200ms}
@@ -192,6 +192,8 @@ body.explore-menu-is-active:not(.explore-menu-is-open) .explore-menu-content{ove
 .filters{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:6px 14px}
 .filter-options{max-height:min(480px,calc(100dvh - 220px));overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .filter-options::-webkit-scrollbar{display:none}
+.filter-liquid-skin{position:fixed;z-index:144;pointer-events:none;background:var(--soft-glass-bg);backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));will-change:clip-path}
+.filter-disclosure.is-liquid>.filter-toggle,.filter-disclosure.is-liquid>.filter-options{background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 .filter-button{position:relative;min-width:44px;min-height:44px;padding:12px 8px;background:transparent;color:var(--chrome-color,#949499);font-size:10px;line-height:1.3;letter-spacing:.12em;text-align:left;text-transform:uppercase;font-weight:400;transition:color .25s ease;white-space:nowrap}
 .filter-button[aria-pressed="true"],.filter-button:hover{color:var(--chrome-color,#fff)}
 .filter-button:after{content:"";position:absolute;left:8px;bottom:7px;right:8px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
@@ -487,7 +489,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
   .about-marquee-track{font-size:calc(54.5svh * var(--marquee-scale,1))}
 }
 @media(max-width:359px){.site-footer{padding-left:16px;padding-right:16px}}
-@media(hover:none),(pointer:coarse){#cursor{display:none}}
+@media(hover:none),(pointer:coarse){#cursor{display:none}.explore-email-text{pointer-events:none}}
 .image-viewer .viewer-info{position:fixed;top:var(--viewer-info-top);transform:none;text-align:left;z-index:7}
 .viewer-topbar{z-index:8}
 .viewer-zoom-button{display:none;place-items:center;flex:none;width:38px;height:38px;padding:9px;border:1px solid #333;border-radius:50%;background:#111c;color:#fff;transition:background-color .35s ease}
@@ -560,7 +562,7 @@ html.explore-menu-is-active.explore-contact-theme,body.explore-menu-is-active.ex
 .explore-contact-form .contact-submit,.explore-contact-form .contact-success{color:var(--menu-contact-text,#fff)}
 .explore-email{font-family:var(--menu-email-font,Humane),sans-serif;font-weight:var(--menu-email-weight,300);line-height:calc(.9 * var(--menu-email-line,1));height:calc(.9em * var(--menu-email-line,1));color:var(--menu-about-text,#fff)}
 .explore-email-letter{height:calc(.9em * var(--menu-email-line,1))}
-.explore-email-glyph{font-weight:var(--menu-email-weight,300);letter-spacing:0;transition-duration:var(--email-weight-duration,750ms)}
+.explore-email-glyph{font-weight:var(--menu-email-weight,300);letter-spacing:0;transition-duration:var(--email-weight-duration,700ms)}
 .explore-contact-theme :is(.explore-contact-title,.explore-contact>.explore-section-label,.explore-email){color:var(--menu-contact-heading,var(--accent))}
 .explore-type-credit{color:var(--menu-credit-color,#313135);font-size:calc(11.97px * var(--menu-credit-scale,1));line-height:var(--menu-credit-line,1.2)}
 .explore-menu-is-active.explore-contact-theme #footerBlur{--edge-fade-stops:rgb(var(--menu-contact-rgb,0 0 0)/1) 0%,rgb(var(--menu-contact-rgb,0 0 0)/.933333) 15%,rgb(var(--menu-contact-rgb,0 0 0)/.666667) 32%,rgb(var(--menu-contact-rgb,0 0 0)/.333333) 52%,rgb(var(--menu-contact-rgb,0 0 0)/.066667) 75%,rgb(var(--menu-contact-rgb,0 0 0)/0) 100%}

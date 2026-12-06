@@ -158,7 +158,8 @@
     const panelClosures = new Map();
     const state = { view: null, category: 'all', mode: 'free', menuOpen: false, filtersOpen: false, interacted: false };
     const exploreMenuMotion={active:false,animation:null,contentAnimation:null,timer:0,openDelay:0,formHome:null,revealObserver:null,scrollFrame:0,layoutWidth:0,layoutHeight:0};
-    const filterMotion={panel:null,content:null,button:null,timer:0};
+    const filterMotion={panel:null,content:null,button:null,skin:null,frame:0,link:0,timer:0};
+    let approvedFilter=null;
     const emailLetters=[];
     const emailFontContext=document.createElement('canvas').getContext('2d');
     const roleWords=[],roleFontContext=document.createElement('canvas').getContext('2d');
@@ -359,34 +360,66 @@
       });
       setInert(header, lightbox.open);
       setInert(footer, lightbox.open || state.menuOpen&&!exploreMenuMotion.active);
+      approvedFilter?.refresh();
     }
 
     function animateFilterDisclosure(open,wasOpen,start){
-      const {painted,opacity,radiusX,radiusY}=start,interrupted=Boolean(filterMotion.panel);
+      if(approvedFilter){approvedFilter.set(open);return;}
+      const {painted,opacity,radiusX,radiusY,contentOpacity,contentFilter}=start,interrupted=Boolean(filterMotion.panel),startLink=filterMotion.skin?filterMotion.link:open?1:0;
       clearTimeout(filterMotion.timer);
+      cancelAnimationFrame(filterMotion.frame);filterMotion.skin?.remove();filterMotion.skin=null;filterDisclosure.classList.remove('is-liquid');
       for(const key of ['panel','content','button']){filterMotion[key]?.cancel();filterMotion[key]=null;}
       if(reducedMotion.matches||typeof filterOptions.animate!=='function')return;
       const target=filterOptions.getBoundingClientRect(),button=filterToggle.getBoundingClientRect(),from=wasOpen||interrupted?painted:button,to=open?target:button;
       const spring=(t,frequency,damping)=>{const phase=frequency*Math.sqrt(1-damping*damping);return 1-Math.exp(-damping*frequency*t)*(Math.cos(phase*t)+damping/Math.sqrt(1-damping*damping)*Math.sin(phase*t));};
-      const progress=(t,frequency,damping)=>spring(t,frequency,damping)/spring(1,frequency,damping),mix=(a,b,t)=>a+(b-a)*t,frames=[];
+      const progress=(t,frequency,damping)=>spring(t,frequency,damping)/spring(1,frequency,damping),mix=(a,b,t)=>a+(b-a)*t,frames=[],rects=[];
       for(let index=0;index<=48;index++){
-        const t=index/48,travel=progress(t,11,.9),wide=progress(t,12,.83),tall=progress(t,11.5,.8),width=mix(from.width,to.width,wide),height=mix(from.height,to.height,tall);
+        const t=index/48,travel=progress(t,15,.85),wide=progress(t,15,.66),tall=progress(t,14,.63),width=mix(from.width,to.width,wide),height=mix(from.height,to.height,tall);
         const x=mix(from.x+from.width/2,to.x+to.width/2,travel)-(target.x+target.width/2),y=mix(from.y+from.height/2,to.y+to.height/2,travel)-(target.y+target.height/2);
         const rx=mix(wasOpen||interrupted?radiusX:target.width/2,open?12:target.width/2,travel),ry=mix(wasOpen||interrupted?radiusY:target.height/2,open?12:target.height/2,travel);
         frames.push({offset:t,transform:`translate3d(${x}px,${y}px,0) scale(${width/target.width},${height/target.height})`,borderRadius:`${rx}px / ${ry}px`,opacity:open?mix(wasOpen||interrupted?Number(opacity):0,1,Math.min(1,t*5)):mix(Number(opacity),0,Math.max(0,(t-.45)/.55)),visibility:'visible'});
+        rects.push({x:target.x+target.width/2+x-width/2,y:target.y+target.height/2+y-height/2,width,height,rx:rx*width/target.width,ry:ry*height/target.height});
       }
-      const timing={duration:open?760:620,easing:'linear',fill:'both'},started=document.timeline.currentTime;
+      const timing={duration:open?620:500,easing:'linear',fill:'both'},started=document.timeline.currentTime;
       filterMotion.panel=filterOptions.animate(frames,timing);
-      filterMotion.content=filterOptions.firstElementChild.animate(open?[{opacity:0,filter:'blur(5px)',offset:0},{opacity:0,filter:'blur(4px)',offset:.2},{opacity:1,filter:'blur(0px)',offset:.7},{opacity:1,filter:'blur(0px)',offset:1}]:[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(4px)',offset:.3},{opacity:0,filter:'blur(4px)'}],timing);
-      filterMotion.button=filterToggle.animate([{transform:'scale(1)'},{transform:'scale(1.09,.91)',offset:.14},{transform:'scale(.97,1.04)',offset:.48},{transform:'scale(1)'}],timing);
+      filterMotion.content=filterOptions.firstElementChild.animate(open?[{opacity:interrupted?contentOpacity:0,filter:interrupted?contentFilter:'blur(5px)',offset:0},{opacity:interrupted?contentOpacity:0,filter:'blur(4px)',offset:.18},{opacity:1,filter:'blur(0px)',offset:.7},{opacity:1,filter:'blur(0px)',offset:1}]:[{opacity:contentOpacity,filter:contentFilter},{opacity:0,filter:'blur(4px)',offset:.3},{opacity:0,filter:'blur(4px)'}],timing);
+      filterMotion.button=filterToggle.animate([{transform:'scale(1)'},{transform:'scale(.96,1.05)',offset:.16},{transform:'scale(1.025,.98)',offset:.48},{transform:'scale(1)'}],timing);
       for(const key of ['panel','content','button'])filterMotion[key].startTime=started;
-      filterMotion.timer=setTimeout(()=>{for(const key of ['panel','content','button']){filterMotion[key]?.cancel();filterMotion[key]=null;}},timing.duration+20);
+      animateFilterSkin(rects,button,open,startLink,timing.duration);
+      filterMotion.timer=setTimeout(()=>{cancelAnimationFrame(filterMotion.frame);filterMotion.skin?.remove();filterMotion.skin=null;filterDisclosure.classList.remove('is-liquid');for(const key of ['panel','content','button']){filterMotion[key]?.cancel();filterMotion[key]=null;}},timing.duration+20);
+    }
+
+    function animateFilterSkin(rects,button,open,startLink,duration){
+      const left=Math.max(0,Math.min(button.x,...rects.map(r=>r.x))-36),top=Math.max(0,Math.min(button.y,...rects.map(r=>r.y))-36),right=Math.min(innerWidth,Math.max(button.right,...rects.map(r=>r.x+r.width))+36),bottom=Math.min(innerHeight,Math.max(button.bottom,...rects.map(r=>r.y+r.height))+36);
+      const skin=filterMotion.skin=document.createElement('div');skin.className='filter-liquid-skin';skin.setAttribute('aria-hidden','true');Object.assign(skin.style,{left:left+'px',top:top+'px',width:right-left+'px',height:bottom-top+'px'});body.append(skin);
+      const mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,t)=>{const p=Math.max(0,Math.min(1,(t-a)/(b-a)));return p*p*(3-2*p);};
+      const ellipse=(cx,cy,rx,ry)=>`M${cx+rx} ${cy}A${rx} ${ry} 0 1 1 ${cx-rx} ${cy}A${rx} ${ry} 0 1 1 ${cx+rx} ${cy}Z`;
+      const rounded=rect=>{const x=rect.x-left,y=rect.y-top,w=rect.width,h=rect.height,rx=Math.max(.1,Math.min(w/2,rect.rx)),ry=Math.max(.1,Math.min(h/2,rect.ry));return`M${x+rx} ${y}H${x+w-rx}A${rx} ${ry} 0 0 1 ${x+w} ${y+ry}V${y+h-ry}A${rx} ${ry} 0 0 1 ${x+w-rx} ${y+h}H${x+rx}A${rx} ${ry} 0 0 1 ${x} ${y+h-ry}V${y+ry}A${rx} ${ry} 0 0 1 ${x+rx} ${y}Z`;};
+      const paint=()=>{
+        if(!filterMotion.panel||filterMotion.skin!==skin)return;
+        const t=Math.max(0,Math.min(1,Number(filterMotion.panel.currentTime||0)/duration)),position=t*48,index=Math.min(47,Math.floor(position)),fraction=position-index,a=rects[index],b=rects[index+1],rect={};
+        for(const key of ['x','y','width','height','rx','ry'])rect[key]=mix(a[key],b[key],fraction);
+        const link=filterMotion.link=open?startLink*(1-smooth(.3,.56,t)):mix(startLink,1,smooth(.12,.48,t));
+        const pull=Math.sin(Math.PI*Math.min(1,t/.56))**2*.11,recoil=t>.44?Math.sin((t-.44)*Math.PI*7)*Math.exp(-(t-.44)*9)*.045:0,r=button.width/2,cx=button.x+r-left,cy=button.y+button.height/2-top;
+        let shape=ellipse(cx,cy,r*(1-pull*.5+recoil),button.height/2*(1+pull-recoil))+rounded(rect);
+        if(link>.002){
+          const bx=rect.x+rect.width/2-left,by=rect.y+rect.height/2-top,direction=by<cy?-1:1,dx=bx-cx,dy=by-cy,distance=Math.hypot(dx,dy)||1,ux=dx/distance,uy=dy/distance,vx=-uy,vy=ux;
+          const start={x:cx+ux*r*.62,y:cy+uy*r*.62},end={x:Math.max(rect.x-left+Math.min(rect.width*.25,rect.rx),Math.min(rect.x+rect.width-left-Math.min(rect.width*.25,rect.rx),cx)),y:by-direction*rect.height*.43},length=Math.hypot(end.x-start.x,end.y-start.y),middle={x:(start.x+end.x)/2,y:(start.y+end.y)/2},wa=r*.67,wb=Math.min(r*.7,rect.width*.23),neck=Math.max(.2,r*.38*link**1.5);
+          const point=(p,side,width)=>`${p.x+vx*side*width} ${p.y+vy*side*width}`,offset=(p,along)=>({x:p.x+ux*along,y:p.y+uy*along});
+          // All three contours use the same winding: one continuous frosted surface.
+          if((end.x-start.x)*ux+(end.y-start.y)*uy>0)shape+=`M${point(start,-1,wa)}C${point(offset(start,length*.3),-1,wa)} ${point(offset(middle,-length*.18),-1,neck)} ${point(middle,-1,neck)}C${point(offset(middle,length*.18),-1,neck)} ${point(offset(end,-length*.3),-1,wb)} ${point(end,-1,wb)}L${point(end,1,wb)}C${point(offset(end,-length*.3),1,wb)} ${point(offset(middle,length*.18),1,neck)} ${point(middle,1,neck)}C${point(offset(middle,-length*.18),1,neck)} ${point(offset(start,length*.3),1,wa)} ${point(start,1,wa)}Z`;
+        }
+        skin.style.clipPath=`path('${shape}')`;
+        const bar=filterDisclosure.closest('.filter-bar');skin.style.opacity=bar.hidden||state.menuOpen||lightbox.open?'0':getComputedStyle(bar).opacity;
+        if(t<1)filterMotion.frame=requestAnimationFrame(paint);
+      };
+      paint();filterDisclosure.classList.add('is-liquid');
     }
 
     function setFiltersOpen(open, { restoreFocus = false, focusActive = false } = {}) {
       if (!filterDisclosure || !filterToggle || !filterOptions) return;
       const wasOpen=state.filtersOpen;
-      const style=getComputedStyle(filterOptions),radius=style.borderTopLeftRadius.split(' ').map(parseFloat),start={painted:filterOptions.getBoundingClientRect(),opacity:style.opacity,radiusX:radius[0]||12,radiusY:radius[1]||radius[0]||12};
+      const style=getComputedStyle(filterOptions),contentStyle=getComputedStyle(filterOptions.firstElementChild),radius=style.borderTopLeftRadius.split(' ').map(parseFloat),start={painted:filterOptions.getBoundingClientRect(),opacity:style.opacity,radiusX:radius[0]||12,radiusY:radius[1]||radius[0]||12,contentOpacity:contentStyle.opacity,contentFilter:contentStyle.filter};
       state.filtersOpen = Boolean(open && state.view === 'projects' && !state.menuOpen && !lightbox.open);
       filterDisclosure.classList.toggle('is-open', state.filtersOpen);
       if(wasOpen!==state.filtersOpen)animateFilterDisclosure(state.filtersOpen,wasOpen,start);
@@ -621,6 +654,7 @@
       };
       email.addEventListener('pointerdown',event=>{
         if(event.pointerType!=='touch'||reducedMotion.matches||!menuSettings.emailAnimation)return;
+        suppressClickUntil=0;
         const point={x:event.clientX,y:event.clientY};touch={id:event.pointerId,start:point,last:point,visited:new Set()};traceLetters(point,point);
       },{passive:true});
       email.addEventListener('pointermove',event=>{
@@ -888,6 +922,7 @@
     });
     exploreMenuBackdrop?.addEventListener('click',()=>setMobileMenu(false,true));
     if (filterToggle) {
+      if(window.SanLiquidGlass)approvedFilter=window.SanLiquidGlass.bindFilter({disclosure:filterDisclosure,toggle:filterToggle,panel:filterOptions,content:filterOptions.firstElementChild,available:()=>state.view==='projects'&&!state.menuOpen&&!lightbox.open&&!exploreMenuMotion.active});
       filterToggle.addEventListener('click', () => setFiltersOpen(!state.filtersOpen));
       filterToggle.addEventListener('keydown', (event) => {
         if (event.key !== 'ArrowDown') return;
@@ -1181,33 +1216,33 @@
       viewerDescriptionPanel.setAttribute('aria-hidden', String(!lightbox.descriptionOpen));
       const alreadyActive=viewer.classList.contains('is-description-active');
       if(!lightbox.descriptionOpen&&!alreadyActive){viewerDescriptionPanel.hidden=true;return Promise.resolve(true);}
-        if(wasOpen===lightbox.descriptionOpen&&viewer.classList.contains('is-description-active'))return descriptionMotion.promise;
-        clearTimeout(descriptionMotion.timer);descriptionMotion.resolve?.(false);descriptionMotion.resolve=null;
-        const currentStyle=getComputedStyle(viewerStage),from={transform:currentStyle.transform,clipPath:currentStyle.clipPath};
-        descriptionMotion.animation?.cancel();descriptionMotion.animation=null;
-        if(lightbox.descriptionOpen){
-          viewerZoom.reset();
-          if(isMobileViewer()&&viewerInfo.parentElement===viewerProject){viewerStage.after(viewerInfo);descriptionMotion.floatingMetadata=true;}
-          if(descriptionMotion.closingViewer&&descriptionMotion.closingFromHistory&&!history.state?.sanProject){const entry=historyEntry('projects');history.pushState({...entry,sanProject:String(lightbox.item.id)},'',location.href);}
-          viewerDescriptionPanel.hidden=false;viewer.classList.add('is-description-active');
-          // Reversals keep their original destination and the currently painted frame.
-          if(!alreadyActive){layoutDescriptionReveal();void viewerStage.offsetWidth;void viewerDescriptionPanel.offsetWidth;}
-        }
-        viewer.classList.toggle('is-description-view',lightbox.descriptionOpen);
-        const targetStyle=getComputedStyle(viewerStage),to={transform:targetStyle.transform,clipPath:targetStyle.clipPath};
-        if(!reducedMotion.matches&&typeof viewerStage.animate==='function'){
-          descriptionMotion.animation=viewerStage.animate([from,to],{duration:760,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'});
-        }
-        viewerDescriptionPanel.classList.toggle('is-open',lightbox.descriptionOpen);viewerDescriptionPanel.tabIndex=lightbox.descriptionOpen?0:-1;
-        if(lightbox.descriptionOpen)viewer.setAttribute('aria-describedby','viewerDescription');else viewer.removeAttribute('aria-describedby');
-        if(restoreFocus&&!lightbox.descriptionOpen)focusWithoutScroll(viewerDescriptionToggle);
-        if(!viewer.classList.contains('is-description-active')){viewerDescriptionPanel.hidden=true;return Promise.resolve(true);}
-        descriptionMotion.promise=new Promise(resolve=>{
-          descriptionMotion.resolve=resolve;
-          const finish=()=>{descriptionMotion.resolve=null;descriptionMotion.animation?.cancel();descriptionMotion.animation=null;if(!lightbox.descriptionOpen){viewerDescriptionPanel.hidden=true;viewer.classList.remove('is-description-active');descriptionMotion.source=null;if(descriptionMotion.floatingMetadata){descriptionMotion.floatingMetadata=false;syncViewerMetadata();}}resolve(true);};
-          if(reducedMotion.matches)finish();else descriptionMotion.timer=setTimeout(finish,780);
-        });
-        return descriptionMotion.promise;
+      if(wasOpen===lightbox.descriptionOpen&&viewer.classList.contains('is-description-active'))return descriptionMotion.promise;
+      clearTimeout(descriptionMotion.timer);descriptionMotion.resolve?.(false);descriptionMotion.resolve=null;
+      const currentStyle=getComputedStyle(viewerStage),from={transform:currentStyle.transform,clipPath:currentStyle.clipPath};
+      descriptionMotion.animation?.cancel();descriptionMotion.animation=null;
+      if(lightbox.descriptionOpen){
+        viewerZoom.reset();
+        if(isMobileViewer()&&viewerInfo.parentElement===viewerProject){viewerStage.after(viewerInfo);descriptionMotion.floatingMetadata=true;}
+        if(descriptionMotion.closingViewer&&descriptionMotion.closingFromHistory&&!history.state?.sanProject){const entry=historyEntry('projects');history.pushState({...entry,sanProject:String(lightbox.item.id)},'',location.href);}
+        viewerDescriptionPanel.hidden=false;viewer.classList.add('is-description-active');
+        // Reversals keep their original destination and the currently painted frame.
+        if(!alreadyActive){layoutDescriptionReveal();void viewerStage.offsetWidth;void viewerDescriptionPanel.offsetWidth;}
+      }
+      viewer.classList.toggle('is-description-view',lightbox.descriptionOpen);
+      const targetStyle=getComputedStyle(viewerStage),to={transform:targetStyle.transform,clipPath:targetStyle.clipPath};
+      if(!reducedMotion.matches&&typeof viewerStage.animate==='function'){
+        descriptionMotion.animation=viewerStage.animate([from,to],{duration:760,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'});
+      }
+      viewerDescriptionPanel.classList.toggle('is-open',lightbox.descriptionOpen);viewerDescriptionPanel.tabIndex=lightbox.descriptionOpen?0:-1;
+      if(lightbox.descriptionOpen)viewer.setAttribute('aria-describedby','viewerDescription');else viewer.removeAttribute('aria-describedby');
+      if(restoreFocus&&!lightbox.descriptionOpen)focusWithoutScroll(viewerDescriptionToggle);
+      if(!viewer.classList.contains('is-description-active')){viewerDescriptionPanel.hidden=true;return Promise.resolve(true);}
+      descriptionMotion.promise=new Promise(resolve=>{
+        descriptionMotion.resolve=resolve;
+        const finish=()=>{descriptionMotion.resolve=null;descriptionMotion.animation?.cancel();descriptionMotion.animation=null;if(!lightbox.descriptionOpen){viewerDescriptionPanel.hidden=true;viewer.classList.remove('is-description-active');descriptionMotion.source=null;if(descriptionMotion.floatingMetadata){descriptionMotion.floatingMetadata=false;syncViewerMetadata();}}resolve(true);};
+        if(reducedMotion.matches)finish();else descriptionMotion.timer=setTimeout(finish,780);
+      });
+      return descriptionMotion.promise;
     }
 
     function updateViewerLabels() {
@@ -1479,6 +1514,7 @@
     }
 
     document.addEventListener('keydown', (event) => {
+      if(event.key==='Escape'&&exploreMenuMotion.openDelay){event.preventDefault();setMobileMenu(false,true);return;}
       if (state.filtersOpen && event.key === 'Escape') {
         event.preventDefault();
         setFiltersOpen(false, { restoreFocus: true });

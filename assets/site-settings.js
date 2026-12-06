@@ -35,7 +35,7 @@
       emailAddress:email('emailAddress','contato@rafasan.com.br'),formRecipient:email('formRecipient','rafaelsanestrela@gmail.com'),
       creditFonts:text('creditFonts','Humane\nThunder',160),creditAuthor:text('creditAuthor','Rajesh Rajput',100),creditUrl,creditColor:color('creditColor','#313135'),creditScale:number('creditScale',50,150,100),creditLineHeight:number('creditLineHeight',100,200,120),
       rolesEnabled:input.rolesEnabled!==false,emailAnimation:input.emailAnimation!==false,
-      menuDuration:number('menuDuration',200,1600,760),revealDuration:number('revealDuration',200,1600,900),themeDuration:number('themeDuration',200,1800,850),nameDuration:number('nameDuration',200,2000,1100),emailDelay:number('emailDelay',0,5000,1000),emailDuration:number('emailDuration',200,2000,750),
+      menuDuration:number('menuDuration',200,1600,760),revealDuration:number('revealDuration',200,1600,900),themeDuration:number('themeDuration',200,1800,850),nameDuration:number('nameDuration',200,2000,1100),emailDelay:number('emailDelay',0,5000,700),emailDuration:number('emailDuration',200,2000,700),
     };
     for(const device of ['Desktop','Mobile']){
       output['previewHeight'+device]=number('previewHeight'+device,50,150,100);
