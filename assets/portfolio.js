@@ -923,7 +923,8 @@
     exploreMenuBackdrop?.addEventListener('click',()=>setMobileMenu(false,true));
     if (filterToggle) {
       if(window.SanLiquidGlass)approvedFilter=window.SanLiquidGlass.bindFilter({disclosure:filterDisclosure,toggle:filterToggle,panel:filterOptions,content:filterOptions.firstElementChild,available:()=>state.view==='projects'&&!state.menuOpen&&!lightbox.open&&!exploreMenuMotion.active});
-      filterToggle.addEventListener('click', () => setFiltersOpen(!state.filtersOpen));
+      filterToggle.addEventListener('pointerdown',event=>{if(!approvedFilter||event.button!==0||event.isPrimary===false)return;filterToggle.setPointerCapture(event.pointerId);setFiltersOpen(!state.filtersOpen);});
+      filterToggle.addEventListener('click',event=>{if(!approvedFilter||event.detail===0)setFiltersOpen(!state.filtersOpen);});
       filterToggle.addEventListener('keydown', (event) => {
         if (event.key !== 'ArrowDown') return;
         event.preventDefault();
