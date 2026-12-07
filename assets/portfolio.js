@@ -338,7 +338,7 @@
     let stackCaption=null,stackCaptionMotions=[];
 
     // Project navigation stays inside the current viewer/history entry.
-    const viewerNavigation={busy:false,token:0,gesture:null,animations:[],ghost:null,hintTimer:0,hintShown:false,suppressClickUntil:0};
+    const viewerNavigation={busy:false,token:0,gesture:null,animations:[],ghost:null,hintTimer:0,hintShown:false,suppressClickUntil:0,preloads:new Map()};
     const viewerNavigationControls=document.createElement('div');
     viewerNavigationControls.className='viewer-project-navigation';
     viewerNavigationControls.setAttribute('role','group');
@@ -378,8 +378,22 @@
       return animation.finished.catch(()=>{}).then(()=>{animation.cancel();viewerNavigation.animations=viewerNavigation.animations.filter(item=>item!==animation);});
     }
     function preloadViewerProject(item){
-      const image=new Image();image.decoding='async';
-      return new Promise(resolve=>{let timer=0,finished=false;const finish=ok=>{if(finished)return;finished=true;clearTimeout(timer);image.onload=image.onerror=null;resolve(ok);};image.onload=()=>{if(image.decode)image.decode().catch(()=>{}).then(()=>finish(true));else finish(true);};image.onerror=()=>finish(false);timer=setTimeout(()=>finish(false),8000);image.src=imageForViewport(item).src;if(image.complete&&image.naturalWidth)image.onload();});
+      const src=new URL(imageForViewport(item).src,document.baseURI).href,cached=viewerNavigation.preloads.get(src);
+      if(cached)return cached.promise;
+      const image=new Image();image.decoding='async';image.fetchPriority='low';
+      const entry={image,promise:null,dispose:null};let finish;
+      entry.promise=new Promise(resolve=>{let timer=0,finished=false,decoding=false;finish=ok=>{if(finished)return;finished=true;clearTimeout(timer);image.onload=image.onerror=null;if(!ok&&viewerNavigation.preloads.get(src)===entry)viewerNavigation.preloads.delete(src);resolve(ok);};image.onload=()=>{if(decoding||finished)return;decoding=true;if(image.decode)image.decode().then(()=>finish(true),()=>finish(Boolean(image.complete&&image.naturalWidth)));else finish(true);};image.onerror=()=>finish(false);timer=setTimeout(()=>finish(false),15000);});
+      entry.dispose=()=>{finish(false);image.removeAttribute('src');};viewerNavigation.preloads.set(src,entry);image.src=src;
+      if(image.complete&&image.naturalWidth)image.onload();
+      return entry.promise;
+    }
+    function clearViewerProjectPreloads(){for(const entry of [...viewerNavigation.preloads.values()])entry.dispose();viewerNavigation.preloads.clear();}
+    function warmViewerProjects(){
+      if(!lightbox.open||lightbox.closing||!lightbox.item)return;
+      const sequence=viewerProjectSequence(),index=sequence.findIndex(item=>String(item.id)===String(lightbox.item.id));
+      const nearby=index<0?[lightbox.item]:[sequence[index],sequence[(index+1)%sequence.length],sequence[(index+sequence.length-1)%sequence.length]],keep=new Set(nearby.map(item=>new URL(imageForViewport(item).src,document.baseURI).href));
+      for(const [src,entry]of [...viewerNavigation.preloads])if(!keep.has(src)){entry.dispose();viewerNavigation.preloads.delete(src);}
+      nearby.forEach(item=>preloadViewerProject(item));
     }
     async function navigateViewerProject(direction){
       if(!viewerProjectNavigationAllowed())return false;
@@ -429,7 +443,7 @@
     },{passive:false});
     viewerStage.addEventListener('touchcancel',()=>{if(viewerNavigation.gesture){viewerNavigation.gesture=null;returnViewerSwipe();}},{passive:true});
     viewer.addEventListener('click',event=>{if(performance.now()<viewerNavigation.suppressClickUntil&&event.target.closest('.viewer-stage')){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
-    window.addEventListener('resize',()=>{if(viewerNavigation.gesture||viewerNavigation.busy)cancelViewerNavigation();if(lightbox.open)syncViewerNavigation();},{passive:true});
+    window.addEventListener('resize',()=>{if(viewerNavigation.gesture||viewerNavigation.busy)cancelViewerNavigation();if(lightbox.open){syncViewerNavigation();warmViewerProjects();}},{passive:true});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&(viewerNavigation.gesture||viewerNavigation.busy))cancelViewerNavigation();});
     reducedMotion.addEventListener('change',()=>{
       if(!reducedMotion.matches)return;
@@ -1469,7 +1483,7 @@
       lightbox.mobile = window.SanResponsiveImage.isMobile();
       renderProjectImages(item);
       resetStage();
-      updateViewerLabels();syncViewerNavigation();
+      updateViewerLabels();syncViewerNavigation();warmViewerProjects();
     }
 
     function openViewer(candidate, origin, { fromHistory = false } = {}) {
@@ -1570,7 +1584,7 @@
       viewer.inert = true;
       viewer.classList.remove('is-open', 'is-closing');
       viewer.setAttribute('aria-hidden', 'true');
-      lightbox.open = false;syncViewerNavigation();
+      lightbox.open = false;syncViewerNavigation();clearViewerProjectPreloads();
       lightbox.closing = false;
       lightbox.historyClosing = false;
       body.classList.remove('lightbox-is-open');
