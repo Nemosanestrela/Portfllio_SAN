@@ -305,6 +305,8 @@
     const viewerClose = $('#viewerClose');
     const viewerTitle = $('#viewerTitle');
     const viewerCategory = $('#viewerCategory');
+    // Photos, edge fades and metadata have independent, stable stacking layers.
+    const viewerEdges=document.createElement('div');viewerEdges.className='viewer-edge-fades';viewerEdges.setAttribute('aria-hidden','true');viewerEdges.innerHTML='<div class="viewer-edge-fade viewer-edge-top"></div><div class="viewer-edge-fade viewer-edge-bottom"></div>';viewer.append(viewerEdges);viewer.classList.add('has-viewer-edge-layers');
     const descriptionMotion={timer:0,animation:null,resolve:null,promise:Promise.resolve(true),source:null,closingViewer:false};
     const imageForViewport = window.SanResponsiveImage.select;
     const viewerTiming = { open: 500, mobileOpen: 650, detailsOut: 160, close: 400 };
@@ -352,7 +354,7 @@
     const swipeHintKey='san-viewer-swipe-hint-v1';
     try{viewerNavigation.hintShown=localStorage.getItem(swipeHintKey)==='seen';}catch{}
     function viewerProjectSequence(){return(gallery?.filteredItems||projects).filter(item=>item.src&&!item.hidden&&!item.locked);}
-    function viewerProjectNavigationAllowed(){return lightbox.open&&!lightbox.closing&&!lightbox.descriptionOpen&&!viewer.classList.contains('is-description-active')&&!lightbox.animation&&!viewerNavigation.busy&&!viewerZoom.active&&!viewerZoom.pending&&viewerProjectSequence().length>1;}
+    function viewerProjectNavigationAllowed(){return lightbox.open&&!lightbox.closing&&!viewer.classList.contains('is-viewer-dismiss-requested')&&!lightbox.descriptionOpen&&!viewer.classList.contains('is-description-active')&&!lightbox.animation&&!viewerNavigation.busy&&!viewerZoom.active&&!viewerZoom.pending&&viewerProjectSequence().length>1;}
     function hideViewerSwipeHint(){clearTimeout(viewerNavigation.hintTimer);viewerNavigation.hintTimer=0;viewerSwipeHint.classList.remove('is-visible');}
     function syncViewerNavigation(){
       const available=lightbox.open&&!lightbox.closing&&!lightbox.descriptionOpen&&!viewer.classList.contains('is-description-active')&&viewerProjectSequence().length>1;
@@ -366,7 +368,7 @@
       viewerNavigation.hintShown=true;try{localStorage.setItem(swipeHintKey,'seen');}catch{}
       viewerSwipeHint.classList.add('is-visible');viewerNavigation.hintTimer=setTimeout(hideViewerSwipeHint,3400);
     }
-    function clearViewerNavigationAnimations(){viewerNavigation.animations.forEach(animation=>animation.cancel());viewerNavigation.animations=[];viewerNavigation.ghost?.remove();viewerNavigation.ghost=null;}
+    function clearViewerNavigationAnimations(){viewerNavigation.animations.forEach(animation=>animation.cancel());viewerNavigation.animations=[];viewerNavigation.ghost?.remove();viewerNavigation.ghost=null;viewer.classList.remove('has-navigation-project-images');}
     function cancelViewerNavigation(){
       ++viewerNavigation.token;viewerNavigation.gesture=null;viewerNavigation.busy=false;clearViewerNavigationAnimations();hideViewerSwipeHint();viewerStage.style.removeProperty('translate');viewer.removeAttribute('aria-busy');viewer.classList.remove('is-project-switching');
       viewerDescriptionToggle.disabled=false;viewerZoom.button.disabled=false;
@@ -405,6 +407,7 @@
         const loaded=await preloadViewerProject(item);
         if(token!==viewerNavigation.token||!lightbox.open||lightbox.closing)return false;
         if(!loaded){viewerNavigationStatus.textContent='Não foi possível carregar o próximo projeto. Tente novamente.';await returnViewerSwipe();return false;}
+        viewer.classList.toggle('has-navigation-project-images',viewer.classList.contains('has-project-images'));
         const ghost=viewerStage.cloneNode(true);ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));ghost.classList.add('viewer-navigation-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;viewer.append(ghost);ghost.scrollTop=viewerStage.scrollTop;viewerNavigation.ghost=ghost;
         ++lightbox.token;cancelImageAnimation();restoreSource();restoreStackCaption();
         lightbox.origin=getCard(item);setViewerImage(item);concealSource(lightbox.origin);Object.assign(viewerImage.style,frameStyles(fittedRect()));viewerStage.style.removeProperty('translate');
@@ -1222,9 +1225,11 @@
     }
     function syncViewerMetadata() {
       if (!viewerInfo || !viewerProject || !viewerStage) return;
-      if (document.documentElement.clientWidth <= 768) viewerProject.prepend(viewerInfo);
-      else viewerStage.after(viewerInfo);
+      viewerStage.after(viewerInfo);
+      syncViewerMetadataScroll();
     }
+    function syncViewerMetadataScroll(){viewer.style.setProperty('--viewer-metadata-scroll',(isMobileViewer()?-viewerStage.scrollTop:0)+'px');}
+    viewerStage.addEventListener('scroll',syncViewerMetadataScroll,{passive:true});
     function isMobileViewer() {
       return document.documentElement.clientWidth <= 768;
     }
@@ -1360,6 +1365,7 @@
         viewerStage.scrollTop = 0;
         viewerStage.scrollLeft = 0;
       }
+      syncViewerMetadataScroll();
       Object.assign(viewerImage.style, { position: 'absolute', display: 'block', margin: '0', maxWidth: 'none', maxHeight: 'none', objectFit: 'cover', pointerEvents: 'auto', opacity: '1', filter: 'brightness(1)', clipPath: 'none' });
     }
     function animateImage(from, to, duration = viewerTiming.open, easing = viewerMotion) {
@@ -1502,7 +1508,7 @@
       const token = lightbox.token;
       cancelImageAnimation();
       resetDescriptionReveal();
-      viewer.classList.remove('is-closing', 'is-open');
+      viewer.classList.remove('is-closing', 'is-open', 'is-viewer-dismiss-requested');
       viewer.classList.toggle('is-stack-viewer',galleryRoot.classList.contains('is-list'));
       restoreSource();
       restoreStackCaption();
@@ -1600,6 +1606,7 @@
     function closeViewer({ immediate = false, restoreFocus = true, fromHistory = false } = {}) {
       if (!lightbox.open || !viewer) return;
       cancelViewerNavigation();
+      viewer.classList.toggle('is-viewer-dismiss-requested',!immediate);syncViewerNavigation();
       if(!fromHistory&&!immediate)hapticFeedback();
       if(!immediate&&viewer.classList.contains('is-description-active')){
         if(descriptionMotion.closingViewer)return;

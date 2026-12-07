@@ -688,3 +688,22 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 @keyframes viewer-swipe-instruction{0%,100%{transform:translateX(7px)}50%{transform:translateX(-7px)}}
 @media(max-width:768px){.viewer-project-navigation{display:none!important}.viewer-swipe-hint{display:block}.viewer-swipe-hint.is-visible svg{animation:viewer-swipe-instruction 1.3s ease-in-out 2}}
 @media(prefers-reduced-motion:reduce){.viewer-swipe-hint.is-visible svg{animation:none}.viewer-swipe-hint{transition:none}}
+
+/* A single stationary fade pair sits above photos and below all readable text. */
+.image-viewer.has-viewer-edge-layers .viewer-topbar::before,.image-viewer.has-viewer-edge-layers .viewer-bottom::before,.image-viewer.has-viewer-edge-layers::before,.image-viewer.has-viewer-edge-layers::after{display:none!important}
+.viewer-edge-fades{position:absolute;inset:0;z-index:6;pointer-events:none}
+.viewer-edge-fade{position:absolute;left:0;right:0;height:var(--edge-fade-height);opacity:0;pointer-events:none;background:linear-gradient(var(--edge-direction),var(--edge-fade-stops));mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));-webkit-mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));transition:opacity .18s ease}
+.viewer-edge-top{top:0;--edge-direction:to bottom}
+.viewer-edge-bottom{bottom:0;--edge-direction:to top}
+.image-viewer.is-open:is(.has-project-images,.has-navigation-project-images,.is-image-zoomed)>.viewer-edge-fades>.viewer-edge-fade{opacity:1}
+.image-viewer.is-local-image-details:not(.is-image-details-returning)>.viewer-edge-fades>.viewer-edge-fade,.image-viewer.is-open.is-closing>.viewer-edge-fades>.viewer-edge-fade{opacity:0}
+.image-viewer.has-viewer-edge-layers .viewer-info{position:fixed;top:calc(var(--viewer-info-top) + var(--viewer-metadata-scroll,0px));z-index:7}
+.image-viewer.has-viewer-edge-layers .local-image-details-text{z-index:7}
+.no-header-fade .viewer-edge-top,.no-footer-fade .viewer-edge-bottom{background:none}
+.no-header-blur .viewer-edge-top,.no-footer-blur .viewer-edge-bottom{backdrop-filter:none;-webkit-backdrop-filter:none}
+.viewer-project-navigation{opacity:1;transition:opacity .2s ease}
+.is-viewer-dismiss-requested>.viewer-project-navigation,.is-closing>.viewer-project-navigation{opacity:0;pointer-events:none}
+.is-viewer-dismiss-requested .viewer-project-arrow{pointer-events:none}
+.is-viewer-dismiss-requested .viewer-project-arrow:disabled{opacity:1}
+@media(max-width:768px){.image-viewer.has-viewer-edge-layers .viewer-info{pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.viewer-edge-fade,.viewer-project-navigation{transition:none}}
