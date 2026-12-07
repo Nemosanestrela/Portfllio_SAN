@@ -707,3 +707,9 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 .is-viewer-dismiss-requested .viewer-project-arrow:disabled{opacity:1}
 @media(max-width:768px){.image-viewer.has-viewer-edge-layers .viewer-info{pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.viewer-edge-fade,.viewer-project-navigation{transition:none}}
+
+/* Safari filter: native clipping with regular SVG outlines, without SVG CSS masks. */
+.lg-filter-skin.has-native-filter-material>.lg-material-fill{position:absolute;inset:0;pointer-events:none;z-index:2}
+.lg-filter-skin.has-native-filter-material>svg.lg-filter-vector{position:absolute!important;inset:0;width:100%!important;height:100%!important;overflow:hidden;pointer-events:none}
+.lg-filter-skin.has-native-filter-material>.lg-material-shadow{z-index:1}
+.lg-filter-skin.has-native-filter-material>.lg-material-border{z-index:4}

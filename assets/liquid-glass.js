@@ -121,8 +121,32 @@ const circle=(x,y,r,group=0)=>({x,y,w:r,h:r,r:0,group,type:1});
 function pressFeedback(element,motion,run){element.addEventListener('pointerdown',()=>{motion.press.to(1);run();});for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{if(motion.press.target){motion.press.to(0);run();}},{passive:true});}
 function pointerLight(element,motion,run){if(!motion.p.follow)return;element.addEventListener('pointermove',event=>{const r=element.getBoundingClientRect();motion.lightX.to(clamp((event.clientX-r.left)/r.width));motion.lightY.to(clamp((event.clientY-r.top)/r.height));run();},{passive:true});element.addEventListener('pointerleave',()=>{motion.lightX.to(.5);motion.lightY.to(.35);run();});}
 
+// WebKit: native CSS path clipping avoids repainting an external SVG mask resource.
+// Keep the same physical geometry; only the filter's material rendering changes.
+function nativeFilterMaterial(host,p){
+ host.classList.add('lg-material-layer','has-native-filter-material');
+ const fill=document.createElement('div');fill.className='lg-material-fill';
+ const shadow=svgElement('svg',{class:'lg-filter-vector lg-material-shadow','aria-hidden':'true'}),shadowPath=svgElement('path',{fill:'#000'});shadow.append(shadowPath);
+ const border=svgElement('svg',{class:'lg-filter-vector lg-material-border','aria-hidden':'true'}),defs=svgElement('defs'),id='san-filter-border-'+(++resourceId),filter=svgElement('filter',{id,x:'-30%',y:'-30%',width:'160%',height:'160%'}),outer=svgElement('feMorphology',{in:'SourceAlpha',operator:'dilate',result:'outer'}),inner=svgElement('feMorphology',{in:'SourceAlpha',operator:'erode',result:'inner'}),soft=svgElement('feGaussianBlur',{result:'ring'}),color=svgElement('feFlood',{result:'color'}),borderPath=svgElement('path',{fill:'#fff',filter:'url(#'+id+')',class:'lg-filter-border-path'});
+ filter.append(outer,inner,svgElement('feComposite',{in:'outer',in2:'inner',operator:'out'}),soft,color,svgElement('feComposite',{in:'color',in2:'ring',operator:'in'}));defs.append(filter);border.append(defs,borderPath);host.append(shadow,fill,border);
+ let previousPath='',previousSize='',previousBorder='';
+ const rotatedRectangle=s=>{const x=s.x-s.w,y=s.y-s.h,w=s.w*2,h=s.h*2,r=Math.max(0,Math.min(s.r,w/2,h/2)),c=Math.cos(s.angle),t=Math.sin(s.angle),point=(a,b)=>compact((s.x+(a-s.x)*c-(b-s.y)*t)+' '+(s.y+(a-s.x)*t+(b-s.y)*c));return'M'+point(x+r,y)+'L'+point(x+w-r,y)+'Q'+point(x+w,y)+' '+point(x+w,y+r)+'L'+point(x+w,y+h-r)+'Q'+point(x+w,y+h)+' '+point(x+w-r,y+h)+'L'+point(x+r,y+h)+'Q'+point(x,y+h)+' '+point(x,y+h-r)+'L'+point(x,y+r)+'Q'+point(x,y)+' '+point(x+r,y)+'Z';};
+ return{paint(g,w,h){
+  const material={...p,...g.materials?.[0]},paths=pathsFor(g.shapes,g),d=paths.map((path,i)=>g.shapes[i].type===0&&g.shapes[i].angle?rotatedRectangle(g.shapes[i]):path.d).join('');
+  if(d!==previousPath){fill.style.clipPath='path("'+d+'")';fill.style.webkitClipPath=fill.style.clipPath;shadowPath.setAttribute('d',d);borderPath.setAttribute('d',d);previousPath=d;}
+  const size=w+':'+h;if(size!==previousSize){for(const svg of[shadow,border])svg.setAttribute('viewBox','0 0 '+w+' '+h);previousSize=size;}
+  const col=rgb(material.tint),angle=material.angle*Math.PI/180,lx=.5+Math.cos(angle)*.4,ly=.5+Math.sin(angle)*.4;
+  fill.style.background=`radial-gradient(ellipse at ${lx*100}% ${ly*100}%,rgba(255,255,255,${material.light*material.specular*.23}),transparent ${20+material.roughness*75}%),linear-gradient(${material.angle}deg,rgba(255,255,255,${material.light*.035}),transparent 65%),rgba(${col.join(',')},${opaque.matches?.96:material.alpha})`;
+  fill.style.backdropFilter=opaque.matches?'none':`blur(${material.blur}px) saturate(${material.saturation})`;fill.style.webkitBackdropFilter=fill.style.backdropFilter;
+  shadow.style.filter=`blur(${material.shadowBlur*(.35+material.depth)}px)`;shadow.style.transform=`translateY(${material.shadowOffset*(.25+material.depth)}px)`;shadow.style.opacity=material.shadow;
+  const borderKey=material.borderWidth+':'+material.borderBlur+':'+material.borderColor;if(previousBorder!==borderKey){const radius=Math.max(.01,material.borderWidth/2);outer.setAttribute('radius',radius);inner.setAttribute('radius',radius);soft.setAttribute('stdDeviation',material.borderBlur);color.setAttribute('flood-color',material.borderColor);previousBorder=borderKey;}
+  border.style.opacity=material.borderWidth?clamp(material.borderAlpha*(1+Math.min(1,Math.abs(g.velocity||0)*.2)*material.borderReaction)):0;
+ }};
+}
 function bindFilter({disclosure,toggle,panel,content,available}){
- const m=new Motion('category');const p=m.p,skin=document.createElement('div');skin.className='lg-filter-skin';skin.setAttribute('aria-hidden','true');disclosure.prepend(skin);const material=surface(skin,p);
+ const m=new Motion('category');const p=m.p,skin=document.createElement('div');skin.className='lg-filter-skin';skin.setAttribute('aria-hidden','true');disclosure.prepend(skin);
+ const webkit=/AppleWebKit/i.test(navigator.userAgent)&&!/(Chrome|Chromium|Edg\/|OPR\/|Android)/i.test(navigator.userAgent),nativeClip=webkit&&CSS.supports('clip-path','path("M0 0H1V1H0Z")');
+ const material=nativeClip?nativeFilterMaterial(skin,p):surface(skin,p);disclosure.classList.toggle('uses-native-filter-material',nativeClip);
  const texts=[...content.querySelectorAll('button')].map(button=>{const span=document.createElement('span');span.className='lg-label';while(button.firstChild)span.append(button.firstChild);button.append(span);return span;}),labels=new Labels(m,texts),iconMotion=new Spring(0);let bounds=null,anchor=null,destination=null,open=false;
  function layout(){
   panel.style.width=Math.min(p.filterWidth,innerWidth-32)+'px';
