@@ -672,3 +672,19 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 @media(prefers-reduced-motion:reduce){.has-viewer-button-motion .is-local-image-details :is(.viewer-close,.viewer-zoom-button){transition:none}}
 
 /* VIEWER_BUTTON_MOTION_END */
+
+/* Local study: independent type deformation keeps split/loop transforms intact. */
+.explore-name-stretch{position:relative;width:100%;transform-origin:50% 0}
+.viewer-project-navigation{position:absolute;inset:0;z-index:20;pointer-events:none}
+.viewer-project-navigation>.viewer-project-arrow{position:absolute;top:50%;translate:0 -50%;display:grid;place-items:center;width:52.8px;height:52.8px;padding:0;border:.65px solid #ffffff24;border-radius:50%;background:rgba(28,28,28,.53);backdrop-filter:blur(13.5px);-webkit-backdrop-filter:blur(13.5px);color:#fff;pointer-events:auto;transition:opacity .2s ease}
+.viewer-project-arrow:first-child{left:max(18px,var(--gutter))}
+.viewer-project-arrow:last-child{right:max(18px,var(--gutter))}
+.viewer-project-arrow>svg{width:26px;height:26px}
+.viewer-project-arrow:disabled{opacity:.35;pointer-events:none}
+.viewer-navigation-ghost{z-index:2!important;overflow:hidden!important;pointer-events:none!important;touch-action:none!important}
+.viewer-swipe-hint{display:none;position:absolute;left:50%;bottom:max(112px,calc(env(safe-area-inset-bottom) + 100px));translate:-50% 0;z-index:22;width:64px;height:28px;color:#fff;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 6px #0008);transition:opacity .3s ease}
+.viewer-swipe-hint.is-visible{opacity:.8}
+.viewer-swipe-hint svg{width:64px;height:24px}
+@keyframes viewer-swipe-instruction{0%,100%{transform:translateX(7px)}50%{transform:translateX(-7px)}}
+@media(max-width:768px){.viewer-project-navigation{display:none!important}.viewer-swipe-hint{display:block}.viewer-swipe-hint.is-visible svg{animation:viewer-swipe-instruction 1.3s ease-in-out 2}}
+@media(prefers-reduced-motion:reduce){.viewer-swipe-hint.is-visible svg{animation:none}.viewer-swipe-hint{transition:none}}

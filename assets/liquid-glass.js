@@ -223,7 +223,7 @@ function animateMenuPreview({surface,content,from,to,contentFrom,contentShift,op
  const initial=open?0:1;for(const key of ['progress','width','height','tail'])m[key].set(initial);m.prep.set(0);m.impact.set(0);m.neck.set(0);
  if(old){m.progress.v=transfer(velocity.progress,oldY,newY);m.width.v=transfer(velocity.width,old.expanded.matrix.a-old.closed.matrix.a,destination.matrix.a-source.matrix.a);m.height.v=transfer(velocity.height,old.expanded.clip.edges[0]-old.closed.clip.edges[0],destination.clip.edges[0]-source.clip.edges[0]);}
  m.toggle(open);
- const side=previous?.side||new Spring(0),geometry={motion:m,endpoints,side,active:true,currentClip:null};
+ const side=previous?.side||new Spring(0),namePhase=previous?.namePhase||new Spring(open?0:1),name=content.querySelector('#exploreNameStretch'),geometry={motion:m,endpoints,side,namePhase,active:true,currentClip:null};
  const surfaceKeys=['transform','clipPath','maskSize','maskPosition','webkitMaskSize','webkitMaskPosition','willChange'],contentKeys=['transform','opacity','visibility','willChange'],saved=[{el:surface,keys:surfaceKeys},{el:content,keys:contentKeys}].map(item=>({...item,values:item.keys.map(key=>item.el.style[key])}));
  const surfaceWidth=surface.offsetWidth,surfaceHeight=surface.offsetHeight,bodyStyle=getComputedStyle(document.body),notch={left:parseFloat(bodyStyle.getPropertyValue('--menu-notch-left'))||0,width:parseFloat(bodyStyle.getPropertyValue('--menu-notch-width'))||0,height:parseFloat(bodyStyle.getPropertyValue('--menu-notch-cap-height'))||0};
  const fromContent=new DOMMatrix(contentFrom.transform),closedContentY=open?fromContent.f:contentShift,expandedContentY=open?0:fromContent.f;
@@ -238,8 +238,9 @@ function animateMenuPreview({surface,content,from,to,contentFrom,contentShift,op
   const W=surfaceWidth,H=surfaceHeight,left=edges[3],right=W-edges[1],top=edges[0],bottom=H-edges[2],height=Math.max(1,bottom-top),sway=side.x,k=.5522847498,rs=radii.map(r=>clamp(r,0,Math.min((right-left)/2,height/2))),[tl,tr,br,bl]=rs;
   surface.style.clipPath=menuOutline({width:W,height:H,edges,radii,sway,sideBias:mobile?1:0,notch});
   content.style.transform='translate3d(0,'+mix(closedContentY,expandedContentY,n)+'px,0)';content.style.opacity=String(open?1:smooth(0,.12,cp));content.style.visibility='visible';
+  if(name){const phase=clamp(namePhase.x),stretch=Math.sin(phase*Math.PI)*.20+Math.min(.10,Math.abs(namePhase.v)*.025);name.style.transform=stretch?'scale('+(1-stretch*.32)+','+(1+stretch)+')':'none';}
  }
- const task=dt=>{if(done)return false;const moving=m.step(dt);side.to(Math.sin(clamp(m.n)*Math.PI)*Math.min(mobile?8:12,innerWidth*(mobile?.012:.015))*Math.tanh(Math.abs(m.progress.v)*.3));side.step(dt*m.p.speed,{mass:m.p.mass,stiffness:m.p.stiffness,damping:mobile?.98:.85});paint();if(!moving&&side.settled){side.set(0);paint();done=true;resolve();return false;}return true;};
+ const task=dt=>{if(done)return false;const moving=m.step(dt);namePhase.to(clamp(m.n));if(reduced.matches)namePhase.set(clamp(m.n));else namePhase.step(dt,{mass:1,stiffness:480,damping:1});side.to(Math.sin(clamp(m.n)*Math.PI)*Math.min(mobile?8:12,innerWidth*(mobile?.012:.015))*Math.tanh(Math.abs(m.progress.v)*.3));side.step(dt*m.p.speed,{mass:m.p.mass,stiffness:m.p.stiffness,damping:mobile?.98:.85});paint();if(!moving&&side.settled&&namePhase.settled){side.set(0);namePhase.set(open?1:0);paint();if(name)name.style.removeProperty('transform');done=true;resolve();return false;}return true;};
  surface.style.willChange='transform,clip-path,mask-position';content.style.willChange='transform,opacity';
  const animation={finished,cancel(){done=true;geometry.active=false;tasks.delete(task);for(const item of saved)item.keys.forEach((key,i)=>item.el.style[key]=item.values[i]);}};
  menuPreviewStates.set(surface,geometry);paint();wake(task);return animation;
