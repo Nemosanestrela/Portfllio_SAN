@@ -736,12 +736,10 @@
 
     function setEmailLetterWeight(letter,weight,returning){
       if(returning!==undefined)letter.glyph.classList.toggle('is-weight-returning',returning);
-      if(!emailFontContext)return;
-      emailFontContext.font=`${weight} 100px ${getComputedStyle($('.explore-email')).fontFamily}`;
-      const width=emailFontContext.measureText(letter.character).width;
       letter.weight=weight;
       letter.glyph.style.fontWeight=String(weight);
-      letter.glyph.style.transform=`translateX(-50%) scaleX(${width&&letter.baseWidth?letter.baseWidth/width:1})`;
+      letter.glyph.style.removeProperty('transform');
+      letter.glyph.style.removeProperty('scale');
     }
 
     function layoutEmailLetters(){

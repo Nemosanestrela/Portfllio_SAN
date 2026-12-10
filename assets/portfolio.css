@@ -720,6 +720,6 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 .has-approved-filter.uses-native-filter-material.is-filter-moving>.lg-filter-skin>.lg-material-shadow{opacity:0!important;filter:none!important}
 
 /* Keep the per-letter center fixed while Safari animates email font weights. */
-.explore-email-glyph{translate:none!important;transform:translateX(-50%) scaleX(1);transition-property:font-weight,transform}
-.explore-email-glyph.is-weight-returning{transition-property:font-weight,transform}
+.explore-email-glyph{left:0;width:100%;text-align:center;translate:none!important;transform:none!important;scale:none!important;transition-property:font-weight;transition-duration:var(--email-weight-duration,700ms)}
+.explore-email-glyph.is-weight-returning{transition-property:font-weight;transition-duration:600ms;transition-timing-function:cubic-bezier(.45,0,.55,1)}
 
