@@ -728,8 +728,6 @@
     }
 
     $('#exploreAboutName')?.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')setNameRoles(true);});
-    $('#exploreAboutName')?.addEventListener('pointerleave',event=>{if(!$('#exploreNameRoles').contains(event.relatedTarget))setNameRoles(false);});
-    $('#exploreNameRoles')?.addEventListener('pointerleave',event=>{if(!$('#exploreAboutName').contains(event.relatedTarget))setNameRoles(false);});
     $('#exploreNameStage')?.addEventListener('pointerleave',()=>setNameRoles(false));
     $('#exploreAboutName')?.addEventListener('focus',()=>setNameRoles(true));
     $('#exploreAboutName')?.addEventListener('blur',()=>setNameRoles(false));
@@ -743,7 +741,7 @@
       const width=emailFontContext.measureText(letter.character).width;
       letter.weight=weight;
       letter.glyph.style.fontWeight=String(weight);
-      letter.glyph.style.scale=`${width&&letter.baseWidth?letter.baseWidth/width:1} 1`;
+      letter.glyph.style.transform=`translateX(-50%) scaleX(${width&&letter.baseWidth?letter.baseWidth/width:1})`;
     }
 
     function layoutEmailLetters(){

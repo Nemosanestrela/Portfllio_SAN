@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-06T17:33:30.357Z-e097c95f",
+  "revision": "2026-12-10T12:49:33.856Z-deb14158",
   "categories": [
     {
       "id": "brand",
@@ -639,6 +639,22 @@
           "weight": 300,
           "emphasisWeight": 300
         },
+        "galleryCategory": {
+          "font": "Humane",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 300,
+          "emphasisWeight": 300
+        },
+        "galleryTitle": {
+          "font": "Humane",
+          "scale": 100,
+          "lineHeight": 100,
+          "letterSpacing": 0,
+          "weight": 400,
+          "emphasisWeight": 400
+        },
         "imageCategory": {
           "font": "Humane",
           "scale": 100,
@@ -682,7 +698,7 @@
         "firstName": null,
         "lastName": null,
         "nameLabel": null,
-        "professions": null,
+        "professions": "#000000",
         "presentation": null,
         "contact": null,
         "contactLabel": null,
