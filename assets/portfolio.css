@@ -619,6 +619,12 @@ body.explore-menu-is-active.explore-menu-is-closing #footerBlur{--edge-fade-stop
 
 /* Local-only image-details study; public viewer keeps its approved behavior. */
 .local-image-details-background{position:fixed;inset:0;z-index:2;pointer-events:none;transform:translateY(100%)}
+.local-image-details-scroll{position:fixed;inset:0;z-index:7;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.local-image-details-scroll::-webkit-scrollbar{display:none}
+.local-image-details-page{position:relative;min-height:100%;padding-bottom:max(120px,calc(env(safe-area-inset-bottom) + 100px))}
+.local-image-details-page>.local-image-details-background{position:absolute;z-index:0}
+.local-image-details-page>.local-image-details-surface,.local-image-details-page>.local-image-details-return{position:absolute}
+.local-image-details-page>.local-image-details-text{position:relative;top:auto!important;max-height:none!important;overflow:visible}
 .local-image-details-surface{position:fixed;z-index:5;overflow:hidden;pointer-events:none;will-change:left,top,width,height}.local-image-details-surface img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .local-image-details-text{position:fixed;z-index:4;left:50%;width:min(900px,calc(100vw - 48px));margin-left:calc(-1 * min(450px,(100vw - 48px)/2));overflow:auto;scrollbar-width:none;text-align:center;color:#fff;opacity:0}.local-image-details-text::-webkit-scrollbar{display:none}.local-image-details-text h2{font:600 clamp(24px,3vw,44px)/1.15 Inter,sans-serif;margin:10px 0 24px}.local-image-details-category{font:500 12px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}.local-image-details-copy{white-space:pre-line;font:200 clamp(16px,1.5vw,22px)/1.6 Inter,sans-serif;margin:0}.local-image-details-return{position:fixed;z-index:6;margin:0;padding:0;border:0;background:transparent;cursor:zoom-out}
 .is-local-image-details .viewer-description-disclosure,.is-local-image-details .viewer-topbar,.is-local-image-details .viewer-info{transition:none;pointer-events:none}.is-local-image-details .viewer-description-panel{visibility:hidden!important;opacity:0!important}
