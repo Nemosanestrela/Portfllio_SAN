@@ -42,7 +42,8 @@ class LiveMasks{
   const mask=suffix=>{const el=svgElement('mask',{id:id+suffix,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,'mask-type':'alpha'}),use=svgElement('use',{href:'#'+id+'-shapes'});el.append(use);defs.append(el);return{el,use};};
   this.fill=mask('-fill');this.edge=mask('-edge');this.edge.use.setAttribute('filter',`url(#${id}-border)`);this.unionUrl=`url(#${id}-union)`;this.fillUrl=`url(#${id}-fill)`;this.edgeUrl=`url(#${id}-edge)`;this.paths=[];this.size='';this.fusionValue=null;this.borderValue='';
  }
- update(paths,fusion,p,w,h){
+ update(paths,fusion,p,w,h,x=0,y=0){
+  const origin=x+':'+y;if(this.origin!==origin){this.shapes.setAttribute('transform',`translate(${-x} ${-y})`);this.origin=origin;}
   while(this.paths.length>paths.length)this.paths.pop().el.remove();
   paths.forEach((path,i)=>{let item=this.paths[i];if(!item){item={el:svgElement('path'),d:'',transform:null};this.shapes.append(item.el);this.paths.push(item);}if(item.d!==path.d){item.el.setAttribute('d',path.d);item.d=path.d;}if(item.transform!==path.transform){if(path.transform)item.el.setAttribute('transform',path.transform);else item.el.removeAttribute('transform');item.transform=path.transform;}});
   const size=w+':'+h;if(this.size!==size){for(const{el}of[this.fill,this.edge]){el.setAttribute('width',w);el.setAttribute('height',h);}this.size=size;}
@@ -61,18 +62,26 @@ class MaterialRenderer{
    const shapes=g.shapes.filter(s=>(s.group||0)===group);layer.host.hidden=!shapes.length;if(!shapes.length)continue;
    const selection=group===1&&g.accent,material=selection?{...p,tint:p.selectionColor??p.accent,alpha:p.selectionAlpha??.72,blur:p.selectionBlur??p.blur,borderWidth:p.selectionBorderWidth??0,borderAlpha:p.selectionBorderAlpha??0,borderColor:p.selectionBorderColor??p.borderColor,borderBlur:0,borderGlow:0,borderReaction:0,light:0,specular:0,dispersion:0,shadow:0}:{...p,...g.materials?.[group]};
    layer.host.dataset.materialRole=selection?'selection':'glass';
-   const localGeometry=g.necks?.[group]||g,paths=pathsFor(shapes,localGeometry),fusion=Math.max(0,(localGeometry.fusion||0)*.08);layer.masks.update(paths,fusion,material,this.w,this.h);
+   const localGeometry=g.necks?.[group]||g,paths=pathsFor(shapes,localGeometry),fusion=Math.max(0,(localGeometry.fusion||0)*.08);
+   // Rasterize the surface near its geometry, rather than allocating a stage-sized
+   // blurred/masked texture for every small button and selection indicator.
+   const bounds=shapes.map(s=>{if(s.type>=2){const[a,b,c,d]=localGeometry.neck,r=localGeometry.neckRadius;return[Math.min(a,c)-r,Math.min(b,d)-r,Math.max(a,c)+r,Math.max(b,d)+r];}const c=Math.abs(Math.cos(s.angle||0)),a=Math.abs(Math.sin(s.angle||0)),w=c*s.w+a*s.h,h=a*s.w+c*s.h;return[s.x-w,s.y-h,s.x+w,s.y+h];});
+   const pad=Math.ceil(3*fusion+3*material.borderBlur+material.borderWidth+2),x=Math.floor(Math.min(...bounds.map(b=>b[0]))-pad),y=Math.floor(Math.min(...bounds.map(b=>b[1]))-pad),w=Math.max(1,Math.ceil(Math.max(...bounds.map(b=>b[2]))+pad)-x),h=Math.max(1,Math.ceil(Math.max(...bounds.map(b=>b[3]))+pad)-y);
+   layer.host.style.left=x+'px';layer.host.style.top=y+'px';layer.host.style.width=w+'px';layer.host.style.height=h+'px';layer.host.style.right='auto';layer.host.style.bottom='auto';
+   layer.masks.update(paths,fusion,material,w,h,x,y);
    const alpha=opaque?.96:material.alpha,col=rgb(material.tint),angle=material.angle*Math.PI/180;
    // The shared glass light is directional and fixed. Cursor halo belongs to
    // the project expansion preview, which owns its original CSS treatment.
    const lx=.5+Math.cos(angle)*.4,ly=.5+Math.sin(angle)*.4;
    layer.fill.style.background=`radial-gradient(ellipse at ${lx*100}% ${ly*100}%,rgba(255,255,255,${material.light*material.specular*.23}),transparent ${20+material.roughness*75}%),linear-gradient(${material.angle}deg,rgba(255,255,255,${material.light*.035}),transparent 65%),rgba(${col.join(',')},${alpha})`;
+   layer.fill.style.backgroundSize=`${this.w}px ${this.h}px`;layer.fill.style.backgroundPosition=`${-x}px ${-y}px`;layer.fill.style.backgroundRepeat='no-repeat';
    layer.fill.style.backdropFilter=opaque?'none':`blur(${material.blur}px) saturate(${material.saturation})`;layer.fill.style.webkitBackdropFilter=layer.fill.style.backdropFilter;
    layer.shadow.firstElementChild.style.background='#000';layer.shadow.style.filter=`blur(${material.shadowBlur*(.35+material.depth)}px)`;layer.shadow.style.transform=`translateY(${material.shadowOffset*(.25+material.depth)}px)`;layer.shadow.style.opacity=material.shadow;
    const reaction=1+Math.min(1,Math.abs(localGeometry.velocity??g.velocity??0)*.2)*material.borderReaction;
    layer.red.style.background='#ff496d';layer.cyan.style.background='#42d9f2';layer.red.style.transform=`translateX(${material.dispersion*12}px)`;layer.cyan.style.transform=`translateX(${-material.dispersion*12}px)`;layer.red.style.opacity=layer.cyan.style.opacity=material.dispersion*.7*material.borderAlpha;layer.border.style.background=material.borderColor;layer.border.style.opacity=material.borderWidth?clamp(material.borderAlpha*reaction):0;
    layer.glow.style.background=material.borderColor;layer.glow.style.filter=`blur(${2+material.borderBlur}px)`;layer.glow.style.opacity=material.borderWidth?material.borderGlow*reaction:0;
    layer.aura.style.background='none';
+   layer.shadow.hidden=material.shadow<=0;layer.glow.hidden=material.borderWidth<=0||material.borderGlow<=0;layer.border.hidden=material.borderWidth<=0||material.borderAlpha<=0;layer.red.hidden=layer.cyan.hidden=material.dispersion<=0||material.borderAlpha<=0;layer.aura.hidden=true;
   }
  }
 }
