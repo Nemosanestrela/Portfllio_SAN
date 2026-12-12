@@ -94,7 +94,7 @@
     lastUnderline: 'uma mistura de experiências, influências e um desejo constante de continuar explorando o novo',
   });
 
-  const limits = Object.freeze({ contactTitle: 160, socialUrl: 2048, footerSignature: 100, underline: 12000 });
+  const limits = Object.freeze({ projectDescription: 10000, contactTitle: 160, socialUrl: 2048, footerSignature: 100, underline: 12000 });
   const fonts = Object.freeze(['Humane', 'Inter']);
   // Existing saved portfolios keep working without rewriting their content file.
   const normalizeFontKey = value => value === 'Anton' ? 'Humane' : value;

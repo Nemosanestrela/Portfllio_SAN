@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-12T10:10:10.349Z-d06d256a",
+  "revision": "2026-12-12T10:29:34.395Z-c66da0c6",
   "categories": [
     {
       "id": "brand",
@@ -22,8 +22,8 @@
   "projects": [
     {
       "id": "project-758384df-60f7-47a6-b1db-84509312af41",
-      "src": "assets/uploads/prancheta-2-cfe5118e-b7e1-45d3-bd53-669bf8eaf6ae.jpg",
-      "alt": "Ilustração desenvolvida para uma estampa de camiseta da SG Strings, com a proposta de explorar elementos gráficos que dialogam com o universo do rock.\n\nPor ter uma identidade dinâmica e flexível, a SG permite a experimentação de diferentes assets, linguagens e expressões visuais que expandem seu universo gráfico sem descaracterizar a marca.\n\nNeste projeto, explorei uma construção tipográfica mais rústica, desenhada livremente, sem a rigidez de um grid. As formas orgânicas, os traços irregulares",
+      "src": "assets/uploads/prancheta-4-176e6600-3c40-49f2-9d8d-75b23f5abef9.jpg",
+      "alt": "Ilustração desenvolvida para uma estampa de camiseta da SG Strings, com a proposta de explorar elementos gráficos que dialogam com o universo do rock.\n\nPor ter uma identidade dinâmica e flexível, a SG permite a experimentação de diferentes assets, linguagens e expressões visuais que expandem seu universo gráfico sem descaracterizar a marca.\n\nNeste projeto, explorei uma construção tipográfica mais rústica, desenhada livremente, sem a rigidez de um grid. As formas orgânicas, os traços irregulares e a estética mais crua fazem parte de uma composição que busca traduzir a essência industrial, urbana e artística da SG.\n\nMais do que reproduzir sua identidade visual, a proposta foi explorar novas formas de expressá-la, mantendo a conexão com a personalidade da marca e a cultura do rock.",
       "width": 1920,
       "height": 1080,
       "category": "brand",
@@ -49,7 +49,7 @@
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-4-176e6600-3c40-49f2-9d8d-75b23f5abef9.jpg",
+          "src": "assets/uploads/prancheta-2-cfe5118e-b7e1-45d3-bd53-669bf8eaf6ae.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080

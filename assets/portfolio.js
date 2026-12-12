@@ -52,8 +52,9 @@
     }
     start(event){
       if(innerWidth>768||!this.ready()||!this.settled()||event.target.closest('button,a'))return;
-      if(!this.state&&event.touches.length===1)this.candidate=event.target.closest('#viewerImage,.viewer-project-photo img');
-      if(!this.state&&event.touches.length>=2)this.activate(this.candidate||event.target.closest('#viewerImage,.viewer-project-photo img'));
+      const source=()=>event.target.closest('#viewerImage,.viewer-project-photo img')||event.target.closest('.viewer-project-photo')?.querySelector('img')||this.visibleImage();
+      if(!this.state&&event.touches.length===1)this.candidate=source();
+      if(!this.state&&event.touches.length>=2)this.activate(source()||this.candidate);
       if(!this.state)return;if(event.cancelable)event.preventDefault();this.rebase(event.touches,event.timeStamp);
     }
     move(event){
