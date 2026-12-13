@@ -1333,8 +1333,12 @@
       viewer.style.setProperty('--viewer-native-scale', nativeScale);
       // Fit the cover inside a stable frame with space for the viewer chrome.
       const frameTop = stacked ? imageTopLimit : Math.max(imageTopLimit, bottomInset);
-      const availableHeight = Math.max(1, innerHeight - frameTop - (stacked ? bottomInset : frameTop));
-      const scale = Math.min(availableWidth / width, availableHeight / height, nativeScale);
+      const availableHeight = Math.max(1, innerHeight - frameTop - bottomInset);
+      // No desktop, a capa compartilha a mesma largura das imagens seguintes;
+      // ela não deve encolher para caber na altura da janela do notebook.
+      const scale = stacked
+        ? Math.min(availableWidth / width, availableHeight / height, nativeScale)
+        : Math.min(availableWidth / width, nativeScale);
       const fittedWidth = width * scale;
       const fittedHeight = height * scale;
       const left = (viewportWidth - fittedWidth) / 2;
