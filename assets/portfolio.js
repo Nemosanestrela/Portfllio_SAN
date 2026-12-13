@@ -34,6 +34,8 @@
     }
     activate(source,{fit=false}={}){
       if(this.state||!source?.naturalWidth)return;
+      source.projectEntryMotion?.cancel();
+      source.getAnimations().filter(animation=>animation.id==='project-photo-entry').forEach(animation=>animation.finish());
       this.exitAnimation?.cancel();this.exitLayer?.remove();this.exitAnimation=null;this.exitLayer=null;
       const scroll=this.stage.scrollTop,overflow=this.stage.style.overflowY;this.stage.style.overflowY='hidden';this.stage.scrollTop=scroll;
       const sourceRect=source.getBoundingClientRect(),rect={left:sourceRect.left,top:sourceRect.top,width:sourceRect.width,height:sourceRect.height};
@@ -1324,11 +1326,13 @@
       const verticalGap = stacked ? 28 : 24;
       const bottomInset = Math.max(margin, innerHeight - controlsTop + verticalGap);
       const availableWidth = Math.max(1, viewportWidth - 2 * margin);
+      const compactDesktop = !stacked && viewportWidth <= 1600;
+      const projectWidth = availableWidth * (compactDesktop ? .8 : 1);
       // One source pixel should never be stretched across multiple screen pixels.
       const nativeScale = 1 / (window.devicePixelRatio || 1);
       lightbox.layoutWidth = viewportWidth;
       lightbox.layoutPixelRatio = window.devicePixelRatio || 1;
-      viewer.style.setProperty('--viewer-project-width', `${availableWidth}px`);
+      viewer.style.setProperty('--viewer-project-width', `${projectWidth}px`);
       viewer.style.setProperty('--viewer-project-bottom', `${bottomInset + 24}px`);
       viewer.style.setProperty('--viewer-native-scale', nativeScale);
       // Fit the cover inside a stable frame with space for the viewer chrome.
@@ -1338,12 +1342,12 @@
       // ela não deve encolher para caber na altura da janela do notebook.
       const scale = stacked
         ? Math.min(availableWidth / width, availableHeight / height, nativeScale)
-        : Math.min(availableWidth / width, nativeScale);
+        : Math.min(projectWidth / width, nativeScale);
       const fittedWidth = width * scale;
       const fittedHeight = height * scale;
       const left = (viewportWidth - fittedWidth) / 2;
       const top = frameTop + (availableHeight - fittedHeight) / 2;
-      const imageGap = Math.min(24, Math.max(16, innerHeight * .02));
+      const imageGap = stacked ? 28 : Math.min(24, Math.max(16, innerHeight * .02));
       const nextImage = lightbox.item?.images?.[0] ? imageForViewport(lightbox.item.images[0]) : null;
       let previewHeight = Math.min(156, Math.max(104, innerHeight * .16));
       if (nextImage) {
@@ -1352,7 +1356,8 @@
         const nextScale = Math.min(availableWidth / nextWidth, nativeScale);
         previewHeight = Math.min(previewHeight, nextHeight * nextScale * .4);
       }
-      viewer.style.setProperty('--viewer-extra-top', `${Math.max(top + fittedHeight + imageGap, innerHeight - previewHeight)}px`);
+      const imagesStart = top + fittedHeight + imageGap;
+      viewer.style.setProperty('--viewer-extra-top', `${stacked ? imagesStart : Math.max(imagesStart, innerHeight - previewHeight)}px`);
       const anchor = top + fittedHeight / 2;
       viewer.style.setProperty('--viewer-description-anchor', `${anchor}px`);
       layoutViewerDescription();
@@ -1481,7 +1486,7 @@
         photo.height = source.height || 1340;
         photo.style.maxWidth = `calc(${photo.width}px * var(--viewer-native-scale, 1))`;
         photo.style.marginInline = 'auto';
-        photo.loading = 'lazy';
+        photo.loading = 'eager';
         photo.decoding = 'async';
         photo.draggable = false;
         const error = document.createElement('p');
@@ -1495,6 +1500,15 @@
       viewerProjectImages.replaceChildren(fragment);
       viewerProjectImages.hidden = !hasImages;
       viewer.classList.toggle('has-project-images', hasImages);
+    }
+    function animateProjectPhotosIn(token,duration){
+      if(!isMobileViewer()||reducedMotion.matches||token!==lightbox.token||!lightbox.open||lightbox.closing)return;
+      const photo=viewerProjectImages.querySelector('.viewer-project-photo img');if(!photo)return;
+      photo.decode().catch(()=>{}).then(()=>{
+        if(token!==lightbox.token||!lightbox.open||lightbox.closing||!photo.isConnected)return;
+        if(window.SanLiquidGlass?.animateProjectPhotoEntry)photo.projectEntryMotion=window.SanLiquidGlass.animateProjectPhotoEntry(photo,menuSettings.menuDuration);
+        else photo.style.removeProperty('opacity');
+      });
     }
     function setViewerImage(item) {
       const source = imageForViewport(item);
@@ -1542,6 +1556,7 @@
       body.classList.add('lightbox-is-open');
       setViewerImage(item);
       const mobileViewer = isMobileViewer();
+      if(mobileViewer&&!reducedMotion.matches){const photo=viewerProjectImages.querySelector('.viewer-project-photo img');if(photo)photo.style.opacity='0';}
       const duration = mobileViewer ? viewerTiming.mobileOpen : viewerTiming.open;
       const easing = mobileViewer ? mobileViewerOpenMotion : viewerMotion;
       viewer.style.setProperty('--viewer-cover-duration', `${duration}ms`);
@@ -1576,8 +1591,9 @@
       viewer.classList.add('is-open');
       viewerMetadataMotion?.cancel();viewerMetadataMotion=null;
       if(galleryRoot.classList.contains('is-list')&&!reducedMotion.matches)viewerMetadataMotion=viewerInfo.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:620,delay:100,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
-      const opening = animateImage(from, destination, duration, easing);syncViewerNavigation();
-      opening.then(()=>{if(token===lightbox.token&&lightbox.open&&!lightbox.closing){syncViewerNavigation();showViewerSwipeHint();}});
+      const opening = animateImage(from, destination, duration, easing);
+      syncViewerNavigation();
+      opening.then(()=>{if(token===lightbox.token&&lightbox.open&&!lightbox.closing){animateProjectPhotosIn(token,duration);syncViewerNavigation();showViewerSwipeHint();}});
       requestAnimationFrame(() => {
         if (lightbox.open && !lightbox.closing && token === lightbox.token) focusWithoutScroll(viewerClose);
       });

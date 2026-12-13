@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-13T05:34:28.593Z-94a1a58c",
+  "revision": "2026-12-13T05:53:30.753Z-039fb365",
   "categories": [
     {
       "id": "brand",
@@ -37,7 +37,7 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/prancheta-2-cfe5118e-b7e1-45d3-bd53-669bf8eaf6ae.jpg",
+          "src": "assets/uploads/prancheta-2-8b12b340-82cf-42a4-874c-3c8ad26b7c8c.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -67,7 +67,7 @@
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-646-b161432a-9764-4452-81dd-4936e3ed0c61.jpg",
+          "src": "assets/uploads/prancheta-4-c1af7662-928d-4461-836f-a294443b8a33.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -90,12 +90,6 @@
       "hidden": false,
       "locked": false,
       "images": [
-        {
-          "src": "assets/uploads/prancheta-2-6f4dacc8-ce46-49b2-a280-183e68429699.jpg",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
         {
           "src": "assets/uploads/prancheta-1-a7d9539e-730b-4179-9066-a956366dbee3.png",
           "alt": "",
