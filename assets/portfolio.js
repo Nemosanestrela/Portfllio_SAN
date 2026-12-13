@@ -1701,7 +1701,7 @@
       if (lightbox.descriptionOpen) setViewerDescriptionOpen(false, { restoreFocus: true });
       else viewerZoom.openImage(viewerImage);
     });
-    if (viewerClose) viewerClose.addEventListener('click', () => closeViewer());
+    if (viewerClose) viewerClose.addEventListener('click', () => {if(viewerZoom.active)viewerZoom.reset(true);else closeViewer();});
     const closeViewerBackground = () => {
       if (lightbox.descriptionOpen) setViewerDescriptionOpen(false, { restoreFocus: true });
       else closeViewer();

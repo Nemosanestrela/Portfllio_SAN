@@ -496,7 +496,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
 .viewer-zoom-button{display:none;place-items:center;flex:none;width:38px;height:38px;padding:9px;border:1px solid #333;border-radius:50%;background:#111c;color:#fff;transition:background-color .35s ease}
 .viewer-zoom-button svg{display:block;width:20px;height:20px}
 .is-image-zoomed .viewer-zoom-button .zoom-plus{opacity:0}
-.viewer-zoom-layer{position:absolute;inset:0;z-index:7;overflow:hidden;background:#000b;touch-action:none;overscroll-behavior:none;contain:layout paint}
+.viewer-zoom-layer{position:absolute;inset:0;z-index:7;overflow:hidden;background:rgb(0 0 0/.64);backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));touch-action:none;overscroll-behavior:none;contain:layout paint}
 .image-viewer.is-open.is-image-zoomed .viewer-info{z-index:4}
 .viewer-zoom-layer .viewer-zoom-image{position:absolute;display:block;max-width:none;max-height:none;margin:0;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-select:none;pointer-events:none;will-change:transform}
 .is-image-zoomed .viewer-topbar::before{content:"";position:absolute;inset:0 0 -30px;z-index:-1;background:linear-gradient(#000b,transparent);pointer-events:none}
@@ -520,7 +520,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
 .mobile-nav,.filter-toggle,.filter-options,.viewer-description-panel{background:var(--soft-glass-bg);backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur))}
 .viewer-description-toggle:hover{background:var(--soft-glass-bg)}
 .viewer-backdrop{background:rgb(var(--bg-rgb)/.94);backdrop-filter:none;-webkit-backdrop-filter:none}
-.viewer-zoom-layer{background:rgb(var(--bg-rgb)/.733333)}
+.viewer-zoom-layer{background:rgb(var(--bg-rgb)/.64)}
 .image-viewer.has-description-reveal .viewer-description-disclosure{left:50%;right:auto;top:auto;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30}
 .image-viewer.has-description-reveal .viewer-stage{z-index:1;transform-origin:50% 0;transform:translate3d(0,0,0) scale(1);clip-path:inset(0 round 0);will-change:transform,clip-path}
 .image-viewer.is-description-active .viewer-stage{overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -699,11 +699,13 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 
 /* A single stationary fade pair sits above photos and below all readable text. */
 .image-viewer.has-viewer-edge-layers .viewer-topbar::before,.image-viewer.has-viewer-edge-layers .viewer-bottom::before,.image-viewer.has-viewer-edge-layers::before,.image-viewer.has-viewer-edge-layers::after{display:none!important}
-.viewer-edge-fades{position:absolute;inset:0;z-index:6;pointer-events:none}
+.viewer-edge-fades{position:absolute;inset:0;z-index:6;pointer-events:none;transition:opacity .18s ease}
 .viewer-edge-fade{position:absolute;left:0;right:0;height:var(--edge-fade-height);opacity:0;pointer-events:none;background:linear-gradient(var(--edge-direction),var(--edge-fade-stops));mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));-webkit-mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));transition:opacity .18s ease}
 .viewer-edge-top{top:0;--edge-direction:to bottom}
 .viewer-edge-bottom{bottom:0;--edge-direction:to top}
-.image-viewer.is-open:is(.has-project-images,.has-navigation-project-images,.is-image-zoomed)>.viewer-edge-fades>.viewer-edge-fade{opacity:1}
+.image-viewer.is-open:is(.has-project-images,.has-navigation-project-images)>.viewer-edge-fades>.viewer-edge-fade{opacity:1}
+.image-viewer.is-open.is-image-zoomed>.viewer-edge-fades{opacity:1}
+.image-viewer.has-viewer-edge-layers .viewer-edge-fade{backdrop-filter:none;-webkit-backdrop-filter:none}
 .image-viewer.is-local-image-details:not(.is-image-details-returning)>.viewer-edge-fades>.viewer-edge-fade,.image-viewer.is-open.is-closing>.viewer-edge-fades>.viewer-edge-fade{opacity:0}
 .image-viewer.has-viewer-edge-layers .viewer-info{position:fixed;top:calc(var(--viewer-info-top) + var(--viewer-metadata-scroll,0px));z-index:4}
 .image-viewer.has-viewer-edge-layers .local-image-details-text{z-index:7}
