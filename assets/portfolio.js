@@ -431,6 +431,7 @@
         const ghost=viewerStage.cloneNode(true);ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));ghost.classList.add('viewer-navigation-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;viewer.append(ghost);ghost.scrollTop=viewerStage.scrollTop;viewerNavigation.ghost=ghost;
         ++lightbox.token;cancelImageAnimation();restoreSource();restoreStackCaption();
         lightbox.origin=getCard(item);setViewerImage(item);concealSource(lightbox.origin);Object.assign(viewerImage.style,frameStyles(fittedRect()));viewerStage.style.removeProperty('translate');
+        revealNavigatedProjectPhotos(lightbox.token);
         if(history.state?.sanProject)history.replaceState({...history.state,sanProject:String(item.id)},'',location.href);
         viewerNavigationStatus.textContent=`${item.title||'Projeto'} — ${sequence.indexOf(item)+1} de ${sequence.length}`;hapticFeedback();
         if(!reducedMotion.matches){
@@ -1321,7 +1322,7 @@
       viewer.style.setProperty('--viewer-info-top', '0px');
       // Keep the cover frame based on the original title metrics.
       viewer.classList.remove('has-large-title');
-      if(body.classList.contains('is-local-explore-type')&&viewerInfo){viewerInfo.style.setProperty('--viewer-metadata-fit','1');const natural=[...viewerInfo.children].reduce((sum,node)=>sum+node.getBoundingClientRect().width,0)+(parseFloat(getComputedStyle(viewerInfo).columnGap)||0);viewerInfo.style.setProperty('--viewer-metadata-fit',String(Math.min(1,infoWidth/Math.max(1,natural))));}
+      if(body.classList.contains('is-local-explore-type')&&viewerInfo){viewerInfo.style.setProperty('--viewer-metadata-fit','1');const natural=Math.max(0,...[...viewerInfo.children].map(node=>node.getBoundingClientRect().width));viewerInfo.style.setProperty('--viewer-metadata-fit',String(Math.min(1,infoWidth/Math.max(1,natural))));}
       const infoHeight = viewerInfo ? viewerInfo.getBoundingClientRect().height : 0;
       viewer.classList.toggle('has-large-title', stacked);
       const finalInfoHeight=viewerInfo?.getBoundingClientRect().height||infoHeight,closeRect=viewerClose.getBoundingClientRect();
@@ -1506,6 +1507,20 @@
       viewerProjectImages.replaceChildren(fragment);
       viewerProjectImages.hidden = !hasImages;
       viewer.classList.toggle('has-project-images', hasImages);
+    }
+    function revealNavigatedProjectPhotos(token){
+      if(reducedMotion.matches)return;
+      const photos=[...viewerProjectImages.querySelectorAll('.viewer-project-photo img')];
+      photos.forEach(image=>{image.style.opacity='0';});
+      photos.forEach(async(image,index)=>{
+        await Promise.all([image.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,90*index))]);
+        if(token!==lightbox.token||!lightbox.open||lightbox.closing||!image.isConnected)return;
+        if(reducedMotion.matches){image.style.removeProperty('opacity');return;}
+        const animation=image.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+        const clean=()=>{image.style.removeProperty('opacity');animation.cancel();};
+        image.projectEntryMotion={finished:animation.finished.catch(()=>{}),cancel:clean};
+        image.projectEntryMotion.finished.then(clean);
+      });
     }
     async function animateProjectPhotosIn(token){
       if(!isMobileViewer()||reducedMotion.matches||token!==lightbox.token||!lightbox.open||lightbox.closing)return;
