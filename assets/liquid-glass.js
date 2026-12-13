@@ -179,11 +179,11 @@ function bindFilter({disclosure,toggle,panel,content,available}){
 }
 
 function animateProjectPhotoEntry(photo,duration){
- const m=new Motion('expansion'),base=params('expansion'),phase=new Spring(0);
- m.p={...base,speed:base.speed*760/Math.max(200,duration),damping:Math.max(.92,base.damping),returnDamping:Math.max(1,base.returnDamping),launchBoost:base.launchBoost*.55,stretch:base.stretch*.35,recoil:base.recoil*.35,overshootLimit:Math.min(.04,base.overshootLimit)};m.toggle(true);
+ const m=new Motion('expansion'),base=params('expansion'),phase=new Spring(0),travel=Math.min(320,Math.max(photo.offsetHeight*.7,innerHeight*.28));
+ m.p={...base,speed:base.speed*760/Math.max(200,duration),damping:Math.max(1.08,base.damping),returnDamping:Math.max(1,base.returnDamping),launchBoost:base.launchBoost*.45,stretch:base.stretch*.35,recoil:base.recoil*.2,overshootLimit:Math.min(.02,base.overshootLimit)};m.toggle(true);
  let done=false,resolve;const finished=new Promise(r=>resolve=r);
  const clean=()=>{for(const key of ['transform','transform-origin','opacity','will-change'])photo.style.removeProperty(key);};
- const task=dt=>{if(done)return false;if(!photo.isConnected){done=true;clean();resolve();return false;}const moving=m.step(dt);phase.to(clamp(m.n));if(reduced.matches)phase.set(1);else phase.step(dt,{mass:1,stiffness:480,damping:1});const p=clamp(phase.x),stretch=Math.sin(p*Math.PI)*.20+Math.min(.10,Math.abs(phase.v)*.025);photo.style.transform=`scaleY(${Math.max(.001,p*(1+stretch))})`;photo.style.opacity=String(smooth(0,.08,p));if((!moving&&phase.settled)||reduced.matches){done=true;clean();resolve();return false;}return true;};
+ const task=dt=>{if(done)return false;if(!photo.isConnected){done=true;clean();resolve();return false;}const moving=m.step(dt);phase.to(clamp(m.n));if(reduced.matches)phase.set(1);else phase.step(dt,{mass:1,stiffness:380,damping:1.16});const p=clamp(phase.x),stretch=(1-p)*.14+Math.sin(p*Math.PI)*.32+Math.min(.14,Math.abs(phase.v)*.04);photo.style.transform=`translateY(${(1-p)*travel}px) scale(${1-stretch*.3},${1+stretch})`;photo.style.opacity=String(smooth(0,.08,p));if((!moving&&phase.settled)||reduced.matches){done=true;clean();resolve();return false;}return true;};
  photo.style.transformOrigin='50% 100%';photo.style.willChange='transform,opacity';task(0);if(!done)wake(task);
  return{finished,cancel(){done=true;tasks.delete(task);clean();resolve();}};
 }

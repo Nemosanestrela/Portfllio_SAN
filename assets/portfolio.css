@@ -372,6 +372,9 @@ body.explore-menu-is-active:not(.explore-menu-is-open) .explore-menu-content{ove
 .lightbox-is-open #cursor.over-description-toggle{opacity:0}
 body:not(.is-ready) .site-header,body:not(.is-ready) .site-footer,body:not(.is-ready) .gallery-tools:not(.gallery-hint){opacity:0;transform:translateY(-14px)}
 body:not(.is-ready) .site-footer{transform:translateY(18px)}
+/* An opacity-faded ancestor isolates the filter's backdrop until the fade ends. */
+body:not(.is-ready) .filter-bar.gallery-tools{opacity:1;visibility:hidden;transform:translateY(-14px) scale(.72);transform-origin:26.4px 26.4px}
+.filter-bar.gallery-tools{transform-origin:26.4px 26.4px}
 body:not(.is-ready) .gallery-tools.view-switch{transform:translate(-50%,18px)}
 .site-header,.site-footer,.gallery-tools:not(.gallery-hint){transition:opacity 1.15s ease,transform 1.15s cubic-bezier(.22,1,.36,1)}
 .has-instant-intro :is(.site-header,.site-footer,.gallery-tools:not(.gallery-hint),.gallery-card){transition:none}
