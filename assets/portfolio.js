@@ -2,7 +2,6 @@
 (function(){
   'use strict';
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-  const midpoint=touches=>({x:(touches[0].clientX+touches[1].clientX)/2,y:(touches[0].clientY+touches[1].clientY)/2});
   const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
   const spring=(value,velocity,target,dt)=>{const frequency=.018,difference=value-target,c=velocity+frequency*difference,decay=Math.exp(-frequency*dt);return [target+(difference+c*dt)*decay,(velocity-frequency*c*dt)*decay];};
   window.SanViewerZoom=class {
@@ -46,7 +45,7 @@
     }
     rebase(touches,time){
       const s=this.state;s.phase='idle';s.target=null;s.velocity={scale:0,x:0,y:0};
-      if(touches.length>=2){const pair=this.pair(touches,s.gesture);s.gesture={type:'pinch',ids:pair.map(t=>t.identifier),center:midpoint(pair),distance:Math.max(1,distance(pair)),time};}
+      if(touches.length>=2){const pair=this.pair(touches,s.gesture);s.gesture={type:'pinch',ids:pair.map(t=>t.identifier),center:{x:s.rect.left+s.current.x+s.rect.width*s.current.scale/2,y:s.rect.top+s.current.y+s.rect.height*s.current.scale/2},distance:Math.max(1,distance(pair)),time};}
       else if(touches.length===1){const t=touches[0];s.gesture={type:'pan',id:t.identifier,x:t.clientX,y:t.clientY,time};}
       else s.gesture=null;
     }
@@ -62,10 +61,12 @@
       if(event.touches.length>=2){
         if(g.type!=='pinch'){this.rebase(event.touches,event.timeStamp);return;}
         const pair=this.pair(event.touches,g),center=midpoint(pair),nextDistance=Math.max(1,distance(pair));
-        const anchorX=(g.center.x-s.rect.left-p.x)/p.scale,anchorY=(g.center.y-s.rect.top-p.y)/p.scale,raw=p.scale*nextDistance/g.distance;
+        // Mantenha o centro visual da imagem fixo durante a pinça. Usar o
+        // centro móvel dos dedos fazia a imagem derivar para a esquerda.
+        const raw=p.scale*nextDistance/g.distance;
         p.scale=raw<1?1-(1-raw)*.25:raw>s.maxScale?s.maxScale+(raw-s.maxScale)*.15:raw;
-        p.x=center.x-s.rect.left-anchorX*p.scale;p.y=center.y-s.rect.top-anchorY*p.scale;
-        g.center=center;g.distance=nextDistance;g.time=event.timeStamp;
+        p.x=g.center.x-s.rect.left-s.rect.width*p.scale/2;p.y=g.center.y-s.rect.top-s.rect.height*p.scale/2;
+        g.distance=nextDistance;g.time=event.timeStamp;
       }else if(event.touches.length===1){
         if(g.type!=='pan'){this.rebase(event.touches,event.timeStamp);return;}
         const t=Array.from(event.touches).find(t=>t.identifier===g.id)||event.touches[0],dt=clamp(event.timeStamp-g.time,1,80),x=p.x,y=p.y;

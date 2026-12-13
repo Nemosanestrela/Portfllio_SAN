@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-12T10:29:34.395Z-c66da0c6",
+  "revision": "2026-12-13T01:39:40.950Z-691f6d38",
   "categories": [
     {
       "id": "brand",
@@ -26,6 +26,12 @@
       "alt": "Ilustração desenvolvida para uma estampa de camiseta da SG Strings, com a proposta de explorar elementos gráficos que dialogam com o universo do rock.\n\nPor ter uma identidade dinâmica e flexível, a SG permite a experimentação de diferentes assets, linguagens e expressões visuais que expandem seu universo gráfico sem descaracterizar a marca.\n\nNeste projeto, explorei uma construção tipográfica mais rústica, desenhada livremente, sem a rigidez de um grid. As formas orgânicas, os traços irregulares e a estética mais crua fazem parte de uma composição que busca traduzir a essência industrial, urbana e artística da SG.\n\nMais do que reproduzir sua identidade visual, a proposta foi explorar novas formas de expressá-la, mantendo a conexão com a personalidade da marca e a cultura do rock.",
       "width": 1920,
       "height": 1080,
+      "mobile": {
+        "src": "assets/uploads/prancheta-10-c85bbe7e-d555-4c9e-a3b8-3a039d238350.jpg",
+        "alt": "",
+        "width": 1080,
+        "height": 1440
+      },
       "category": "brand",
       "categoryIds": [
         "brand",
@@ -37,34 +43,64 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/prancheta-1-e6ca2342-e414-4f33-ab4a-089a5a2f4618.png",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
-          "src": "assets/uploads/prancheta-3-7e3f76bd-4f14-4d90-a340-4b8e91943f90.jpg",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
           "src": "assets/uploads/prancheta-2-cfe5118e-b7e1-45d3-bd53-669bf8eaf6ae.jpg",
           "alt": "",
           "width": 1920,
-          "height": 1080
+          "height": 1080,
+          "mobile": {
+            "src": "assets/uploads/prancheta-7-4835659c-eea9-4664-ab69-95741145fe55.jpg",
+            "alt": "",
+            "width": 1080,
+            "height": 1440
+          }
+        },
+        {
+          "src": "assets/uploads/prancheta-1-48f475a6-1eb0-4a1a-a890-7a196598c066.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080,
+          "mobile": {
+            "src": "assets/uploads/prancheta-8-8b7d2241-463e-4bae-9d6d-e1937334798e.jpg",
+            "alt": "",
+            "width": 1080,
+            "height": 1440
+          }
+        },
+        {
+          "src": "assets/uploads/prancheta-3-d5ed0c9f-88f7-4765-ae78-00b51a020f07.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080,
+          "mobile": {
+            "src": "assets/uploads/prancheta-9-75f9b35f-2d19-45ec-8970-147938c07064.jpg",
+            "alt": "",
+            "width": 1080,
+            "height": 1440
+          }
         },
         {
           "src": "assets/uploads/prancheta-5-e3f44240-44b8-4337-b044-43c827bc1e41.jpg",
           "alt": "",
           "width": 1920,
-          "height": 1080
+          "height": 1080,
+          "mobile": {
+            "src": "assets/uploads/prancheta-11-0ba28dba-17e5-44d2-b1e2-810936dc012e.jpg",
+            "alt": "",
+            "width": 1080,
+            "height": 1440
+          }
         },
         {
           "src": "assets/uploads/prancheta-6-0f3589cf-7f59-4254-882d-7be745df262d.jpg",
           "alt": "",
           "width": 1920,
-          "height": 1080
+          "height": 1080,
+          "mobile": {
+            "src": "assets/uploads/prancheta-12-b9294dac-0e0f-407b-86e7-339f1f422c26.jpg",
+            "alt": "",
+            "width": 1080,
+            "height": 1440
+          }
         }
       ]
     }
