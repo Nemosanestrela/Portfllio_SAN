@@ -37,23 +37,31 @@
       this.exitAnimation?.cancel();this.exitLayer?.remove();this.exitAnimation=null;this.exitLayer=null;
       const scroll=this.stage.scrollTop,overflow=this.stage.style.overflowY;this.stage.style.overflowY='hidden';this.stage.scrollTop=scroll;
       const sourceRect=source.getBoundingClientRect(),rect={left:sourceRect.left,top:sourceRect.top,width:sourceRect.width,height:sourceRect.height};
-      if(fit){const margin=24,top=72,bottom=32,ratio=source.naturalWidth/source.naturalHeight,width=Math.min(innerWidth-margin*2,(innerHeight-top-bottom)*ratio),height=width/ratio;rect.width=width;rect.height=height;rect.left=(innerWidth-width)/2;rect.top=top+Math.max(0,innerHeight-top-bottom-height)/2;}
+      if(fit){const margin=24,top=72,bottom=32,ratio=source.naturalWidth/source.naturalHeight,width=Math.min(innerWidth-margin*2,(innerHeight-top-bottom)*ratio)*1.45,height=width/ratio;rect.width=width;rect.height=height;rect.left=(innerWidth-width)/2;rect.top=top+(innerHeight-top-bottom-height)/2;}
       const layer=document.createElement('div'),image=source.cloneNode(false);layer.className='viewer-zoom-layer';layer.setAttribute('aria-hidden','true');image.removeAttribute('id');image.className='viewer-zoom-image';image.draggable=false;image.loading='eager';image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=source.currentSrc||source.src;
-      Object.assign(image.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transform:'none',filter:'none',clipPath:'none',opacity:1});layer.append(image);this.viewer.append(layer);
+      // A cópia ampliada não herda os limites de largura da lista de fotos.
+      image.removeAttribute('style');
+      Object.assign(image.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',borderRadius:getComputedStyle(source).borderRadius,transform:'none',filter:'none',clipPath:'none',opacity:1});layer.append(image);this.viewer.append(layer);
       this.state={rect,sourceRect,layer,image,maxScale:clamp(Math.min(source.naturalWidth/rect.width,source.naturalHeight/rect.height),1,5),current:{scale:1,x:0,y:0},velocity:{scale:0,x:0,y:0},gesture:null,phase:'idle',target:null,overflow,scroll};
-      if(fit&&(Math.abs(rect.left-sourceRect.left)>1||Math.abs(rect.top-sourceRect.top)>1||Math.abs(rect.width-sourceRect.width)>1)){
+      if(fit&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(Math.abs(rect.left-sourceRect.left)>1||Math.abs(rect.top-sourceRect.top)>1||Math.abs(rect.width-sourceRect.width)>1)){
         const motion=image.animate([{left:sourceRect.left+'px',top:sourceRect.top+'px',width:sourceRect.width+'px',height:sourceRect.height+'px'},{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'}],{duration:420,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'});
         this.state.expanding=motion;motion.finished.then(()=>{if(this.state?.image===image){motion.cancel();Object.assign(image.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});this.state.expanding=null;}},()=>{});
       }
       this.viewer.classList.add('is-image-zoomed');this.stage.setAttribute('aria-label','Imagem ampliada. Use dois dedos para ajustar o zoom e arraste para explorar.');this.button.setAttribute('aria-label','Redefinir zoom');this.button.setAttribute('aria-pressed','true');
     }
     openImage(source){if(this.state){this.reset(true);return;}if(innerWidth>768||!this.ready()||!this.settled()||!source?.naturalWidth)return;this.activate(source,{fit:true});}
+    interruptExpansion(){
+      const s=this.state;if(!s?.expanding)return;
+      const r=s.image.getBoundingClientRect();s.expanding.cancel();s.expanding=null;
+      s.current={scale:r.width/s.rect.width,x:r.left-s.rect.left,y:r.top-s.rect.top};s.paintedScale=null;
+      Object.assign(s.image.style,{left:s.rect.left+'px',top:s.rect.top+'px',width:r.width+'px',height:r.height+'px',transform:`translate3d(${s.current.x}px,${s.current.y}px,0)`});
+    }
     pair(touches,gesture){
       const all=Array.from(touches);if(gesture?.ids?.every(id=>id!==undefined)&&new Set(gesture.ids).size===2){const pair=gesture.ids.map(id=>all.find(t=>t.identifier===id));if(pair.every(Boolean))return pair;}return all.slice(0,2);
     }
     rebase(touches,time){
       const s=this.state;s.phase='idle';s.target=null;s.velocity={scale:0,x:0,y:0};
-      if(touches.length>=2){const pair=this.pair(touches,s.gesture);s.gesture={type:'pinch',ids:pair.map(t=>t.identifier),center:{x:s.rect.left+s.current.x+s.rect.width*s.current.scale/2,y:s.rect.top+s.current.y+s.rect.height*s.current.scale/2},distance:Math.max(1,distance(pair)),time};}
+      if(touches.length>=2){const pair=this.pair(touches,s.gesture);s.gesture={type:'pinch',ids:pair.map(t=>t.identifier),center:midpoint(pair),distance:Math.max(1,distance(pair)),time};}
       else if(touches.length===1){const t=touches[0];s.gesture={type:'pan',id:t.identifier,x:t.clientX,y:t.clientY,time};}
       else s.gesture=null;
     }
@@ -62,7 +70,7 @@
       const source=()=>event.target.closest('#viewerImage,.viewer-project-photo img')||event.target.closest('.viewer-project-photo')?.querySelector('img')||this.visibleImage();
       if(!this.state&&event.touches.length===1)this.candidate=source();
       if(!this.state&&event.touches.length>=2)this.activate(source()||this.candidate);
-      if(!this.state)return;if(event.cancelable)event.preventDefault();this.rebase(event.touches,event.timeStamp);
+      if(!this.state)return;if(event.cancelable)event.preventDefault();this.interruptExpansion();this.rebase(event.touches,event.timeStamp);
     }
     move(event){
       const s=this.state,g=s?.gesture;if(!s||!g)return;if(event.cancelable)event.preventDefault();const p=s.current;
@@ -121,6 +129,7 @@
       if(!s.gesture&&s.phase!=='idle')this.schedule();else this.lastFrame=0;
     }
     reset(animate=false){
+      this.interruptExpansion();
       this.requestToken++;this.pending=false;this.button.removeAttribute('aria-busy');const s=this.state;if(!s)return;cancelAnimationFrame(this.frame);this.frame=0;this.lastFrame=0;this.state=null;this.candidate=null;this.stage.style.overflowY=s.overflow;this.stage.scrollTop=s.scroll;this.viewer.classList.remove('is-image-zoomed');this.stage.setAttribute('aria-label',this.stageLabel);this.button.setAttribute('aria-label','Ampliar imagem');this.button.setAttribute('aria-pressed','false');this.suppressClickUntil=performance.now()+350;
       s.expanding?.cancel();
       if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
