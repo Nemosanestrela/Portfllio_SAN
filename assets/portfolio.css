@@ -316,7 +316,7 @@ body.explore-menu-is-active:not(.explore-menu-is-open) .explore-menu-content{ove
 .contact-success:empty{display:none}
 .contact-honeypot{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 .image-viewer{position:fixed;inset:0;z-index:300}
-.viewer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity var(--viewer-return-duration,.4s) cubic-bezier(.3,0,.2,1)}
+.viewer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.94);opacity:0;transition:opacity var(--viewer-return-duration,.4s) cubic-bezier(.3,0,.2,1)}
 .image-viewer.is-open .viewer-backdrop{opacity:1}
 .viewer-stage{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none}
 .viewer-stage::-webkit-scrollbar{display:none}
@@ -519,7 +519,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
 @keyframes viewer-return-edges{from{opacity:0}to{opacity:1}}
 .mobile-nav,.filter-toggle,.filter-options,.viewer-description-panel{background:var(--soft-glass-bg);backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur))}
 .viewer-description-toggle:hover{background:var(--soft-glass-bg)}
-.viewer-backdrop{background:rgb(var(--bg-rgb)/.94);backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur))}
+.viewer-backdrop{background:rgb(var(--bg-rgb)/.94);backdrop-filter:none;-webkit-backdrop-filter:none}
 .viewer-zoom-layer{background:rgb(var(--bg-rgb)/.733333)}
 .image-viewer.has-description-reveal .viewer-description-disclosure{left:50%;right:auto;top:auto;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30}
 .image-viewer.has-description-reveal .viewer-stage{z-index:1;transform-origin:50% 0;transform:translate3d(0,0,0) scale(1);clip-path:inset(0 round 0);will-change:transform,clip-path}
@@ -705,7 +705,7 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 .viewer-edge-bottom{bottom:0;--edge-direction:to top}
 .image-viewer.is-open:is(.has-project-images,.has-navigation-project-images,.is-image-zoomed)>.viewer-edge-fades>.viewer-edge-fade{opacity:1}
 .image-viewer.is-local-image-details:not(.is-image-details-returning)>.viewer-edge-fades>.viewer-edge-fade,.image-viewer.is-open.is-closing>.viewer-edge-fades>.viewer-edge-fade{opacity:0}
-.image-viewer.has-viewer-edge-layers .viewer-info{position:fixed;top:calc(var(--viewer-info-top) + var(--viewer-metadata-scroll,0px));z-index:7}
+.image-viewer.has-viewer-edge-layers .viewer-info{position:fixed;top:calc(var(--viewer-info-top) + var(--viewer-metadata-scroll,0px));z-index:4}
 .image-viewer.has-viewer-edge-layers .local-image-details-text{z-index:7}
 .no-header-fade .viewer-edge-top,.no-footer-fade .viewer-edge-bottom{background:none}
 .no-header-blur .viewer-edge-top,.no-footer-blur .viewer-edge-bottom{backdrop-filter:none;-webkit-backdrop-filter:none}
