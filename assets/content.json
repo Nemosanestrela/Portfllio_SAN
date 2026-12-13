@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-13T05:21:16.826Z-ed96264d",
+  "revision": "2026-12-13T05:21:59.671Z-531b68f5",
   "categories": [
     {
       "id": "brand",
@@ -62,12 +62,6 @@
         },
         {
           "src": "assets/uploads/prancheta-6-0f3589cf-7f59-4254-882d-7be745df262d.jpg",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
-          "src": "assets/uploads/prancheta-4-176e6600-3c40-49f2-9d8d-75b23f5abef9.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
