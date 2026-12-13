@@ -540,7 +540,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
   .image-viewer.has-description-reveal .viewer-description-disclosure{left:auto;right:24px;bottom:max(24px,env(safe-area-inset-bottom));transform:none}
   .image-viewer.has-description-reveal>.viewer-description-panel{width:calc(100vw - 48px);padding:0}
   .image-viewer.has-description-reveal>.viewer-description-panel .viewer-description{font-size:calc(14px * var(--body-scale,1));line-height:1.55}
-  body.has-explore-menu.explore-menu-is-preparing .filter-bar{opacity:0;transform:translateY(4px) scale(.94);pointer-events:none;transition:opacity .14s ease,transform .16s cubic-bezier(.22,1,.36,1)}
+  body.has-explore-menu.explore-menu-is-preparing .filter-bar{pointer-events:none}
 }
 .site-header .logo,.site-header .desktop-nav a,.mobile-nav a,.site-footer,.view-switch button{font-weight:var(--chrome-weight,700)}
 .site-header a.logo,.site-footer,.site-footer a,.view-switch,.view-switch button{font-family:Anton,sans-serif;font-weight:400}
@@ -670,6 +670,17 @@ body.is-local-explore-type .image-viewer .viewer-info :is(.viewer-category,.view
 /* Mobile artwork moves as one layer; dim it with an overlay rather than rerasterizing a brightness filter. */
 @media(max-width:768px) and (pointer:coarse){.gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked) img{filter:none!important;transition:none}.gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked) .gallery-card-media::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;background:rgba(0,0,0,.3);pointer-events:none}.gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked):focus-visible .gallery-card-media::after{background:transparent}}
 .viewer-zoom-layer .viewer-zoom-image{will-change:auto}.viewer-zoom-button[aria-busy=true]{cursor:progress}
+
+/* Fade glass layers directly so ancestor opacity does not isolate their backdrop. */
+body.is-ready .filter-bar.gallery-tools{opacity:1;transform:none}
+.filter-bar :is(.lg-material-fill,.lg-material-shadow,.lg-material-border,.lg-material-border-glow,.lg-material-chromatic,.lg-material-halo,.filter-toggle){transition:opacity .24s ease}
+body:is(.explore-menu-is-preparing,.explore-menu-is-active) .filter-bar :is(.lg-material-fill,.lg-material-shadow,.lg-material-border,.lg-material-border-glow,.lg-material-chromatic,.lg-material-halo,.filter-toggle){opacity:0!important;transition:opacity .14s ease}
+body:is(.explore-menu-is-preparing,.explore-menu-is-active) .filter-bar .filter-disclosure{pointer-events:none}
+@media(max-width:768px) and (pointer:coarse){
+  .gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked) .gallery-card-media::after{opacity:1;transition:opacity .6s cubic-bezier(.22,1,.36,1)}
+  .gallery-viewport:not(.is-grid):not(.is-list) .gallery-card:not(.is-locked) .gallery-card-media.is-restoring-viewer-shade::after{opacity:0;transition:none}
+}
+@media(prefers-reduced-motion:reduce){.filter-bar :is(.lg-material-fill,.lg-material-shadow,.lg-material-border,.lg-material-border-glow,.lg-material-chromatic,.lg-material-halo,.filter-toggle),.gallery-card-media::after{transition:none!important}}
 
 /* VIEWER_BUTTON_MOTION_START */
 .has-viewer-button-motion .image-viewer{overflow:clip}

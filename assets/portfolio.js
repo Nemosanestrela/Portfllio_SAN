@@ -1204,8 +1204,14 @@
       }
       return getCard(lightbox.item);
     }
-    function restoreSource() {
+    function restoreSource(animateShade=false) {
       if (lightbox.sourceImage && lightbox.sourceImage.isConnected) {
+        const media=lightbox.sourceImage.closest('.gallery-card-media');
+        if(animateShade&&media&&!reducedMotion.matches){
+          media.classList.add('is-restoring-viewer-shade');
+          getComputedStyle(media,'::after').opacity;
+          requestAnimationFrame(()=>media.classList.remove('is-restoring-viewer-shade'));
+        }
         lightbox.sourceImage.style.visibility = lightbox.sourceVisibility;
       }
       lightbox.sourceImage = null;
@@ -1501,14 +1507,29 @@
       viewerProjectImages.hidden = !hasImages;
       viewer.classList.toggle('has-project-images', hasImages);
     }
-    function animateProjectPhotosIn(token,duration){
+    async function animateProjectPhotosIn(token,duration){
       if(!isMobileViewer()||reducedMotion.matches||token!==lightbox.token||!lightbox.open||lightbox.closing)return;
-      const photo=viewerProjectImages.querySelector('.viewer-project-photo img');if(!photo)return;
-      photo.decode().catch(()=>{}).then(()=>{
-        if(token!==lightbox.token||!lightbox.open||lightbox.closing||!photo.isConnected)return;
-        if(window.SanLiquidGlass?.animateProjectPhotoEntry)photo.projectEntryMotion=window.SanLiquidGlass.animateProjectPhotoEntry(photo,menuSettings.menuDuration);
-        else photo.style.removeProperty('opacity');
-      });
+      const photos=[...viewerProjectImages.querySelectorAll('.viewer-project-photo img')],photo=photos[0];if(!photo)return;
+      const current=()=>token===lightbox.token&&lightbox.open&&!lightbox.closing&&photo.isConnected;
+      // Decode in parallel while the first photo settles; reveal in project order.
+      const decoded=photos.map(image=>image.decode().catch(()=>{}));
+      await decoded[0];if(!current())return;
+      if(window.SanLiquidGlass?.animateProjectPhotoEntry){
+        photo.projectEntryMotion=window.SanLiquidGlass.animateProjectPhotoEntry(photo,menuSettings.menuDuration);
+        await photo.projectEntryMotion.finished;
+      }else photo.style.removeProperty('opacity');
+      for(let index=1;index<photos.length;index++){
+        await decoded[index];if(!current())return;
+        const image=photos[index];
+        if(!isMobileViewer()||reducedMotion.matches){image.style.removeProperty('opacity');continue;}
+        const entrance=image.animate([
+          {opacity:0,transform:'translateY(40px)'},
+          {opacity:1,transform:'translateY(0)'}
+        ],{duration:Math.max(400,Math.min(520,duration*.72)),easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+        entrance.id='project-photo-entry';
+        await entrance.finished.catch(()=>{});
+        image.style.removeProperty('opacity');entrance.cancel();
+      }
     }
     function setViewerImage(item) {
       const source = imageForViewport(item);
@@ -1556,7 +1577,7 @@
       body.classList.add('lightbox-is-open');
       setViewerImage(item);
       const mobileViewer = isMobileViewer();
-      if(mobileViewer&&!reducedMotion.matches){const photo=viewerProjectImages.querySelector('.viewer-project-photo img');if(photo)photo.style.opacity='0';}
+      if(mobileViewer&&!reducedMotion.matches){viewerProjectImages.querySelectorAll('.viewer-project-photo img').forEach(photo=>{photo.style.opacity='0';});}
       const duration = mobileViewer ? viewerTiming.mobileOpen : viewerTiming.open;
       const easing = mobileViewer ? mobileViewerOpenMotion : viewerMotion;
       viewer.style.setProperty('--viewer-cover-duration', `${duration}ms`);
@@ -1617,7 +1638,7 @@
       resetDescriptionReveal();
       setViewerDescriptionOpen(false);
       cancelImageAnimation();
-      restoreSource();
+      restoreSource(animateCaption);
       restoreStackCaption(animateCaption&&state.view==='projects');
       viewer.hidden = true;
       viewerMetadataMotion?.cancel();viewerMetadataMotion=null;
@@ -1690,7 +1711,7 @@
         if (scrollTop > 1) {
           // Fade in place instead of jumping back to the cover at the top of the album.
           const sourceImage = lightbox.sourceImage;
-          restoreSource();
+          restoreSource(true);
           if (isMobileViewer() && sourceImage?.isConnected) {
             sourceImage.animate([{ filter: currentFilter }, { filter: getComputedStyle(sourceImage).filter }], {
               duration: viewerTiming.close,
