@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-13T03:04:14.974Z-6bb90a90",
+  "revision": "2026-12-13T03:37:15.152Z-70078ced",
   "categories": [
     {
       "id": "brand",
@@ -26,6 +26,12 @@
       "alt": "Ilustração desenvolvida para uma estampa de camiseta da SG Strings, com a proposta de explorar elementos gráficos que dialogam com o universo do rock.\n\nPor ter uma identidade dinâmica e flexível, a SG permite a experimentação de diferentes assets, linguagens e expressões visuais que expandem seu universo gráfico sem descaracterizar a marca.\n\nNeste projeto, explorei uma construção tipográfica mais rústica, desenhada livremente, sem a rigidez de um grid. As formas orgânicas, os traços irregulares e a estética mais crua fazem parte de uma composição que busca traduzir a essência industrial, urbana e artística da SG.\n\nMais do que reproduzir sua identidade visual, a proposta foi explorar novas formas de expressá-la, mantendo a conexão com a personalidade da marca e a cultura do rock.",
       "width": 1920,
       "height": 1080,
+      "mobile": {
+        "src": "assets/uploads/prancheta-10-746bfa0c-a9c3-4226-9368-a5cb7d9049e8.jpg",
+        "alt": "",
+        "width": 1080,
+        "height": 1440
+      },
       "category": "brand",
       "categoryIds": [
         "brand",
@@ -58,13 +64,7 @@
           "src": "assets/uploads/prancheta-5-e3f44240-44b8-4337-b044-43c827bc1e41.jpg",
           "alt": "",
           "width": 1920,
-          "height": 1080,
-          "mobile": {
-            "src": "assets/uploads/prancheta-11-0ba28dba-17e5-44d2-b1e2-810936dc012e.jpg",
-            "alt": "",
-            "width": 1080,
-            "height": 1440
-          }
+          "height": 1080
         },
         {
           "src": "assets/uploads/prancheta-6-0f3589cf-7f59-4254-882d-7be745df262d.jpg",
@@ -80,6 +80,12 @@
       "alt": "A campanha Mês das Crianças, desenvolvida para a Izzo, trouxe uma nova perspectiva para a comunicação dos produtos voltados à iniciação musical.\n\nA proposta foi ampliar o universo visual da Kidzo, substituindo as tradicionais ilustrações por imagens de crianças (geradas por IA), explorando expressões, movimentos e interações com os instrumentos para gerar mais identificação e proximidade com o público.\n\nA direção de arte explorou uma tipografia orgânica, cores vibrantes, elementos tridimensionais e composições que fogem da linearidade. Novos assets foram desenvolvidos para traduzir a espontaneidade, a imaginação e a liberdade presentes no universo infantil.\n\nDurante todo o mês de outubro, a campanha conectou a descoberta musical à experiência de brincar, aliando uma comunicação mais humana e lúdica aos benefícios de compra no e-commerce.",
       "width": 1920,
       "height": 1080,
+      "mobile": {
+        "src": "assets/uploads/prancheta-12-32-6a3d4814-71b8-4b94-bf76-b41275d8b573.jpg",
+        "alt": "",
+        "width": 1080,
+        "height": 1440
+      },
       "category": "brand",
       "categoryIds": [
         "brand",
