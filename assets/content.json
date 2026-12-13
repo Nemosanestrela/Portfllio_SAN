@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-13T01:42:49.578Z-a624c333",
+  "revision": "2026-12-13T02:57:15.123Z-9dd4549c",
   "categories": [
     {
       "id": "brand",
@@ -101,6 +101,58 @@
             "width": 1080,
             "height": 1440
           }
+        }
+      ]
+    },
+    {
+      "id": "project-9634f0db-46e0-49fa-910b-79614b57b5cf",
+      "src": "assets/uploads/prancheta-2-6f4dacc8-ce46-49b2-a280-183e68429699.jpg",
+      "alt": "A campanha Mês das Crianças, desenvolvida para a Izzo, trouxe uma nova perspectiva para a comunicação dos produtos voltados à iniciação musical.\n\nA proposta foi ampliar o universo visual da Kidzo, substituindo as tradicionais ilustrações por imagens de crianças (geradas por IA), explorando expressões, movimentos e interações com os instrumentos para gerar mais identificação e proximidade com o público.\n\nA direção de arte explorou uma tipografia orgânica, cores vibrantes, elementos tridimensionais e composições que fogem da linearidade. Novos assets foram desenvolvidos para traduzir a espontaneidade, a imaginação e a liberdade presentes no universo infantil.\n\nDurante todo o mês de outubro, a campanha conectou a descoberta musical à experiência de brincar, aliando uma comunicação mais humana e lúdica aos benefícios de compra no e-commerce.",
+      "width": 1920,
+      "height": 1080,
+      "category": "brand",
+      "categoryIds": [
+        "brand",
+        "ecommerce"
+      ],
+      "categoryLabel": "Brand / E-commerce",
+      "title": "IZZO",
+      "images": [
+        {
+          "src": "assets/uploads/prancheta-1-a7d9539e-730b-4179-9066-a956366dbee3.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/prancheta-3-a3f6e9e2-3299-49ab-b6d2-56405e73b0a7.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/prancheta-4-b2e498f1-5a81-4563-9d7c-df9dd795cff1.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/prancheta-5-7bafea7e-bdb5-422a-8c2c-ffbb105d342d.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/prancheta-6-217345b2-3d5a-4b62-9547-9206066bd7f9.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/prancheta-13-85fda3fc-6fe7-4417-bbfa-022bccad52d7.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
         }
       ]
     }

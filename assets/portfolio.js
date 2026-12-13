@@ -2,6 +2,7 @@
 (function(){
   'use strict';
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+  const midpoint=touches=>({x:(touches[0].clientX+touches[1].clientX)/2,y:(touches[0].clientY+touches[1].clientY)/2});
   const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
   const spring=(value,velocity,target,dt)=>{const frequency=.018,difference=value-target,c=velocity+frequency*difference,decay=Math.exp(-frequency*dt);return [target+(difference+c*dt)*decay,(velocity-frequency*c*dt)*decay];};
   window.SanViewerZoom=class {
@@ -31,15 +32,22 @@
         const score=image=>{const r=image.getBoundingClientRect(),visible=Math.max(0,Math.min(innerHeight-24,r.bottom)-Math.max(72,r.top))*Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left)),distance=Math.abs(r.top+r.height/2-(72+innerHeight-24)/2);return visible/(1+distance/innerHeight);};return score(b)-score(a);
       })[0];
     }
-    activate(source){
+    activate(source,{fit=false}={}){
       if(this.state||!source?.naturalWidth)return;
       this.exitAnimation?.cancel();this.exitLayer?.remove();this.exitAnimation=null;this.exitLayer=null;
       const scroll=this.stage.scrollTop,overflow=this.stage.style.overflowY;this.stage.style.overflowY='hidden';this.stage.scrollTop=scroll;
-      const rect=source.getBoundingClientRect(),layer=document.createElement('div'),image=source.cloneNode(false);layer.className='viewer-zoom-layer';layer.setAttribute('aria-hidden','true');image.removeAttribute('id');image.className='viewer-zoom-image';image.draggable=false;image.loading='eager';image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=source.currentSrc||source.src;
+      const sourceRect=source.getBoundingClientRect(),rect={left:sourceRect.left,top:sourceRect.top,width:sourceRect.width,height:sourceRect.height};
+      if(fit){const margin=24,top=72,bottom=32,ratio=source.naturalWidth/source.naturalHeight,width=Math.min(innerWidth-margin*2,(innerHeight-top-bottom)*ratio),height=width/ratio;rect.width=width;rect.height=height;rect.left=(innerWidth-width)/2;rect.top=top+Math.max(0,innerHeight-top-bottom-height)/2;}
+      const layer=document.createElement('div'),image=source.cloneNode(false);layer.className='viewer-zoom-layer';layer.setAttribute('aria-hidden','true');image.removeAttribute('id');image.className='viewer-zoom-image';image.draggable=false;image.loading='eager';image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=source.currentSrc||source.src;
       Object.assign(image.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transform:'none',filter:'none',clipPath:'none',opacity:1});layer.append(image);this.viewer.append(layer);
-      this.state={rect,layer,image,maxScale:clamp(Math.min(source.naturalWidth/rect.width,source.naturalHeight/rect.height),1,5),current:{scale:1,x:0,y:0},velocity:{scale:0,x:0,y:0},gesture:null,phase:'idle',target:null,overflow,scroll};
+      this.state={rect,sourceRect,layer,image,maxScale:clamp(Math.min(source.naturalWidth/rect.width,source.naturalHeight/rect.height),1,5),current:{scale:1,x:0,y:0},velocity:{scale:0,x:0,y:0},gesture:null,phase:'idle',target:null,overflow,scroll};
+      if(fit&&(Math.abs(rect.left-sourceRect.left)>1||Math.abs(rect.top-sourceRect.top)>1||Math.abs(rect.width-sourceRect.width)>1)){
+        const motion=image.animate([{left:sourceRect.left+'px',top:sourceRect.top+'px',width:sourceRect.width+'px',height:sourceRect.height+'px'},{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'}],{duration:420,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'});
+        this.state.expanding=motion;motion.finished.then(()=>{if(this.state?.image===image){motion.cancel();Object.assign(image.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});this.state.expanding=null;}},()=>{});
+      }
       this.viewer.classList.add('is-image-zoomed');this.stage.setAttribute('aria-label','Imagem ampliada. Use dois dedos para ajustar o zoom e arraste para explorar.');this.button.setAttribute('aria-label','Redefinir zoom');this.button.setAttribute('aria-pressed','true');
     }
+    openImage(source){if(this.state){this.reset(true);return;}if(innerWidth>768||!this.ready()||!this.settled()||!source?.naturalWidth)return;this.activate(source,{fit:true});}
     pair(touches,gesture){
       const all=Array.from(touches);if(gesture?.ids?.every(id=>id!==undefined)&&new Set(gesture.ids).size===2){const pair=gesture.ids.map(id=>all.find(t=>t.identifier===id));if(pair.every(Boolean))return pair;}return all.slice(0,2);
     }
@@ -61,12 +69,10 @@
       if(event.touches.length>=2){
         if(g.type!=='pinch'){this.rebase(event.touches,event.timeStamp);return;}
         const pair=this.pair(event.touches,g),center=midpoint(pair),nextDistance=Math.max(1,distance(pair));
-        // Mantenha o centro visual da imagem fixo durante a pinça. Usar o
-        // centro móvel dos dedos fazia a imagem derivar para a esquerda.
-        const raw=p.scale*nextDistance/g.distance;
+        const anchorX=(g.center.x-s.rect.left-p.x)/p.scale,anchorY=(g.center.y-s.rect.top-p.y)/p.scale,raw=p.scale*nextDistance/g.distance;
         p.scale=raw<1?1-(1-raw)*.25:raw>s.maxScale?s.maxScale+(raw-s.maxScale)*.15:raw;
-        p.x=g.center.x-s.rect.left-s.rect.width*p.scale/2;p.y=g.center.y-s.rect.top-s.rect.height*p.scale/2;
-        g.distance=nextDistance;g.time=event.timeStamp;
+        p.x=center.x-s.rect.left-anchorX*p.scale;p.y=center.y-s.rect.top-anchorY*p.scale;
+        g.center=center;g.distance=nextDistance;g.time=event.timeStamp;
       }else if(event.touches.length===1){
         if(g.type!=='pan'){this.rebase(event.touches,event.timeStamp);return;}
         const t=Array.from(event.touches).find(t=>t.identifier===g.id)||event.touches[0],dt=clamp(event.timeStamp-g.time,1,80),x=p.x,y=p.y;
@@ -116,8 +122,9 @@
     }
     reset(animate=false){
       this.requestToken++;this.pending=false;this.button.removeAttribute('aria-busy');const s=this.state;if(!s)return;cancelAnimationFrame(this.frame);this.frame=0;this.lastFrame=0;this.state=null;this.candidate=null;this.stage.style.overflowY=s.overflow;this.stage.scrollTop=s.scroll;this.viewer.classList.remove('is-image-zoomed');this.stage.setAttribute('aria-label',this.stageLabel);this.button.setAttribute('aria-label','Ampliar imagem');this.button.setAttribute('aria-pressed','false');this.suppressClickUntil=performance.now()+350;
+      s.expanding?.cancel();
       if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-        s.layer.style.pointerEvents='none';this.exitLayer=s.layer;const motion=this.exitAnimation=s.layer.animate([{opacity:1},{opacity:0}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'}),cleanup=()=>{s.layer.remove();if(this.exitLayer===s.layer){this.exitLayer=null;this.exitAnimation=null;}};motion.finished.then(cleanup,cleanup);s.image.animate([{width:s.image.style.width,height:s.image.style.height,transform:s.image.style.transform},{width:s.rect.width+'px',height:s.rect.height+'px',transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+        s.layer.style.pointerEvents='none';this.exitLayer=s.layer;const motion=this.exitAnimation=s.layer.animate([{opacity:1},{opacity:0}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'}),cleanup=()=>{s.layer.remove();if(this.exitLayer===s.layer){this.exitLayer=null;this.exitAnimation=null;}};motion.finished.then(cleanup,cleanup);s.image.animate([{left:s.image.style.left,top:s.image.style.top,width:s.image.style.width,height:s.image.style.height,transform:s.image.style.transform},{left:s.sourceRect.left+'px',top:s.sourceRect.top+'px',width:s.sourceRect.width+'px',height:s.sourceRect.height+'px',transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
       }else s.layer.remove();
     }
   };
@@ -1683,6 +1690,7 @@
     if (viewerDescriptionToggle) viewerDescriptionToggle.addEventListener('click', () => setViewerDescriptionOpen(!lightbox.descriptionOpen));
     if (viewerImage) viewerImage.addEventListener('click', () => {
       if (lightbox.descriptionOpen) setViewerDescriptionOpen(false, { restoreFocus: true });
+      else viewerZoom.openImage(viewerImage);
     });
     if (viewerClose) viewerClose.addEventListener('click', () => closeViewer());
     const closeViewerBackground = () => {
@@ -1699,6 +1707,8 @@
       viewerStage.addEventListener('click', (event) => {
         const press = backgroundPress;
         backgroundPress = null;
+        const projectPhoto=event.target.closest('.viewer-project-photo');
+        if(projectPhoto&&!lightbox.descriptionOpen){viewerZoom.openImage(projectPhoto.querySelector('img'));return;}
         if (event.target === viewerStage) {
           // A drag that crosses the image and backdrop can also dispatch a click on the stage.
           if (event.detail === 0 || (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 10)) closeViewerBackground();
