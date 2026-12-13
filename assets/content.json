@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-13T03:37:15.152Z-70078ced",
+  "revision": "2026-12-13T05:17:23.966Z-07b6fe2f",
   "categories": [
     {
       "id": "brand",
@@ -22,16 +22,10 @@
   "projects": [
     {
       "id": "project-758384df-60f7-47a6-b1db-84509312af41",
-      "src": "assets/uploads/prancheta-4-176e6600-3c40-49f2-9d8d-75b23f5abef9.jpg",
+      "src": "assets/uploads/sem-titulo-1-edc52b89-4671-4f07-8385-305a5f008b58.gif",
       "alt": "Ilustração desenvolvida para uma estampa de camiseta da SG Strings, com a proposta de explorar elementos gráficos que dialogam com o universo do rock.\n\nPor ter uma identidade dinâmica e flexível, a SG permite a experimentação de diferentes assets, linguagens e expressões visuais que expandem seu universo gráfico sem descaracterizar a marca.\n\nNeste projeto, explorei uma construção tipográfica mais rústica, desenhada livremente, sem a rigidez de um grid. As formas orgânicas, os traços irregulares e a estética mais crua fazem parte de uma composição que busca traduzir a essência industrial, urbana e artística da SG.\n\nMais do que reproduzir sua identidade visual, a proposta foi explorar novas formas de expressá-la, mantendo a conexão com a personalidade da marca e a cultura do rock.",
       "width": 1920,
       "height": 1080,
-      "mobile": {
-        "src": "assets/uploads/prancheta-10-746bfa0c-a9c3-4226-9368-a5cb7d9049e8.jpg",
-        "alt": "",
-        "width": 1080,
-        "height": 1440
-      },
       "category": "brand",
       "categoryIds": [
         "brand",
@@ -71,6 +65,18 @@
           "alt": "",
           "width": 1920,
           "height": 1080
+        },
+        {
+          "src": "assets/uploads/prancheta-4-176e6600-3c40-49f2-9d8d-75b23f5abef9.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080,
+          "mobile": {
+            "src": "assets/uploads/prancheta-10-746bfa0c-a9c3-4226-9368-a5cb7d9049e8.jpg",
+            "alt": "",
+            "width": 1080,
+            "height": 1440
+          }
         }
       ]
     },
