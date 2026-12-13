@@ -1507,28 +1507,20 @@
       viewerProjectImages.hidden = !hasImages;
       viewer.classList.toggle('has-project-images', hasImages);
     }
-    async function animateProjectPhotosIn(token,duration){
+    async function animateProjectPhotosIn(token){
       if(!isMobileViewer()||reducedMotion.matches||token!==lightbox.token||!lightbox.open||lightbox.closing)return;
       const photos=[...viewerProjectImages.querySelectorAll('.viewer-project-photo img')],photo=photos[0];if(!photo)return;
       const current=()=>token===lightbox.token&&lightbox.open&&!lightbox.closing&&photo.isConnected;
-      // Decode in parallel while the first photo settles; reveal in project order.
+      // Load together, but launch the same spring in order with overlapping entries.
       const decoded=photos.map(image=>image.decode().catch(()=>{}));
-      await decoded[0];if(!current())return;
-      if(window.SanLiquidGlass?.animateProjectPhotoEntry){
-        photo.projectEntryMotion=window.SanLiquidGlass.animateProjectPhotoEntry(photo,menuSettings.menuDuration);
-        await photo.projectEntryMotion.finished;
-      }else photo.style.removeProperty('opacity');
-      for(let index=1;index<photos.length;index++){
+      for(let index=0;index<photos.length;index++){
+        if(index)await new Promise(resolve=>setTimeout(resolve,120));
         await decoded[index];if(!current())return;
         const image=photos[index];
         if(!isMobileViewer()||reducedMotion.matches){image.style.removeProperty('opacity');continue;}
-        const entrance=image.animate([
-          {opacity:0,transform:'translateY(40px)'},
-          {opacity:1,transform:'translateY(0)'}
-        ],{duration:Math.max(400,Math.min(520,duration*.72)),easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
-        entrance.id='project-photo-entry';
-        await entrance.finished.catch(()=>{});
-        image.style.removeProperty('opacity');entrance.cancel();
+        if(window.SanLiquidGlass?.animateProjectPhotoEntry)
+          image.projectEntryMotion=window.SanLiquidGlass.animateProjectPhotoEntry(image,menuSettings.menuDuration);
+        else image.style.removeProperty('opacity');
       }
     }
     function setViewerImage(item) {
@@ -1614,7 +1606,7 @@
       if(galleryRoot.classList.contains('is-list')&&!reducedMotion.matches)viewerMetadataMotion=viewerInfo.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:620,delay:100,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
       const opening = animateImage(from, destination, duration, easing);
       syncViewerNavigation();
-      opening.then(()=>{if(token===lightbox.token&&lightbox.open&&!lightbox.closing){animateProjectPhotosIn(token,duration);syncViewerNavigation();showViewerSwipeHint();}});
+      opening.then(()=>{if(token===lightbox.token&&lightbox.open&&!lightbox.closing){animateProjectPhotosIn(token);syncViewerNavigation();showViewerSwipeHint();}});
       requestAnimationFrame(() => {
         if (lightbox.open && !lightbox.closing && token === lightbox.token) focusWithoutScroll(viewerClose);
       });
