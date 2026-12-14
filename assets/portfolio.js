@@ -370,7 +370,7 @@
     previousProjectButton.id='viewerPreviousProject';nextProjectButton.id='viewerNextProject';
     viewerNavigationControls.append(previousProjectButton,nextProjectButton);viewer.append(viewerNavigationControls);
     const viewerNavigationStatus=document.createElement('p');viewerNavigationStatus.className='sr-only';viewerNavigationStatus.setAttribute('role','status');viewerNavigationStatus.setAttribute('aria-live','polite');viewer.append(viewerNavigationStatus);
-    const viewerSwipeHint=document.createElement('div');viewerSwipeHint.className='viewer-swipe-hint';viewerSwipeHint.setAttribute('aria-hidden','true');viewerSwipeHint.innerHTML='<svg viewBox="0 0 88 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="swipe-arrow swipe-arrow-left" d="M38 14H10m7-7-7 7 7 7"/><path class="swipe-arrow swipe-arrow-right" d="M50 14h28m-7-7 7 7-7 7"/></svg>';viewer.append(viewerSwipeHint);
+    const viewerSwipeHint=document.createElement('div');viewerSwipeHint.className='viewer-swipe-hint';viewerSwipeHint.setAttribute('aria-hidden','true');viewerSwipeHint.innerHTML='<svg viewBox="0 0 88 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="swipe-arrow swipe-arrow-left" d="m38 7-7 7 7 7"/><path class="swipe-arrow swipe-arrow-right" d="m50 7 7 7-7 7"/></svg>';viewer.append(viewerSwipeHint);
     const swipeHintKey='san-viewer-swipe-hint-v1';
     try{viewerNavigation.hintShown=localStorage.getItem(swipeHintKey)==='seen';}catch{}
     function viewerProjectSequence(){return(gallery?.filteredItems||projects).filter(item=>item.src&&!item.hidden&&!item.locked);}

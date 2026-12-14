@@ -717,11 +717,11 @@ body.is-local-explore-type .image-viewer .viewer-info{row-gap:.75px!important;ga
 .viewer-project-arrow>svg{width:26px;height:26px}
 .viewer-project-arrow:disabled{opacity:.35;pointer-events:none}
 .viewer-navigation-ghost{z-index:2!important;overflow:hidden!important;pointer-events:none!important;touch-action:none!important}
-.viewer-swipe-hint{display:none;position:absolute;left:50%;bottom:max(112px,calc(env(safe-area-inset-bottom) + 100px));translate:-50% 0;z-index:22;width:88px;height:32px;color:#fff;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 6px #0008);transition:opacity .8s cubic-bezier(.22,1,.36,1)}
+.viewer-swipe-hint{display:none;position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:22;width:128px;height:44px;color:#fff;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 6px #0008);transition:opacity .8s cubic-bezier(.22,1,.36,1)}
 .viewer-swipe-hint::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .8s cubic-bezier(.22,1,.36,1)}
 .viewer-swipe-hint.is-visible{opacity:.62}
 .viewer-swipe-hint.is-visible::before{opacity:1}
-.viewer-swipe-hint svg{width:88px;height:28px;overflow:visible}
+.viewer-swipe-hint svg{width:128px;height:40px;overflow:visible}
 .viewer-swipe-hint .swipe-arrow{opacity:.82;animation:viewer-swipe-left 1.8s ease-in-out infinite}
 .viewer-swipe-hint .swipe-arrow-right{animation-name:viewer-swipe-right}
 @keyframes viewer-swipe-left{0%,100%{translate:0 0;opacity:.52}50%{translate:-5px 0;opacity:.9}}
