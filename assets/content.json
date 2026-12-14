@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-14T20:26:18.800Z-601ae76f",
+  "revision": "2026-12-14T20:32:21.004Z-924453e9",
   "categories": [
     {
       "id": "brand",
@@ -154,6 +154,12 @@
           "alt": "",
           "width": 1920,
           "height": 1080
+        },
+        {
+          "src": "assets/uploads/projeto-de-video-2-d4a8b3c1-e806-406d-81d2-94a442995be8.gif",
+          "alt": "",
+          "width": 426,
+          "height": 240
         }
       ]
     }
