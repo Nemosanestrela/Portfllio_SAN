@@ -1326,7 +1326,7 @@
       const infoHeight = viewerInfo ? viewerInfo.getBoundingClientRect().height : 0;
       viewer.classList.toggle('has-large-title', stacked);
       const finalInfoHeight=viewerInfo?.getBoundingClientRect().height||infoHeight,closeRect=viewerClose.getBoundingClientRect();
-      const infoTop=stacked?topInset:Math.max(12,closeRect.top+closeRect.height/2-finalInfoHeight/2);
+      const infoTop=stacked?topInset:Math.max(12,body.classList.contains('is-local-explore-type')?closeRect.top:closeRect.top+closeRect.height/2-finalInfoHeight/2);
       viewer.style.setProperty('--viewer-info-top',`${infoTop}px`);
       const imageTopLimit = Math.max(topInset,infoTop+finalInfoHeight+(stacked?gap:24));
       const controlsTop = viewerBottom ? viewerBottom.getBoundingClientRect().top : innerHeight - margin - 36;

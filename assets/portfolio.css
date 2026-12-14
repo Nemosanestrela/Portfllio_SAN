@@ -765,3 +765,4 @@ body.is-local-explore-type .image-viewer .viewer-info{row-gap:.75px!important;ga
 .explore-email-glyph{left:0;width:100%;text-align:center;translate:none!important;transform:none!important;scale:none!important;transition-property:font-weight;transition-duration:var(--email-weight-duration,700ms)}
 .explore-email-glyph.is-weight-returning{transition-property:font-weight;transition-duration:600ms;transition-timing-function:cubic-bezier(.45,0,.55,1)}
 
+@media(min-width:769px){body.is-local-explore-type .image-viewer .viewer-info .viewer-category{font-size:calc(50.4px * var(--menu-imageCategory-scale,1) * var(--viewer-metadata-fit,1))!important}body.is-local-explore-type .image-viewer .viewer-info .viewer-title{font-size:calc(72px * var(--menu-imageTitle-scale,1) * var(--viewer-metadata-fit,1))!important}}
