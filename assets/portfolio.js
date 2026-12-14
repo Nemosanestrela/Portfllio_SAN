@@ -1517,7 +1517,7 @@
       photos.forEach((image,index)=>{
         const decoded=image.decode().catch(()=>{});
         previousEntry=previousEntry.then(async()=>{
-        if(index)await new Promise(resolve=>setTimeout(resolve,180));
+        if(index)await new Promise(resolve=>setTimeout(resolve,280));
         await decoded;
         if(token!==lightbox.token||!lightbox.open||lightbox.closing||!image.isConnected)return;
         if(reducedMotion.matches){image.style.removeProperty('opacity');return;}
@@ -1535,7 +1535,7 @@
       // Load together, but launch the same spring in order with overlapping entries.
       const decoded=photos.map(image=>image.decode().catch(()=>{}));
       for(let index=0;index<photos.length;index++){
-        if(index)await new Promise(resolve=>setTimeout(resolve,180));
+        if(index)await new Promise(resolve=>setTimeout(resolve,280));
         await decoded[index];if(!current())return;
         const image=photos[index];
         if(!isMobileViewer()||reducedMotion.matches){image.style.removeProperty('opacity');continue;}
