@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-13T15:49:18.441Z-7d9258a2",
+  "revision": "2026-12-13T16:38:54.290Z-daa6d9e2",
   "categories": [
     {
       "id": "brand",
@@ -158,7 +158,7 @@
     "firstName": "RAFAEL",
     "lastName": "SAN",
     "photo": {
-      "src": "Foto_EU.png",
+      "src": "",
       "alt": "",
       "width": 1932,
       "height": 1179

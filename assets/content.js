@@ -208,7 +208,7 @@
         firstAlign: ['left','center','right','justify-left','justify-right'].includes(value.about.firstAlign) ? value.about.firstAlign : 'default',
         lastAlign: ['left','center','right','justify-left','justify-right'].includes(value.about.lastAlign) ? value.about.lastAlign : 'default',
         photo: {
-          src: localImageSource(value.about.photo.src),
+          src: value.about.photo.src ? localImageSource(value.about.photo.src) : '',
           alt: plainText(value.about.photo.alt),
           width: dimension(value.about.photo.width, 1932),
           height: dimension(value.about.photo.height, 1179),
@@ -267,7 +267,7 @@
       if (firstName) firstName.textContent = content.about.firstName;
       if (lastName) lastName.textContent = content.about.lastName;
       if (image) {
-        image.src = content.about.photo.src;
+        if(content.about.photo.src) image.src = content.about.photo.src; else image.removeAttribute('src');
         image.alt = content.about.photo.alt;
         image.width = content.about.photo.width;
         image.height = content.about.photo.height;

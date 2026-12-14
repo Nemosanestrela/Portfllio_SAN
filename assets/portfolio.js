@@ -370,7 +370,7 @@
     previousProjectButton.id='viewerPreviousProject';nextProjectButton.id='viewerNextProject';
     viewerNavigationControls.append(previousProjectButton,nextProjectButton);viewer.append(viewerNavigationControls);
     const viewerNavigationStatus=document.createElement('p');viewerNavigationStatus.className='sr-only';viewerNavigationStatus.setAttribute('role','status');viewerNavigationStatus.setAttribute('aria-live','polite');viewer.append(viewerNavigationStatus);
-    const viewerSwipeHint=document.createElement('div');viewerSwipeHint.className='viewer-swipe-hint';viewerSwipeHint.setAttribute('aria-hidden','true');viewerSwipeHint.innerHTML='<svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M54 12H10m7-7-7 7 7 7"/></svg>';viewer.append(viewerSwipeHint);
+    const viewerSwipeHint=document.createElement('div');viewerSwipeHint.className='viewer-swipe-hint';viewerSwipeHint.setAttribute('aria-hidden','true');viewerSwipeHint.innerHTML='<svg viewBox="0 0 88 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="swipe-arrow swipe-arrow-left" d="M38 14H10m7-7-7 7 7 7"/><path class="swipe-arrow swipe-arrow-right" d="M50 14h28m-7-7 7 7-7 7"/></svg>';viewer.append(viewerSwipeHint);
     const swipeHintKey='san-viewer-swipe-hint-v1';
     try{viewerNavigation.hintShown=localStorage.getItem(swipeHintKey)==='seen';}catch{}
     function viewerProjectSequence(){return(gallery?.filteredItems||projects).filter(item=>item.src&&!item.hidden&&!item.locked);}
@@ -1158,7 +1158,7 @@
     function updateGalleryHint() {
       const hint = $('#galleryHint');
       if (!hint) return;
-      const text = state.mode === 'free' ? 'Arraste para explorar · clique para ampliar' : 'Role para explorar · clique para ampliar';
+      const text = '';
       const label = $('#galleryHintText', hint);
       if (label) {
         if (label.textContent !== text) label.textContent = text;
@@ -1166,7 +1166,7 @@
         const textNode = Array.from(hint.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
         if (textNode) textNode.textContent = text;
       }
-      hint.classList.toggle('is-hidden', intro.complete);
+      hint.classList.add('is-hidden');
     }
     function onGalleryChange(payload = {}) {
       if (payload.interacted) state.interacted = true;
