@@ -1314,7 +1314,7 @@
       const viewportWidth = document.documentElement.clientWidth;
       const stacked = viewportWidth <= 768;
       const margin = stacked ? 24 : Math.min(96, Math.max(40, viewportWidth * .04));
-      const gap = stacked ? 22.4 : Math.min(80, Math.max(48, viewportWidth * .035));
+      const gap = stacked ? 17.92 : Math.min(80, Math.max(48, viewportWidth * .035));
       const infoWidth = stacked ? viewportWidth-margin*2 : Math.max(100,viewerClose.getBoundingClientRect().left-margin-32);
       viewer.style.setProperty('--viewer-info-left', `${margin}px`);
       viewer.style.setProperty('--viewer-info-width', `${infoWidth}px`);
