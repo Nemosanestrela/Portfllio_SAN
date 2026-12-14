@@ -1354,7 +1354,7 @@
       const fittedWidth = width * scale;
       const fittedHeight = height * scale;
       const left = (viewportWidth - fittedWidth) / 2;
-      const top = frameTop + (availableHeight - fittedHeight) / 2;
+      const top = stacked ? frameTop : frameTop + (availableHeight - fittedHeight) / 2;
       const imageGap = stacked ? 28 : Math.min(24, Math.max(16, innerHeight * .02));
       const nextImage = lightbox.item?.images?.[0] ? imageForViewport(lightbox.item.images[0]) : null;
       let previewHeight = Math.min(156, Math.max(104, innerHeight * .16));
