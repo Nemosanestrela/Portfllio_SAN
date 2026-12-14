@@ -1513,14 +1513,19 @@
       if(reducedMotion.matches)return;
       const photos=[...viewerProjectImages.querySelectorAll('.viewer-project-photo img')];
       photos.forEach(image=>{image.style.opacity='0';});
-      photos.forEach(async(image,index)=>{
-        await Promise.all([image.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,90*index))]);
+      let previousEntry=Promise.resolve();
+      photos.forEach((image,index)=>{
+        const decoded=image.decode().catch(()=>{});
+        previousEntry=previousEntry.then(async()=>{
+        if(index)await new Promise(resolve=>setTimeout(resolve,180));
+        await decoded;
         if(token!==lightbox.token||!lightbox.open||lightbox.closing||!image.isConnected)return;
         if(reducedMotion.matches){image.style.removeProperty('opacity');return;}
         const animation=image.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
         const clean=()=>{image.style.removeProperty('opacity');animation.cancel();};
         image.projectEntryMotion={finished:animation.finished.catch(()=>{}),cancel:clean};
         image.projectEntryMotion.finished.then(clean);
+        });
       });
     }
     async function animateProjectPhotosIn(token){
@@ -1530,7 +1535,7 @@
       // Load together, but launch the same spring in order with overlapping entries.
       const decoded=photos.map(image=>image.decode().catch(()=>{}));
       for(let index=0;index<photos.length;index++){
-        if(index)await new Promise(resolve=>setTimeout(resolve,120));
+        if(index)await new Promise(resolve=>setTimeout(resolve,180));
         await decoded[index];if(!current())return;
         const image=photos[index];
         if(!isMobileViewer()||reducedMotion.matches){image.style.removeProperty('opacity');continue;}
