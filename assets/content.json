@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-14T13:26:18.951Z-063eef89",
+  "revision": "2026-12-14T14:39:39.247Z-92475bd6",
   "categories": [
     {
       "id": "brand",
@@ -41,7 +41,7 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/prancheta-2-8b12b340-82cf-42a4-874c-3c8ad26b7c8c.jpg",
+          "src": "assets/uploads/prancheta-3-d5ed0c9f-88f7-4765-ae78-00b51a020f07.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -53,7 +53,7 @@
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-3-d5ed0c9f-88f7-4765-ae78-00b51a020f07.jpg",
+          "src": "assets/uploads/prancheta-2-8b12b340-82cf-42a4-874c-3c8ad26b7c8c.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -65,13 +65,13 @@
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-6-0f3589cf-7f59-4254-882d-7be745df262d.jpg",
+          "src": "assets/uploads/prancheta-4-c1af7662-928d-4461-836f-a294443b8a33.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-4-c1af7662-928d-4461-836f-a294443b8a33.jpg",
+          "src": "assets/uploads/prancheta-6-0f3589cf-7f59-4254-882d-7be745df262d.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -95,18 +95,6 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/prancheta-3-a3f6e9e2-3299-49ab-b6d2-56405e73b0a7.jpg",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
-          "src": "assets/uploads/prancheta-4-b2e498f1-5a81-4563-9d7c-df9dd795cff1.jpg",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
           "src": "assets/uploads/prancheta-1-a7d9539e-730b-4179-9066-a956366dbee3.png",
           "alt": "",
           "width": 1920,
@@ -119,7 +107,19 @@
           "height": 1080
         },
         {
+          "src": "assets/uploads/prancheta-3-a3f6e9e2-3299-49ab-b6d2-56405e73b0a7.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
           "src": "assets/uploads/prancheta-6-217345b2-3d5a-4b62-9547-9206066bd7f9.jpg",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/prancheta-4-b2e498f1-5a81-4563-9d7c-df9dd795cff1.jpg",
           "alt": "",
           "width": 1920,
           "height": 1080
