@@ -326,7 +326,7 @@
       lockMessage.className = 'card-lock-message';
       lockMessage.setAttribute('aria-hidden', 'true');
       lockMessage.hidden = true;
-      lockMessage.textContent = 'Em atualização';
+      lockMessage.textContent = 'EM BREVE';
       media.append(image, lockMessage);
       const caption = document.createElement('span');
       caption.className = 'gallery-card-caption';
@@ -355,11 +355,11 @@
       card.button.dataset.category = item.category || '';
       const locked = item.locked === true;
       card.button.classList.toggle('is-locked', locked);
-      card.button.setAttribute('aria-label', (item.title || item.categoryLabel || 'Projeto') + (locked ? ' — em atualização' : ' — ampliar projeto'));
+      card.button.setAttribute('aria-label', (item.title || item.categoryLabel || 'Projeto') + (locked ? ' — em breve' : ' — ampliar projeto'));
       if (locked) card.button.setAttribute('aria-disabled', 'true');
       else card.button.removeAttribute('aria-disabled');
       card.lockMessage.hidden = !locked;
-      const original=window.SanResponsiveImage.select(item),source=this.mode==='free'&&this.width<=768?(window.SanResponsiveImage.selectPreview?.(item,card.width,card.width*1340/1080)||original):original;
+      const original=window.SanResponsiveImage.select(item),source=locked?window.SanResponsiveImage.selectLocked(item):this.mode==='free'&&this.width<=768?(window.SanResponsiveImage.selectPreview?.(item,card.width,card.width*1340/1080)||original):original;
       card.image.dataset.fullSource=original.src;
       card.source = source.src;
       if (this.mode === 'grid') this._loadCardImage(card, source.src);
@@ -713,7 +713,7 @@
           }
           const x = worldX - this.camera.x + this.width / 2 - card.width / 2;
           const y = worldY - this.camera.y + this.height / 2 - card.height / 2;
-          if(mobile&&!card.visible&&(x>this.width+preloadX||x+card.width<-preloadX||y>this.height+preloadY||y+card.height<-preloadY)){
+          if(!card.visible&&(x>this.width+preloadX||x+card.width<-preloadX||y>this.height+preloadY||y+card.height<-preloadY)){
             // Far recycled cells have no visible spring to simulate. Restart them
             // in the preload margin, well before they can enter the screen.
             card.x=x;card.y=y;card.vx=card.vy=card.rotation=0;card.elastic=null;

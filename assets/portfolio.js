@@ -370,8 +370,8 @@
     previousProjectButton.id='viewerPreviousProject';nextProjectButton.id='viewerNextProject';
     viewerNavigationControls.append(previousProjectButton,nextProjectButton);viewer.append(viewerNavigationControls);
     const viewerNavigationStatus=document.createElement('p');viewerNavigationStatus.className='sr-only';viewerNavigationStatus.setAttribute('role','status');viewerNavigationStatus.setAttribute('aria-live','polite');viewer.append(viewerNavigationStatus);
-    const viewerSwipeHint=document.createElement('div');viewerSwipeHint.className='viewer-swipe-hint';viewerSwipeHint.setAttribute('aria-hidden','true');viewerSwipeHint.innerHTML='<svg viewBox="0 0 88 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="swipe-arrow swipe-arrow-left" d="m38 7-7 7 7 7"/><path class="swipe-arrow swipe-arrow-right" d="m50 7 7 7-7 7"/></svg>';viewer.append(viewerSwipeHint);
-    const swipeHintKey='san-viewer-swipe-hint-v1';
+    const viewerSwipeHint=document.createElement('div');viewerSwipeHint.className='viewer-swipe-hint';viewerSwipeHint.setAttribute('aria-hidden','true');viewerSwipeHint.innerHTML='<svg viewBox="0 0 88 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="swipe-arrow swipe-arrow-left" d="m38 7-7 7 7 7"/><path class="swipe-arrow swipe-arrow-right" d="m50 7 7 7-7 7"/></svg>';viewerSwipeHint.insertAdjacentHTML("beforeend",'<div class="viewer-swipe-copy"><span>Passe para</span><span>os lados para</span><span>alternar de</span><span>projeto</span></div>');viewer.append(viewerSwipeHint);
+    const swipeHintKey='san-viewer-swipe-hint-v2';
     try{viewerNavigation.hintShown=localStorage.getItem(swipeHintKey)==='seen';}catch{}
     function viewerProjectSequence(){return(gallery?.filteredItems||projects).filter(item=>item.src&&!item.hidden&&!item.locked);}
     function viewerProjectNavigationAllowed(){return lightbox.open&&!lightbox.closing&&!viewer.classList.contains('is-viewer-dismiss-requested')&&!lightbox.descriptionOpen&&!viewer.classList.contains('is-description-active')&&!lightbox.animation&&!viewerNavigation.busy&&!viewerZoom.active&&!viewerZoom.pending&&viewerProjectSequence().length>1;}
@@ -386,7 +386,7 @@
     function showViewerSwipeHint(){
       if(!isMobileViewer()||viewerNavigation.hintShown||!viewerProjectNavigationAllowed())return;
       viewerNavigation.hintShown=true;try{localStorage.setItem(swipeHintKey,'seen');}catch{}
-      viewerSwipeHint.classList.add('is-visible');viewerNavigation.hintTimer=setTimeout(hideViewerSwipeHint,3400);
+      viewerSwipeHint.classList.add('is-visible');viewerNavigation.hintTimer=setTimeout(hideViewerSwipeHint,6200);
     }
     function clearViewerNavigationAnimations(){viewerNavigation.animations.forEach(animation=>animation.cancel());viewerNavigation.animations=[];viewerNavigation.ghost?.remove();viewerNavigation.ghost=null;viewer.classList.remove('has-navigation-project-images');}
     function cancelViewerNavigation(){
