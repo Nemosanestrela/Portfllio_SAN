@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-15T15:12:17.956Z-20145837",
+  "revision": "2026-12-15T19:21:39.514Z-12f7dd58",
   "categories": [
     {
       "id": "brand",
@@ -207,6 +207,54 @@
       ],
       "categoryLabel": "Ilustração",
       "title": "SAMSUNG GALAXY BUDS2 PRO",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-7f09b5b6-01ea-45dd-b3e9-4c64df3ac348",
+      "src": "assets/uploads/pet-02b17243-d4de-4ea8-bd00-14795bd1077a.png",
+      "alt": "Autoral",
+      "width": 1650,
+      "height": 1080,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Autoral",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-cddf1076-9ea3-41dc-b607-0f2d4da2bcbb",
+      "src": "assets/uploads/lata-1c7f6a1d-b87e-48f7-b2f6-636da530b6d9.png",
+      "alt": "Autoral",
+      "width": 1650,
+      "height": 1080,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Autoral",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-abfcf7cf-9dba-4c6f-b05c-59c5e85999b9",
+      "src": "assets/uploads/mao_estrela_colorida-059fb9c9-2e34-47ac-8554-f676226564bc.png",
+      "alt": "Autoral",
+      "width": 2000,
+      "height": 1138,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Autoral",
       "hidden": false,
       "locked": true,
       "images": []
