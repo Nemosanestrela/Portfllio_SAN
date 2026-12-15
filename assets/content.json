@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-14T21:15:15.984Z-80a73f1c",
+  "revision": "2026-12-15T15:03:55.625Z-8ca662f2",
   "categories": [
     {
       "id": "brand",
@@ -162,6 +162,54 @@
           "height": 1080
         }
       ]
+    },
+    {
+      "id": "project-252fd67f-f111-4a54-88c6-e5548cf83691",
+      "src": "assets/uploads/4-43732018-3a09-41ae-81de-21b110dc2d23.png",
+      "alt": "Autoral",
+      "width": 3000,
+      "height": 3000,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Autoral",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-1dac9ba5-5f6e-45a9-9e3b-f648217ddf29",
+      "src": "assets/uploads/linhas_xadrezverme-889a8602-dbe1-4352-9a12-a704f3895210.png",
+      "alt": "Linhas XadrezVerme",
+      "width": 3000,
+      "height": 3000,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Autoral",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-a1207645-fe61-42b2-ace4-9c7f710dc393",
+      "src": "assets/uploads/buds-texture-vfogo-c533313e-8051-4aa9-89dd-31dac015c7e6.png",
+      "alt": "Buds texture vfogo",
+      "width": 2000,
+      "height": 2000,
+      "category": "ecommerce",
+      "categoryIds": [
+        "ecommerce"
+      ],
+      "categoryLabel": "E-commerce",
+      "title": "Autoral / SAMSUNG GALAXY BUDS2 PRO",
+      "hidden": false,
+      "locked": true,
+      "images": []
     }
   ],
   "about": {
