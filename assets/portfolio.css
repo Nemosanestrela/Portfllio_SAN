@@ -795,3 +795,5 @@ body.is-local-explore-type .image-viewer .viewer-info{row-gap:.75px!important;ga
 @keyframes swipe-copy-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.viewer-swipe-hint.is-visible .viewer-swipe-copy span{animation:none;opacity:1;transform:none}}
 @media(max-width:768px){.viewer-swipe-hint{background:rgba(0,0,0,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.viewer-swipe-hint::before{display:none}.viewer-swipe-hint svg{width:70%;height:60px}.viewer-swipe-copy{font-weight:400}}
+/* Locked covers remain blurred in every gallery mode and input state. */
+.gallery-viewport .gallery-card.is-locked .gallery-card-media img{filter:blur(14px) brightness(.55)!important;-webkit-filter:blur(14px) brightness(.55)!important;transform:scale(1.15)!important;transition:none!important}
