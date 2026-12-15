@@ -394,6 +394,14 @@
       };
       const failed = () => {
         if (this.destroyed || version !== card.imageVersion) return;
+        const fallback = image.dataset.fullSource;
+        if (fallback && image.getAttribute('src') !== fallback) {
+          decoding = false;
+          image.onload = reveal;
+          image.src = fallback;
+          return;
+        }
+        if (this.destroyed || version !== card.imageVersion) return;
         card.button.style.removeProperty('opacity');
         image.onload = image.onerror = null;
       };
