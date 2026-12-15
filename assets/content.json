@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-15T15:03:55.625Z-8ca662f2",
+  "revision": "2026-12-15T15:12:17.956Z-20145837",
   "categories": [
     {
       "id": "brand",
@@ -201,12 +201,12 @@
       "alt": "Buds texture vfogo",
       "width": 2000,
       "height": 2000,
-      "category": "ecommerce",
+      "category": "illustration",
       "categoryIds": [
-        "ecommerce"
+        "illustration"
       ],
-      "categoryLabel": "E-commerce",
-      "title": "Autoral / SAMSUNG GALAXY BUDS2 PRO",
+      "categoryLabel": "Ilustração",
+      "title": "SAMSUNG GALAXY BUDS2 PRO",
       "hidden": false,
       "locked": true,
       "images": []
