@@ -1,6 +1,9 @@
 /* Zoom integrado ao runtime principal para manter a publicação compatível. */
 (function(){
   'use strict';
+  const inputModality=document.documentElement;
+  document.addEventListener('pointerdown',()=>inputModality.classList.add('has-pointer-modality'),true);
+  document.addEventListener('keydown',event=>{if(event.key==='Tab'||event.key.startsWith('Arrow'))inputModality.classList.remove('has-pointer-modality');},true);
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   const midpoint=touches=>({x:(touches[0].clientX+touches[1].clientX)/2,y:(touches[0].clientY+touches[1].clientY)/2});
   const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
@@ -1449,8 +1452,9 @@
       }
       viewer.classList.toggle('is-description-view',lightbox.descriptionOpen);syncViewerNavigation();
       const targetStyle=getComputedStyle(viewerStage),to={transform:targetStyle.transform,clipPath:targetStyle.clipPath};
+      const descriptionDuration=lightbox.descriptionOpen?760:840;
       if(!reducedMotion.matches&&typeof viewerStage.animate==='function'){
-        descriptionMotion.animation=viewerStage.animate([from,to],{duration:760,easing:'cubic-bezier(.22,.85,.25,1)',fill:'both'});
+        descriptionMotion.animation=viewerStage.animate([from,to],{duration:descriptionDuration,easing:lightbox.descriptionOpen?'cubic-bezier(.22,.85,.25,1)':'cubic-bezier(.22,1,.36,1)',fill:'both'});
       }
       viewerDescriptionPanel.classList.toggle('is-open',lightbox.descriptionOpen);viewerDescriptionPanel.tabIndex=lightbox.descriptionOpen?0:-1;
       if(lightbox.descriptionOpen)viewer.setAttribute('aria-describedby','viewerDescription');else viewer.removeAttribute('aria-describedby');
@@ -1459,7 +1463,7 @@
       descriptionMotion.promise=new Promise(resolve=>{
         descriptionMotion.resolve=resolve;
         const finish=()=>{descriptionMotion.resolve=null;descriptionMotion.animation?.cancel();descriptionMotion.animation=null;if(!lightbox.descriptionOpen){viewerDescriptionPanel.hidden=true;viewer.classList.remove('is-description-active');descriptionMotion.source=null;if(descriptionMotion.floatingMetadata){descriptionMotion.floatingMetadata=false;syncViewerMetadata();}}syncViewerNavigation();resolve(true);};
-        if(reducedMotion.matches)finish();else descriptionMotion.timer=setTimeout(finish,780);
+        if(reducedMotion.matches)finish();else descriptionMotion.timer=setTimeout(finish,descriptionDuration+20);
       });
       return descriptionMotion.promise;
     }

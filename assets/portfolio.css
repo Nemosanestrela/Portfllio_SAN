@@ -797,3 +797,7 @@ body.is-local-explore-type .image-viewer .viewer-info{row-gap:.75px!important;ga
 @media(max-width:768px){.viewer-swipe-hint{background:rgba(0,0,0,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.viewer-swipe-hint::before{display:none}.viewer-swipe-hint svg{width:70%;height:60px}.viewer-swipe-copy{font-weight:400}}
 /* Locked covers remain blurred in every gallery mode and input state. */
 .gallery-viewport .gallery-card.is-locked .gallery-card-media img{filter:blur(14px) brightness(.55)!important;-webkit-filter:blur(14px) brightness(.55)!important;transform:scale(1.15)!important;transition:none!important}
+/* Pointer focus can be reported inconsistently as :focus-visible by WebKit after taps. Keep rings for keyboard navigation only. */
+html.has-pointer-modality :is(button,a,.gallery-card):focus-visible{outline:none!important;outline-offset:0!important}
+:is(button,a,.gallery-card){-webkit-tap-highlight-color:transparent}
+.image-viewer.is-description-active:not(.is-description-view) .viewer-description-panel{transition-duration:.84s,.84s,0s;transition-timing-function:cubic-bezier(.22,1,.36,1),cubic-bezier(.22,.85,.25,1),linear;transition-delay:0s,0s,.84s}
