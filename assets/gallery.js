@@ -385,9 +385,7 @@
       const reveal = async () => {
         if (decoding) return;
         decoding = true;
-        if (typeof image.decode === 'function') {
-          try { await image.decode(); } catch (_) { /* Keep a loaded image usable if decoding is unavailable. */ }
-        }
+        // Reveal on load without waiting for a redundant decode promise.
         if (this.destroyed || version !== card.imageVersion) return;
         card.presented=true;card.button.style.removeProperty('opacity');
         image.onload = image.onerror = null;
