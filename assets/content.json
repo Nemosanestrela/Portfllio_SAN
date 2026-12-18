@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-16T02:34:34.467Z-c2a1cd24",
+  "revision": "2026-12-18T20:25:49.330Z-b9608a31",
   "categories": [
     {
       "id": "brand",
@@ -165,57 +165,9 @@
     },
     {
       "id": "project-252fd67f-f111-4a54-88c6-e5548cf83691",
-      "src": "assets/uploads/4-43732018-3a09-41ae-81de-21b110dc2d23.png",
+      "src": "assets/uploads/0-b6e9d542-bd3d-4461-bdbe-c0aa97d5b7f7.png",
       "alt": "Autoral",
-      "width": 3000,
-      "height": 3000,
-      "category": "illustration",
-      "categoryIds": [
-        "illustration"
-      ],
-      "categoryLabel": "Ilustração",
-      "title": "Autoral",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-1dac9ba5-5f6e-45a9-9e3b-f648217ddf29",
-      "src": "assets/uploads/linhas_xadrezverme-889a8602-dbe1-4352-9a12-a704f3895210.png",
-      "alt": "Linhas XadrezVerme",
-      "width": 3000,
-      "height": 3000,
-      "category": "illustration",
-      "categoryIds": [
-        "illustration"
-      ],
-      "categoryLabel": "Ilustração",
-      "title": "Autoral",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-a1207645-fe61-42b2-ace4-9c7f710dc393",
-      "src": "assets/uploads/buds-texture-vfogo-c533313e-8051-4aa9-89dd-31dac015c7e6.png",
-      "alt": "Buds texture vfogo",
-      "width": 2000,
-      "height": 2000,
-      "category": "illustration",
-      "categoryIds": [
-        "illustration"
-      ],
-      "categoryLabel": "Ilustração",
-      "title": "SAMSUNG GALAXY BUDS2 PRO",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-7f09b5b6-01ea-45dd-b3e9-4c64df3ac348",
-      "src": "assets/uploads/pet-02b17243-d4de-4ea8-bd00-14795bd1077a.png",
-      "alt": "Autoral",
-      "width": 1650,
+      "width": 1920,
       "height": 1080,
       "category": "illustration",
       "categoryIds": [
@@ -224,44 +176,59 @@
       "categoryLabel": "Ilustração",
       "title": "Autoral",
       "hidden": false,
-      "locked": true,
-      "images": []
+      "locked": false,
+      "images": [
+        {
+          "src": "assets/uploads/1-db5bd2c9-c0f9-4691-9d54-344567e97b98.gif",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
     },
     {
-      "id": "project-cddf1076-9ea3-41dc-b607-0f2d4da2bcbb",
-      "src": "assets/uploads/lata-1c7f6a1d-b87e-48f7-b2f6-636da530b6d9.png",
-      "alt": "Autoral",
-      "width": 1650,
+      "id": "project-4fd8171d-45e7-4de2-900b-110b9fe08d0d",
+      "src": "assets/uploads/3-b63514a6-9288-42e8-a9e8-053dac67e7c9.png",
+      "alt": "Ilustração autoral",
+      "width": 1920,
       "height": 1080,
-      "category": "illustration",
+      "category": "brand",
       "categoryIds": [
+        "brand",
         "illustration"
       ],
-      "categoryLabel": "Ilustração",
-      "title": "Autoral",
-      "hidden": false,
-      "locked": true,
-      "images": []
-    },
-    {
-      "id": "project-abfcf7cf-9dba-4c6f-b05c-59c5e85999b9",
-      "src": "assets/uploads/mao_estrela_colorida-059fb9c9-2e34-47ac-8554-f676226564bc.png",
-      "alt": "Autoral",
-      "width": 2000,
-      "height": 1138,
-      "category": "illustration",
-      "categoryIds": [
-        "illustration"
-      ],
-      "categoryLabel": "Ilustração",
-      "title": "Autoral",
-      "hidden": false,
-      "locked": true,
-      "images": []
+      "categoryLabel": "Brand / Ilustração",
+      "title": "Samsung Galaxy Buds2 Pro",
+      "images": [
+        {
+          "src": "assets/uploads/free_newsprint-folded-poster-mockup-set_-demo-_b-085c95d3-1a22-42b2-bffd-4b9bb2aa6f9f.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/2-cb864912-59f4-403e-b30a-50bea0c274ea.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/4-590327b7-db58-4012-88aa-679166456511.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/sem-titulo-1-e9249a23-2242-4694-9bb0-252f2c2276f0.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
     }
   ],
   "about": {
-    "firstText": "Sou designer gráfico e ilustrador, curioso por natureza e apaixonado por tudo aquilo que envolve criatividade, expressão e novas formas de enxergar o mundo.\n\nGosto de explorar ideias, experimentar caminhos e encontrar novos significados. Pra mim, criar é um processo de descoberta, uma maneira de traduzir pensamentos, referências e experiências em algo visual.",
+    "firstText": "Sou designer gráfico, ilustrador, diretor de arte e curioso, apaixonado por tudo aquilo que envolve criatividade, expressão e novas formas de enxergar o mundo.\n\nGosto de explorar ideias, experimentar caminhos e encontrar novos significados. Pra mim, criar é um processo de descoberta, uma maneira de traduzir pensamentos, referências e experiências em algo visual.",
     "lastText": "Minha trajetória sempre esteve conectada à arte, ao design e à ilustração. Entre diferentes projetos, linguagens e processos criativos, fui descobrindo novas maneiras de me expressar e ampliando meu olhar sobre o que é possível criar.\n\nGosto de pensar que meu trabalho é um reflexo desse percurso: uma mistura de experiências, influências e um desejo constante de continuar explorando o novo.",
     "firstName": "RAFAEL",
     "lastName": "SAN",
