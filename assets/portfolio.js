@@ -2316,7 +2316,7 @@
       modeControl.innerHTML='<span class="mobile-mode-window"><span class="mobile-mode-label">Explorar</span></span>';
       modeControl.setAttribute('aria-label','Modo Explorar. Deslize para baixo para Grade ou para cima para Explorar');
       modeControl.setAttribute('aria-pressed','false');filterDisclosure.append(modeControl);
-      const placeModeControl=()=>{modeControl.style.setProperty('--mode-filter-top',(filterOptions.offsetTop-modeControl.offsetHeight-12)+'px');modeControl.style.setProperty('--mode-filter-left',filterOptions.offsetLeft+'px');modeControl.inert=!state.filtersOpen;};
+      const placeModeControl=()=>{modeControl.style.setProperty('--mode-filter-top',(modeMedia.matches?filterOptions.offsetTop-modeControl.offsetHeight-12:filterOptions.offsetTop+filterOptions.offsetHeight+12)+'px');modeControl.style.setProperty('--mode-filter-left',filterOptions.offsetLeft+'px');modeControl.inert=!state.filtersOpen;};
       new ResizeObserver(placeModeControl).observe(filterOptions);new MutationObserver(placeModeControl).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',placeModeControl,{passive:true});requestAnimationFrame(placeModeControl);
       window.SanLiquidGlass?.bindViewerButtons?.([modeControl]);window.SanLiquidGlass?.bindModeText?.(modeControl);window.SanLiquidGlass?.bindModeEntrance?.(modeControl,filterDisclosure);
       const modeTypeSource=document.querySelector('.filter-button');if(modeTypeSource){const t=getComputedStyle(modeTypeSource);Object.assign(modeControl.style,{fontFamily:t.fontFamily,fontWeight:t.fontWeight,fontSize:(parseFloat(t.fontSize)*1.1)+'px',letterSpacing:t.letterSpacing});}
@@ -2327,7 +2327,7 @@
       let modeDemoShown=false;
       const demonstrateModeReel=()=>{
         if(!filterDisclosure.classList.contains('is-open'))return;
-        if(modeDemoShown||!filterDisclosure.classList.contains('is-mode-ready')||!modeMedia.matches)return;
+        if(modeDemoShown||!filterDisclosure.classList.contains('is-mode-ready'))return;
         modeDemoShown=true;if(reducedMotion.matches)return;
         const label=modeControl.querySelector('.mobile-mode-label');
         label.getAnimations().forEach(animation=>animation.cancel());modeControl.querySelectorAll('.mobile-mode-outgoing').forEach(node=>node.remove());
@@ -2366,7 +2366,7 @@
       new MutationObserver(()=>{if(!filterDisclosure.classList.contains('is-open')){modeControl.getAnimations().forEach(a=>a.cancel());modeControl.querySelector('.mobile-mode-label').getAnimations().forEach(a=>a.cancel());modeControl.querySelectorAll('.mobile-mode-outgoing').forEach(node=>node.remove());fitModeControl();}}).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});
       let modeAnimations=[],modePointer=null,modeSuppressClick=0;
       const changeMobileMode=(next,swipeDirection)=>{
-        if(!modeMedia.matches||gallery.mode===next)return;
+        if(gallery.mode===next)return;
         modeControl.getAnimations().forEach(a=>a.cancel());
         hapticFeedback();
         const origins=new Map();
@@ -2392,7 +2392,7 @@
       for(const type of ['pointerup','pointercancel','lostpointercapture'])modeControl.addEventListener(type,()=>{modePointer=null;});
       modeControl.addEventListener('click',event=>event.preventDefault());
       modeControl.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();changeMobileMode(e.key==='ArrowDown'?'grid':'free',e.key==='ArrowDown'?-1:1);}});
-      modeMedia.addEventListener('change',()=>{modeAnimations.forEach(a=>a.cancel());if(!modeMedia.matches&&gallery.mode==='grid'){state.mode='free';gallery.setMode('free');modeControl.querySelector('.mobile-mode-label').textContent='Explorar';modeControl.setAttribute('aria-pressed','false');}});
+      modeMedia.addEventListener('change',()=>{modeAnimations.forEach(a=>a.cancel());placeModeControl();fitModeControl();});
     }
     $$('[data-filter]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === state.category)));
     if (viewer) {
@@ -2436,6 +2436,8 @@
 
     const reportDialog=$('#testerReportDialog'),reportForm=$('#testerReportForm'),reportLaunch=$('#testerReportLaunch');
     if(reportDialog&&reportForm&&reportLaunch){
+      window.SanLiquidGlass?.bindReportReaction?.(reportLaunch);
+      window.SanLiquidGlass?.bindModeText?.(reportLaunch,'.report-motion-label');
       const reportStatus=$('#testerReportStatus'),reportFile=$('#testerReportImage'),reportMessage=$('#testerReportMessage'),reportSend=reportForm.querySelector('[type=submit]');let reportSending=false;
       reportLaunch.addEventListener('click',()=>{if(!reportDialog.open){reportDialog.showModal();const dot=$('#cursor');if(dot){reportDialog.append(dot);if(typeof dot.showPopover==='function'){dot.setAttribute('popover','manual');dot.showPopover();}}focusWithoutScroll(reportMessage);}});
       $('#testerReportClose').addEventListener('click',()=>reportDialog.close());
