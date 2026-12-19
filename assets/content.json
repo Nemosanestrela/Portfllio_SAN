@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T17:34:15.222Z-ef1d6383",
+  "revision": "2026-12-19T17:59:15.771Z-58b9dd41",
   "categories": [
     {
       "id": "brand",
@@ -267,6 +267,22 @@
           "height": 1080
         }
       ]
+    },
+    {
+      "id": "project-de328037-419a-43e6-99be-c5703f3783a5",
+      "src": "assets/uploads/poster-ad62468a-563b-4bcd-9a90-9978b57d0545.png",
+      "alt": "IZZO BRAND",
+      "width": 1920,
+      "height": 1080,
+      "category": "brand",
+      "categoryIds": [
+        "brand",
+        "category-b5823bb7-bd23-4044-9817-6019703fa702"
+      ],
+      "categoryLabel": "Brand / Direção de Arte",
+      "title": "IZZO BRAND",
+      "locked": true,
+      "images": []
     }
   ],
   "about": {
