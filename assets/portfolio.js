@@ -2407,7 +2407,57 @@
     }
     applyView(initialView);
     updateGalleryHint();
-    startPageIntro();
+    // Welcome gates the existing portfolio entrance, keeping it behind the first screen.
+    const testerWelcome=$('#testerWelcome'),testerStart=$('#testerStart');
+    if(testerWelcome&&testerStart){
+      const savedInert=[...body.children].filter(node=>node!==testerWelcome&&!['SCRIPT','STYLE'].includes(node.tagName)).map(node=>({node,inert:node.inert}));
+      savedInert.forEach(({node})=>node.inert=true);
+      const copy=$('#testerWelcomeCopy');let readTimer=0,entered=false;
+      const prepareWelcomeLines=()=>{
+        const walker=document.createTreeWalker(copy,NodeFilter.SHOW_TEXT),nodes=[];
+        while(walker.nextNode())nodes.push(walker.currentNode);
+        for(const node of nodes){const fragment=document.createDocumentFragment();for(const word of node.textContent.split(/(\s+)/)){if(!word)continue;if(/^\s+$/.test(word))fragment.append(document.createTextNode(word));else{const span=document.createElement('span');span.className='tester-line-word';span.textContent=word;fragment.append(span);}}node.replaceWith(fragment);}
+        let lastTop=-Infinity,line=-1;
+        for(const word of copy.querySelectorAll('.tester-line-word')){const top=word.getBoundingClientRect().top;if(Math.abs(top-lastTop)>4){line++;lastTop=top;}word.style.setProperty('--welcome-line-delay',(750+line*280)+'ms');word.style.setProperty('--welcome-exit-delay',(line*55)+'ms');}
+        copy.classList.add('is-prepared');
+        readTimer=setTimeout(()=>{testerStart.hidden=false;},reducedMotion.matches?0:750+Math.max(0,line)*280+1250);
+      };
+      document.fonts.ready.then(prepareWelcomeLines);      testerWelcome.tabIndex=-1;focusWithoutScroll(testerWelcome);
+      testerStart.addEventListener('click',()=>{
+        if(entered)return;entered=true;clearTimeout(readTimer);testerStart.disabled=true;testerWelcome.classList.add('is-leaving');
+        const delays=[...copy.querySelectorAll('.tester-line-word')].map(word=>parseFloat(word.style.getPropertyValue('--welcome-exit-delay'))||0);
+        setTimeout(()=>{
+          document.documentElement.classList.remove('tester-welcome-open');savedInert.forEach(({node,inert})=>node.inert=inert);testerWelcome.hidden=true;testerWelcome.inert=true;
+          intro.complete=false;body.classList.remove('is-ready','is-gallery-ready');state.mode='free';gallery?.setMode('free');applyView('projects');history.replaceState(historyEntry('projects'),'',hashForView('projects'));syncNavigationPresentation();startPageIntro();focusWithoutScroll(galleryRoot);
+        },reducedMotion.matches?0:Math.max(0,...delays)+850);
+      });    }else{document.documentElement.classList.remove('tester-welcome-open');startPageIntro();}
+
+    const reportDialog=$('#testerReportDialog'),reportForm=$('#testerReportForm'),reportLaunch=$('#testerReportLaunch');
+    if(reportDialog&&reportForm&&reportLaunch){
+      const reportStatus=$('#testerReportStatus'),reportFile=$('#testerReportImage'),reportMessage=$('#testerReportMessage'),reportSend=reportForm.querySelector('[type=submit]');let reportSending=false;
+      reportLaunch.addEventListener('click',()=>{if(!reportDialog.open){reportDialog.showModal();const dot=$('#cursor');if(dot){reportDialog.append(dot);if(typeof dot.showPopover==='function'){dot.setAttribute('popover','manual');dot.showPopover();}}focusWithoutScroll(reportMessage);}});
+      $('#testerReportClose').addEventListener('click',()=>reportDialog.close());
+      reportDialog.addEventListener('close',()=>{const dot=$('#cursor');if(dot){if(dot.hasAttribute('popover')){dot.hidePopover();dot.removeAttribute('popover');}body.append(dot);}});
+      $('#testerAttachButton').addEventListener('click',()=>{if(reportSending)return;try{if(typeof reportFile.showPicker==='function')reportFile.showPicker();else reportFile.click();}catch{reportFile.click();}});
+      const updateAttachmentName=()=>{$('#testerAttachmentName').textContent=reportFile.files[0]?.name||'';};
+      reportFile.addEventListener('change',updateAttachmentName);reportForm.addEventListener('reset',()=>requestAnimationFrame(updateAttachmentName));
+      reportDialog.addEventListener('click',event=>{if(event.target!==reportDialog)return;const r=reportDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reportDialog.close();});
+      reportFile.addEventListener('change',()=>{reportFile.setCustomValidity('');const file=reportFile.files[0];if(file&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)){reportFile.setCustomValidity('Escolha uma imagem PNG, JPG, WebP ou GIF com até 10 MB.');reportFile.reportValidity();}});
+      reportForm.addEventListener('submit',async event=>{
+        event.preventDefault();if(reportSending)return;if(!reportForm.reportValidity()){reportStatus.textContent='Escreva seu relato e confira a imagem selecionada antes de enviar.';return;}
+        const endpoint=$('#contactForm')?.dataset.endpoint;if(!endpoint){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
+        const data=new FormData(reportForm);if(!reportFile.files.length)data.delete('attachment');
+        data.set('contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`);
+        reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportFile.disabled=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando seu reporte…';
+        const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+        try{
+          const response=await fetch(endpoint,{method:'POST',headers:{Accept:'application/json'},body:data,signal:controller.signal});
+          const result=await response.json().catch(()=>null);if(!response.ok||!result||(result.success!==true&&result.success!=='true'))throw new Error('Envio rejeitado');
+          reportForm.reset();reportStatus.textContent='Reporte enviado. Obrigado por ajudar!';
+        }catch(error){reportStatus.textContent=error.name==='AbortError'?'O envio demorou mais que o esperado. Seu relato foi mantido; tente novamente.':'Não foi possível enviar. Seu relato e a imagem foram mantidos; tente novamente.';}
+        finally{clearTimeout(timeout);reportSending=false;reportForm.removeAttribute('aria-busy');reportSend.disabled=false;reportMessage.readOnly=false;reportFile.disabled=false;reportSend.textContent='ENVIAR';}
+      });
+    }
     const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
     if(window.parent!==window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^[a-f0-9-]{36}$/i.test(previewParams.get('preview')||'')&&['about','contact'].includes(previewSection)){
       setExploreMenu(true);

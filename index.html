@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="tester-welcome-open">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,17 +13,40 @@
 <link rel="preload" href="assets/fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/Humane-Variable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/Inter-Variable.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/portfolio.css?v=4460cac637">
+<link rel="stylesheet" href="assets/portfolio.css?v=f9e69959aa">
 <script src="assets/projects.js?v=356de6d237" defer></script>
 <script src="assets/site-settings.js?v=cc51ea6b4c" defer></script>
 <script src="assets/content.js?v=b73bd6fce7" defer></script>
 <script src="assets/responsive-images.js?v=13039ba8c7" defer></script>
 <script src="assets/gallery.js?v=34a2f12284" defer></script>
 <script src="assets/liquid-glass.js?v=c311309c9d" defer></script>
-<script src="assets/portfolio.js?v=1b12a4cbbc" defer></script>
+<script src="assets/portfolio.js?v=904ce4ad84" defer></script>
 <script src="assets/about.js?v=46ad82cf29" defer></script>
 </head>
 <body>
+<section class="tester-welcome" id="testerWelcome" aria-labelledby="testerWelcomeTitle">
+  <div class="tester-welcome-inner">
+    <h1 id="testerWelcomeTitle"><sup aria-hidden="true">®</sup>SAN</h1>
+    <div id="testerWelcomeCopy"><p class="tester-welcome-lead"><strong>Que bom ter você por aqui</strong></p><p>Você está participando de uma etapa de testes do meu novo portfólio. Fique à vontade para explorar, interagir e descobrir tudo o que preparei. Se encontrar algum bug, uma animação estranha ou algo que não funcione como esperado, é só clicar no botão <strong class="tester-report-word">Reportar</strong> e me contar o que aconteceu. Seu feedback vai me ajudar a tornar essa experiência ainda melhor.</p><p class="tester-welcome-thanks">Obrigado por fazer parte desse processo</p></div>
+    <button type="button" class="tester-glass tester-start" id="testerStart" hidden>EXPLORAR</button>
+  </div>
+</section>
+<button type="button" class="tester-glass tester-report-launch" id="testerReportLaunch" aria-haspopup="dialog" aria-controls="testerReportDialog">Reportar</button>
+<dialog class="tester-report-dialog" id="testerReportDialog" aria-labelledby="testerReportTitle">
+  <form id="testerReportForm" enctype="multipart/form-data">
+    <div class="tester-report-heading"><h2 id="testerReportTitle">Reportar</h2><button type="button" class="tester-dialog-close" id="testerReportClose" aria-label="Fechar reporte">×</button></div>
+
+
+    <textarea id="testerReportMessage" name="message" rows="5" maxlength="6000" required aria-label="Descreva o problema" placeholder="Descreva o problema e como ele aconteceu…"></textarea>
+    <div class="tester-attachment-row"><button type="button" class="tester-attach-button" id="testerAttachButton" aria-label="Anexar imagem" title="Anexar imagem (até 10 MB)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 17 8-8a3 3 0 0 0-4.24-4.24l-8 8a5 5 0 0 0 7.07 7.07l8-8M8 14l7-7"/></svg></button><span id="testerAttachmentName" aria-live="polite"></span></div>
+    <input id="testerReportImage" type="file" name="attachment" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Imagem anexa" hidden>
+    <input type="hidden" name="_subject" value="Portfólio — reporte da fase de testes">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <p class="tester-report-status" id="testerReportStatus" role="status" aria-live="polite"></p>
+    <button type="submit" class="tester-glass tester-report-send">ENVIAR</button>
+  </form>
+</dialog>
 <div id="cursor" aria-hidden="true"></div>
 <div class="header-blur" id="headerBlur" aria-hidden="true"></div>
 <header class="site-header" id="siteHeader">
