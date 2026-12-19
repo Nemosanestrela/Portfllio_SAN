@@ -1164,3 +1164,39 @@ body:is(.lightbox-is-open,.panel-is-open,.explore-menu-is-active,.explore-menu-i
 body:has(.viewer-swipe-hint.is-visible) .tester-report-launch{z-index:299!important}
 .image-viewer .viewer-swipe-hint{z-index:100}
 .image-viewer .viewer-swipe-hint::before{inset:0}
+/* Show the welcome screen once in each browsing session. */
+.contact-form [type=submit].is-sending::after,.tester-report-dialog [type=submit].is-sending::after{content:"";display:inline-block;width:1.15em;text-align:left;animation:form-submit-dots 1.05s steps(4,end) infinite}
+@keyframes form-submit-dots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+@media(prefers-reduced-motion:reduce){.tester-report-launch{transition:none}.contact-form [type=submit].is-sending::after,.tester-report-dialog [type=submit].is-sending::after{animation:none;content:"..."}}
+/* Keep the sending label and its animated dots centred as one unit. */
+.contact-form [type=submit].is-sending,.tester-report-dialog [type=submit].is-sending{display:inline-flex;align-items:center;justify-content:center;gap:0;text-align:center;white-space:nowrap;user-select:none;cursor:default}
+.tester-report-dialog [type=submit].is-sending{font-size:26px}
+@media(max-width:768px){.tester-report-dialog [type=submit].is-sending{font-size:22px}}
+.contact-form [type=submit].is-sending::after,.tester-report-dialog [type=submit].is-sending::after{flex:none;width:1em;text-align:left}
+.contact-form [type=submit],.tester-report-dialog [type=submit],.contact-status,.tester-report-status{user-select:none}
+/* A single centred text group replaces the earlier pseudo-element dots. */
+.contact-form [type=submit].is-sending::after,.tester-report-dialog [type=submit].is-sending::after{content:none!important;display:none!important;animation:none!important}
+.contact-form [type=submit].is-sending,.tester-report-dialog [type=submit].is-sending{display:flex;align-items:center;justify-content:center;padding-inline:0}
+.submit-progress{display:inline-flex;align-items:baseline;justify-content:center;width:max-content;max-width:100%;white-space:nowrap;line-height:1;user-select:none}
+.submit-progress-dots{display:inline-flex;flex:none;width:.58em;justify-content:flex-start}
+.submit-progress-dots>span{opacity:0;animation:submit-progress-dot 1.1s ease-in-out infinite}
+.submit-progress-dots>span:nth-child(2){animation-delay:.18s}.submit-progress-dots>span:nth-child(3){animation-delay:.36s}
+@keyframes submit-progress-dot{0%,12%,90%,100%{opacity:0}30%,72%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.submit-progress-dots>span{animation:none;opacity:1}}
+/* Desktop mode capsule: sample the page backdrop on the capsule itself. */
+@media(min-width:769px){
+.filter-disclosure>.mobile-gallery-mode.has-filter-material{backdrop-filter:blur(13.5px) saturate(1.6)!important;-webkit-backdrop-filter:blur(13.5px) saturate(1.6)!important}
+}
+/* Fade moving selector text at the upper/lower edges, keeping its glass intact. */
+@media(min-width:769px){
+.mobile-gallery-mode.viewer-motion-button>.viewer-motion-glyph>.mobile-mode-window{mask-image:linear-gradient(to bottom,transparent 0%,#000 24%,#000 76%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 24%,#000 76%,transparent 100%)}
+}
+/* Fade the glass and label together without an opacity backdrop boundary on the button. */
+.tester-report-launch>.report-motion-skin,.tester-report-launch>.viewer-motion-glyph{opacity:0;transition:opacity .5s cubic-bezier(.22,1,.36,1)}
+.tester-report-launch{pointer-events:none}
+body.is-ready:not(:has(#testerReportDialog[open])) .tester-report-launch{pointer-events:auto}
+body.is-ready:not(:has(#testerReportDialog[open])) .tester-report-launch>.report-motion-skin,body.is-ready:not(:has(#testerReportDialog[open])) .tester-report-launch>.viewer-motion-glyph{opacity:1}
+@media(prefers-reduced-motion:reduce){.tester-report-launch>.report-motion-skin,.tester-report-launch>.viewer-motion-glyph{transition:none}}
+/* Hide the grade scrollbar while preserving touch and wheel scrolling. */
+.gallery-viewport.is-grid{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
+.gallery-viewport.is-grid::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}

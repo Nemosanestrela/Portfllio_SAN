@@ -579,7 +579,7 @@
     }
 
     function syncNavigationPresentation(){
-      const reveal=state.view==='projects'&&(state.mode==='free'||(state.mode==='grid'&&document.documentElement.clientWidth<=768));
+      const reveal=state.view==='projects'&&(state.mode==='free'||state.mode==='grid');
       body.classList.toggle('has-explore-menu',reveal);
       burger?.setAttribute('aria-controls',reveal?'exploreMenuContent':'mobileNav');
     }
@@ -965,12 +965,12 @@
         if(open)return;
         clearTimeout(exploreMenuMotion.openDelay);exploreMenuMotion.openDelay=0;body.classList.remove('explore-menu-is-preparing');return;
       }
-      if(open&&document.documentElement.clientWidth<=768&&state.view==='projects'&&(state.mode==='free'||(state.mode==='grid'&&document.documentElement.clientWidth<=768))&&!exploreMenuMotion.active&&!reducedMotion.matches){
+      if(open&&document.documentElement.clientWidth<=768&&state.view==='projects'&&(state.mode==='free'||state.mode==='grid')&&!exploreMenuMotion.active&&!reducedMotion.matches){
         body.classList.add('explore-menu-is-preparing');
         exploreMenuMotion.openDelay=setTimeout(()=>{exploreMenuMotion.openDelay=0;setExploreMenu(true);body.classList.remove('explore-menu-is-preparing');},160);
         return;
       }
-      if((state.view==='projects'&&(state.mode==='free'||(state.mode==='grid'&&document.documentElement.clientWidth<=768)))||exploreMenuMotion.active){setExploreMenu(open,restoreFocus);return;}
+      if((state.view==='projects'&&(state.mode==='free'||state.mode==='grid'))||exploreMenuMotion.active){setExploreMenu(open,restoreFocus);return;}
       state.menuOpen = Boolean(open && !lightbox.open);
       if (mobileNav) {
         mobileNav.classList.toggle('open', state.menuOpen);
@@ -1870,6 +1870,7 @@
       message.addEventListener('input', resizeMessage);
       if (document.fonts) document.fonts.ready.then(resizeMessage);
     }
+    const makeSendingLabel=()=>{const label=document.createElement('span');label.className='submit-progress';label.append(document.createTextNode('Enviando'));const dots=document.createElement('span');dots.className='submit-progress-dots';dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const dot=document.createElement('span');dot.textContent='.';dots.append(dot);}label.append(dots);return label;};
     const contactForm = $('#contactForm');
     if (contactForm) {
       const status = $('#contactSuccess');
@@ -1899,7 +1900,8 @@
         sending = true;
         contactForm.setAttribute('aria-busy', 'true');
         submitButton.disabled = true;
-        submitLabel.textContent = 'Enviando…';
+        submitLabel.replaceChildren(makeSendingLabel());
+        submitButton.classList.add('is-sending');
         controls.forEach(control => { control.readOnly = true; });
         showContactStatus('Enviando sua mensagem…');
         const controller = new AbortController();
@@ -1932,6 +1934,7 @@
           contactForm.removeAttribute('aria-busy');
           submitButton.disabled = false;
           submitLabel.textContent = originalLabel;
+          submitButton.classList.remove('is-sending');
           controls.forEach((control, index) => { control.readOnly = readonly[index]; });
         }
       });
@@ -2413,7 +2416,7 @@
     updateGalleryHint();
     // Welcome gates the existing portfolio entrance, keeping it behind the first screen.
     const testerWelcome=$('#testerWelcome'),testerStart=$('#testerStart');
-    if(testerWelcome&&testerStart){
+    if(testerWelcome&&testerStart&&sessionStorage.getItem('sanTesterWelcomeSeen')!=='1'){
       const savedInert=[...body.children].filter(node=>node!==testerWelcome&&!['SCRIPT','STYLE'].includes(node.tagName)).map(node=>({node,inert:node.inert}));
       savedInert.forEach(({node})=>node.inert=true);
       const copy=$('#testerWelcomeCopy');let readTimer=0,entered=false;
@@ -2428,13 +2431,13 @@
       };
       document.fonts.ready.then(prepareWelcomeLines);      testerWelcome.tabIndex=-1;focusWithoutScroll(testerWelcome);
       testerStart.addEventListener('click',()=>{
-        if(entered)return;entered=true;clearTimeout(readTimer);testerStart.disabled=true;testerWelcome.classList.add('is-leaving');
+        if(entered)return;entered=true;try{sessionStorage.setItem('sanTesterWelcomeSeen','1')}catch{};clearTimeout(readTimer);testerStart.disabled=true;testerWelcome.classList.add('is-leaving');
         const delays=[...copy.querySelectorAll('.tester-line-word')].map(word=>parseFloat(word.style.getPropertyValue('--welcome-exit-delay'))||0);
         setTimeout(()=>{
           document.documentElement.classList.remove('tester-welcome-open');savedInert.forEach(({node,inert})=>node.inert=inert);testerWelcome.hidden=true;testerWelcome.inert=true;
           intro.complete=false;body.classList.remove('is-ready','is-gallery-ready');state.mode='free';gallery?.setMode('free');applyView('projects');history.replaceState(historyEntry('projects'),'',hashForView('projects'));syncNavigationPresentation();startPageIntro();focusWithoutScroll(galleryRoot);
         },reducedMotion.matches?0:Math.max(0,...delays)+850);
-      });    }else{document.documentElement.classList.remove('tester-welcome-open');startPageIntro();}
+      });    }else{if(testerWelcome)testerWelcome.hidden=true;document.documentElement.classList.remove('tester-welcome-open');startPageIntro();}
 
     const reportDialog=$('#testerReportDialog'),reportForm=$('#testerReportForm'),reportLaunch=$('#testerReportLaunch');
     if(reportDialog&&reportForm&&reportLaunch){
@@ -2463,7 +2466,7 @@
       reportDialog.addEventListener('click',event=>{if(event.target!==reportDialog)return;const r=reportDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reportDialog.close();});
       reportFile.addEventListener('change',()=>{reportFile.setCustomValidity('');const file=reportFile.files[0];if(file&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)){reportFile.setCustomValidity('Escolha uma imagem PNG, JPG, WebP ou GIF com até 10 MB.');reportFile.reportValidity();}});
       let reportAttempt=null;
-      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearTimeout(reportAttempt.timeout);clearTimeout(reportAttempt.deadline);reportAttempt.frame.remove();}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
+      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearTimeout(reportAttempt.timeout);clearTimeout(reportAttempt.deadline);reportAttempt.frame.remove();}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';reportSend.classList.remove('is-sending');if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
       window.addEventListener('message',event=>{if(event.origin!==location.origin||!reportAttempt||event.source!==reportAttempt.window||event.data?.type!=='san-report-confirmed'||event.data.attempt!==reportAttempt.id)return;finishReportAttempt('Reporte enviado. Obrigado por ajudar!',true);});
       reportForm.addEventListener('submit',event=>{
         event.preventDefault();if(reportSending)return;if(!reportForm.reportValidity()){reportStatus.textContent='Escreva seu relato e confira a imagem selecionada antes de enviar.';return;}
@@ -2472,7 +2475,7 @@
         const frame=document.createElement('iframe');frame.name=target;frame.hidden=true;frame.title='Processamento do reporte';reportDialog.append(frame);const delivery=frame.contentWindow;        const next=new URL('https://rafasan.com.br/');next.searchParams.set('san-report-confirmed',id);
         for(const [name,value] of [['_next',next.href],['_url','https://rafasan.com.br/'],['contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`]]){let field=reportForm.querySelector(`input[name="${name}"]`);if(!field){field=document.createElement('input');field.type='hidden';field.name=name;reportForm.append(field);}field.value=value;}
         reportForm.action=action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target=target;
-        reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando seu reporte…';
+        reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.replaceChildren(makeSendingLabel());reportSend.classList.add('is-sending');reportStatus.textContent='Enviando seu reporte…';
         reportAttempt={id,window:delivery,frame,timeout:0,deadline:0};
         reportAttempt.deadline=setTimeout(()=>finishReportAttempt('Reporte recebido para envio. Obrigado por ajudar!',true),120000);
         reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='Reporte recebido para envio. Obrigado por ajudar!';},30000);
