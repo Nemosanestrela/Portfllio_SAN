@@ -1153,3 +1153,10 @@ body:is(.lightbox-is-open,.panel-is-open,.explore-menu-is-active,.explore-menu-i
 
 /* Keep selector text at native scale while only its material expands. */
 @media(min-width:769px){.filter-disclosure>.mobile-gallery-mode{will-change:transform}.filter-disclosure>.mobile-gallery-mode>.lg-material-layer{will-change:transform;transform-origin:center;backface-visibility:hidden}}
+
+/* Desktop entrance: shape, glass and label share one transform and timeline. */
+@media(min-width:769px){
+.filter-disclosure>.mobile-gallery-mode{transition:visibility 0s linear .44s;opacity:0}
+.filter-disclosure.is-open.is-mode-ready>.mobile-gallery-mode{opacity:1}
+.filter-disclosure>.mobile-gallery-mode .mobile-mode-window{filter:none;transition:none}
+}

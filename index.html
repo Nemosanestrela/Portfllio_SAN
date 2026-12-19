@@ -2,6 +2,10 @@
 <html lang="pt-BR" class="tester-welcome-open">
 <head>
 <meta charset="UTF-8">
+<script>
+// The native attachment response returns to this existing page, never a new window.
+(()=>{const attempt=new URLSearchParams(location.search).get('san-report-confirmed');if(window.parent!==window&&/^[a-f0-9-]{36}$/i.test(attempt||'')){window.sanReportConfirmation=true;document.documentElement.style.display='none';window.parent.postMessage({type:'san-report-confirmed',attempt},location.origin);}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <title>SAN — Portfólio</title>
@@ -13,14 +17,14 @@
 <link rel="preload" href="assets/fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/Humane-Variable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/Inter-Variable.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/portfolio.css?v=58d57bb353">
+<link rel="stylesheet" href="assets/portfolio.css?v=345dd18404">
 <script src="assets/projects.js?v=356de6d237" defer></script>
 <script src="assets/site-settings.js?v=cc51ea6b4c" defer></script>
 <script src="assets/content.js?v=b73bd6fce7" defer></script>
 <script src="assets/responsive-images.js?v=13039ba8c7" defer></script>
 <script src="assets/gallery.js?v=34a2f12284" defer></script>
-<script src="assets/liquid-glass.js?v=98d80f5e23" defer></script>
-<script src="assets/portfolio.js?v=315ee0c495" defer></script>
+<script src="assets/liquid-glass.js?v=13deaec33c" defer></script>
+<script src="assets/portfolio.js?v=eee9e6f954" defer></script>
 <script src="assets/about.js?v=46ad82cf29" defer></script>
 </head>
 <body>

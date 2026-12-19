@@ -1903,7 +1903,8 @@
         controls.forEach(control => { control.readOnly = true; });
         showContactStatus('Enviando sua mensagem…');
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 20000);
+        const pendingNotice = setTimeout(() => showContactStatus('O serviço ainda está processando. Aguarde a confirmação para evitar duplicar o envio.'), 20000);
+        const timeout = setTimeout(() => controller.abort(), 120000);
         try {
           const response = await fetch(contactForm.dataset.endpoint, {
             method: 'POST',
@@ -1919,13 +1920,14 @@
           contactForm.reset();
         } catch (error) {
           const text = error.name === 'AbortError'
-            ? 'O envio demorou mais que o esperado. Seus dados foram mantidos; tente novamente.'
+            ? 'O serviço não confirmou o envio. A mensagem pode ter sido entregue; confira antes de reenviar. Seus dados foram mantidos.'
             : navigator.onLine === false
               ? 'Você está sem conexão. Confira sua rede e tente novamente.'
               : 'Não foi possível enviar agora. Seus dados foram mantidos; tente novamente em instantes.';
           showContactStatus(text, true);
         } finally {
           clearTimeout(timeout);
+          clearTimeout(pendingNotice);
           sending = false;
           contactForm.removeAttribute('aria-busy');
           submitButton.disabled = false;
@@ -2461,17 +2463,18 @@
       reportDialog.addEventListener('click',event=>{if(event.target!==reportDialog)return;const r=reportDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reportDialog.close();});
       reportFile.addEventListener('change',()=>{reportFile.setCustomValidity('');const file=reportFile.files[0];if(file&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)){reportFile.setCustomValidity('Escolha uma imagem PNG, JPG, WebP ou GIF com até 10 MB.');reportFile.reportValidity();}});
       let reportAttempt=null;
-      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearTimeout(reportAttempt.timeout);reportAttempt.frame.remove();}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
+      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearTimeout(reportAttempt.timeout);clearTimeout(reportAttempt.deadline);reportAttempt.frame.remove();}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
       window.addEventListener('message',event=>{if(event.origin!==location.origin||!reportAttempt||event.source!==reportAttempt.window||event.data?.type!=='san-report-confirmed'||event.data.attempt!==reportAttempt.id)return;finishReportAttempt('Reporte enviado. Obrigado por ajudar!',true);});
       reportForm.addEventListener('submit',event=>{
         event.preventDefault();if(reportSending)return;if(!reportForm.reportValidity()){reportStatus.textContent='Escreva seu relato e confira a imagem selecionada antes de enviar.';return;}
         const action=$('#contactForm')?.action;if(!action){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
         const id=crypto.randomUUID(),target='san_report_'+id.replaceAll('-','');
-        const frame=document.createElement('iframe');frame.name=target;frame.hidden=true;frame.title='Processamento do reporte';reportDialog.append(frame);const delivery=frame.contentWindow;        const next=new URL('report-confirmation.html',location.href);next.searchParams.set('attempt',id);
+        const frame=document.createElement('iframe');frame.name=target;frame.hidden=true;frame.title='Processamento do reporte';reportDialog.append(frame);const delivery=frame.contentWindow;        const next=new URL(location.href);next.search='';next.hash='';next.searchParams.set('san-report-confirmed',id);
         for(const [name,value] of [['_next',next.href],['_url',location.href],['contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`]]){let field=reportForm.querySelector(`input[name="${name}"]`);if(!field){field=document.createElement('input');field.type='hidden';field.name=name;reportForm.append(field);}field.value=value;}
         reportForm.action=action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target=target;
         reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando seu reporte…';
-        reportAttempt={id,window:delivery,frame,timeout:0};
+        reportAttempt={id,window:delivery,frame,timeout:0,deadline:0};
+        reportAttempt.deadline=setTimeout(()=>finishReportAttempt('O serviço não confirmou o reporte. Ele pode ter sido entregue; confira antes de reenviar. Seu texto e anexo foram mantidos.'),120000);
         reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='O serviço está demorando para confirmar. Aguarde para evitar enviar o mesmo reporte novamente.';},30000);
         try{HTMLFormElement.prototype.submit.call(reportForm);}catch{finishReportAttempt('Não foi possível iniciar o envio. Seu relato e o anexo foram mantidos.');}      });
     }    const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
@@ -2481,7 +2484,7 @@
     }
   };
 
-  const start = () => Promise.resolve(window.sanContentReady).then(initialize);
+  const start = () => window.sanReportConfirmation ? undefined : Promise.resolve(window.sanContentReady).then(initialize);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
