@@ -2318,12 +2318,13 @@
       new ResizeObserver(placeModeControl).observe(filterOptions);new MutationObserver(placeModeControl).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',placeModeControl,{passive:true});requestAnimationFrame(placeModeControl);
       window.SanLiquidGlass?.bindViewerButtons?.([modeControl]);window.SanLiquidGlass?.bindModeText?.(modeControl);window.SanLiquidGlass?.bindModeEntrance?.(modeControl,filterDisclosure);
       const modeTypeSource=document.querySelector('.filter-button');if(modeTypeSource){const t=getComputedStyle(modeTypeSource);Object.assign(modeControl.style,{fontFamily:t.fontFamily,fontWeight:t.fontWeight,fontSize:(parseFloat(t.fontSize)*1.1)+'px',letterSpacing:t.letterSpacing});}
-      const fitModeControl=()=>{const measure=document.createElement('span');measure.textContent=modeControl.querySelector('.mobile-mode-reactive-text')?.textContent||modeControl.querySelector('.mobile-mode-label')?.textContent||'Explorar';Object.assign(measure.style,{position:'absolute',visibility:'hidden',whiteSpace:'nowrap',font:'inherit',letterSpacing:'inherit'});modeControl.append(measure);const width=measure.offsetWidth;measure.remove();if(width)modeControl.style.width=Math.ceil(width+40)+'px';};
+      const modeTextWidth=text=>{const measure=document.createElement('span');measure.textContent=text;Object.assign(measure.style,{position:'absolute',visibility:'hidden',whiteSpace:'nowrap',font:'inherit',letterSpacing:'inherit'});modeControl.append(measure);const width=measure.offsetWidth;measure.remove();return Math.ceil(width+40);};
+      const fitModeControl=()=>{const text=modeControl.querySelector('.mobile-mode-reactive-text')?.textContent||modeControl.querySelector('.mobile-mode-label')?.textContent||'Explorar';modeControl.style.width=modeTextWidth(text)+'px';};
       document.fonts.ready.then(fitModeControl);modeMedia.addEventListener('change',fitModeControl);window.addEventListener('resize',fitModeControl,{passive:true});fitModeControl();
-      // Demonstrate the vertical reel on each opening without changing gallery mode.
+      // Demonstrate once per page load without changing gallery mode.
       let modeDemoShown=false;
       const demonstrateModeReel=()=>{
-        if(!filterDisclosure.classList.contains('is-open')){modeDemoShown=false;return;}
+        if(!filterDisclosure.classList.contains('is-open'))return;
         if(modeDemoShown||!filterDisclosure.classList.contains('is-mode-ready')||!modeMedia.matches)return;
         modeDemoShown=true;if(reducedMotion.matches)return;
         const label=modeControl.querySelector('.mobile-mode-label');
@@ -2349,15 +2350,22 @@
           {offset:.83,transform:'translateY(-33px) scale(1.045)',opacity:0,filter:'blur(1px)'},
           {offset:1,transform:'translateY(-32px) scale(1)',opacity:0,filter:'blur(1px)'}
         ];
+        const originalWidth=modeTextWidth(label.textContent)+'px',previewWidth=modeTextWidth(preview.textContent)+'px';
+        modeControl.animate([
+          {offset:0,width:originalWidth},{offset:.12,width:originalWidth,easing:'cubic-bezier(.45,0,.25,1)'},
+          {offset:.39,width:previewWidth},{offset:.5,width:previewWidth,easing:'cubic-bezier(.4,0,.2,1)'},
+          {offset:.83,width:originalWidth},{offset:1,width:originalWidth}
+        ],timing);
         const outgoing=preview.animate(previewFrames,timing);
         outgoing.finished.then(()=>preview.remove(),()=>preview.remove());
         label.animate(originalFrames,timing);
       };
       new MutationObserver(demonstrateModeReel).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});
-      new MutationObserver(()=>{if(!filterDisclosure.classList.contains('is-open'))modeDemoShown=false;}).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});
+      new MutationObserver(()=>{if(!filterDisclosure.classList.contains('is-open')){modeControl.getAnimations().forEach(a=>a.cancel());modeControl.querySelector('.mobile-mode-label').getAnimations().forEach(a=>a.cancel());modeControl.querySelectorAll('.mobile-mode-outgoing').forEach(node=>node.remove());fitModeControl();}}).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});
       let modeAnimations=[],modePointer=null,modeSuppressClick=0;
       const changeMobileMode=(next,swipeDirection)=>{
         if(!modeMedia.matches||gallery.mode===next)return;
+        modeControl.getAnimations().forEach(a=>a.cancel());
         hapticFeedback();
         const origins=new Map();
         for(const card of gallery.cards){if(!card.item||card.button.style.visibility==='hidden')continue;const r=card.button.getBoundingClientRect(),key=String(card.item.id),distance=Math.hypot(r.x+r.width/2-innerWidth/2,r.y+r.height/2-innerHeight/2);if(!origins.has(key)||distance<origins.get(key).distance)origins.set(key,{r,distance});}
