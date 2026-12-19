@@ -908,3 +908,10 @@ body.is-ready .mobile-gallery-mode{transform:none}
 /* The menu opening presents the prepared loop without a second delayed reveal. */
 @media(max-width:768px){.mobile-name-loops,.explore-name-stage #exploreAboutName{transition:none}}
 
+
+/* Reserve room for the text's touch reaction inside the vertical reel mask. */
+@media(max-width:768px){
+.mobile-gallery-mode.viewer-motion-button>.viewer-motion-glyph>.mobile-mode-window{left:12px;right:12px;padding-inline:6px;box-sizing:border-box}
+.mobile-gallery-mode .mobile-mode-label,.mobile-gallery-mode .mobile-mode-reactive-text{transform-origin:left center}
+.mobile-gallery-mode .mobile-mode-outgoing{left:6px;right:6px}
+}

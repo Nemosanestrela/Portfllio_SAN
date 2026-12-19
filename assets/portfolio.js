@@ -2320,6 +2320,41 @@
       const modeTypeSource=document.querySelector('.filter-button');if(modeTypeSource){const t=getComputedStyle(modeTypeSource);Object.assign(modeControl.style,{fontFamily:t.fontFamily,fontWeight:t.fontWeight,fontSize:(parseFloat(t.fontSize)*1.1)+'px',letterSpacing:t.letterSpacing});}
       const fitModeControl=()=>{const measure=document.createElement('span');measure.textContent=modeControl.querySelector('.mobile-mode-reactive-text')?.textContent||modeControl.querySelector('.mobile-mode-label')?.textContent||'Explorar';Object.assign(measure.style,{position:'absolute',visibility:'hidden',whiteSpace:'nowrap',font:'inherit',letterSpacing:'inherit'});modeControl.append(measure);const width=measure.offsetWidth;measure.remove();if(width)modeControl.style.width=Math.ceil(width+40)+'px';};
       document.fonts.ready.then(fitModeControl);modeMedia.addEventListener('change',fitModeControl);window.addEventListener('resize',fitModeControl,{passive:true});fitModeControl();
+      // Demonstrate the vertical reel on each opening without changing gallery mode.
+      let modeDemoShown=false;
+      const demonstrateModeReel=()=>{
+        if(!filterDisclosure.classList.contains('is-open')){modeDemoShown=false;return;}
+        if(modeDemoShown||!filterDisclosure.classList.contains('is-mode-ready')||!modeMedia.matches)return;
+        modeDemoShown=true;if(reducedMotion.matches)return;
+        const label=modeControl.querySelector('.mobile-mode-label');
+        label.getAnimations().forEach(animation=>animation.cancel());modeControl.querySelectorAll('.mobile-mode-outgoing').forEach(node=>node.remove());
+        const preview=label.cloneNode(true);preview.classList.add('mobile-mode-outgoing');
+        (preview.querySelector('.mobile-mode-reactive-text')||preview).textContent=gallery.mode==='grid'?'Explorar':'Grade';
+        preview.querySelectorAll('[style]').forEach(node=>node.removeAttribute('style'));
+        label.parentElement.append(preview);
+        const timing={delay:220,duration:2400,easing:'linear',fill:'backwards'};
+        const originalFrames=[
+          {offset:0,transform:'translateY(0) scale(1)',opacity:1,filter:'blur(0)',easing:'cubic-bezier(.22,1,.36,1)'},
+          {offset:.12,transform:'translateY(0) scale(1.03)',opacity:1,filter:'blur(0)',easing:'cubic-bezier(.45,0,.25,1)'},
+          {offset:.39,transform:'translateY(34px) scale(1.03)',opacity:0,filter:'blur(1px)',easing:'ease-out'},
+          {offset:.5,transform:'translateY(32px) scale(1.03)',opacity:0,filter:'blur(1px)',easing:'cubic-bezier(.4,0,.2,1)'},
+          {offset:.83,transform:'translateY(0) scale(1.003)',opacity:1,filter:'blur(0)',easing:'cubic-bezier(.2,0,.2,1)'},
+          {offset:1,transform:'translateY(0) scale(1)',opacity:1,filter:'blur(0)'}
+        ];
+        const previewFrames=[
+          {offset:0,transform:'translateY(-32px) scale(1.045)',opacity:0,filter:'blur(1px)'},
+          {offset:.12,transform:'translateY(-32px) scale(1.045)',opacity:0,filter:'blur(1px)',easing:'cubic-bezier(.45,0,.25,1)'},
+          {offset:.39,transform:'translateY(2px) scale(1.045)',opacity:1,filter:'blur(0)',easing:'ease-out'},
+          {offset:.5,transform:'translateY(0) scale(1.045)',opacity:1,filter:'blur(0)',easing:'cubic-bezier(.45,0,.25,1)'},
+          {offset:.83,transform:'translateY(-33px) scale(1.045)',opacity:0,filter:'blur(1px)'},
+          {offset:1,transform:'translateY(-32px) scale(1)',opacity:0,filter:'blur(1px)'}
+        ];
+        const outgoing=preview.animate(previewFrames,timing);
+        outgoing.finished.then(()=>preview.remove(),()=>preview.remove());
+        label.animate(originalFrames,timing);
+      };
+      new MutationObserver(demonstrateModeReel).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});
+      new MutationObserver(()=>{if(!filterDisclosure.classList.contains('is-open'))modeDemoShown=false;}).observe(filterDisclosure,{attributes:true,attributeFilter:['class']});
       let modeAnimations=[],modePointer=null,modeSuppressClick=0;
       const changeMobileMode=(next,swipeDirection)=>{
         if(!modeMedia.matches||gallery.mode===next)return;
