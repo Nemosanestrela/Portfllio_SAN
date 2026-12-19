@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-18T20:25:49.330Z-b9608a31",
+  "revision": "2026-12-19T02:55:48.556Z-36a7da97",
   "categories": [
     {
       "id": "brand",
@@ -188,7 +188,7 @@
     },
     {
       "id": "project-4fd8171d-45e7-4de2-900b-110b9fe08d0d",
-      "src": "assets/uploads/3-b63514a6-9288-42e8-a9e8-053dac67e7c9.png",
+      "src": "assets/uploads/free_newsprint-folded-poster-mockup-set_-demo-_b-6b85fa1d-5b5c-4bfa-ac71-d9f109dd55ce.png",
       "alt": "Ilustração autoral",
       "width": 1920,
       "height": 1080,
@@ -199,15 +199,11 @@
       ],
       "categoryLabel": "Brand / Ilustração",
       "title": "Samsung Galaxy Buds2 Pro",
+      "hidden": false,
+      "locked": false,
       "images": [
         {
-          "src": "assets/uploads/free_newsprint-folded-poster-mockup-set_-demo-_b-085c95d3-1a22-42b2-bffd-4b9bb2aa6f9f.png",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
-          "src": "assets/uploads/2-cb864912-59f4-403e-b30a-50bea0c274ea.png",
+          "src": "assets/uploads/3-b63514a6-9288-42e8-a9e8-053dac67e7c9.png",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -219,7 +215,13 @@
           "height": 1080
         },
         {
-          "src": "assets/uploads/sem-titulo-1-e9249a23-2242-4694-9bb0-252f2c2276f0.png",
+          "src": "assets/uploads/2-cb864912-59f4-403e-b30a-50bea0c274ea.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/sem-titulo-1-4a0d8af7-a6fe-4d45-8ba8-777533df15f5.png",
           "alt": "",
           "width": 1920,
           "height": 1080
