@@ -579,9 +579,9 @@
     }
 
     function syncNavigationPresentation(){
-      const reveal=state.view==='projects'&&(state.mode==='free'||state.mode==='grid');
+      const reveal=true;
       body.classList.toggle('has-explore-menu',reveal);
-      burger?.setAttribute('aria-controls',reveal?'exploreMenuContent':'mobileNav');
+      burger?.setAttribute('aria-controls','exploreMenuContent');
     }
 
 
@@ -970,22 +970,7 @@
         exploreMenuMotion.openDelay=setTimeout(()=>{exploreMenuMotion.openDelay=0;setExploreMenu(true);body.classList.remove('explore-menu-is-preparing');},160);
         return;
       }
-      if((state.view==='projects'&&(state.mode==='free'||state.mode==='grid'))||exploreMenuMotion.active){setExploreMenu(open,restoreFocus);return;}
-      state.menuOpen = Boolean(open && !lightbox.open);
-      if (mobileNav) {
-        mobileNav.classList.toggle('open', state.menuOpen);
-        mobileNav.inert = !state.menuOpen;
-        mobileNav.setAttribute('aria-hidden', String(!state.menuOpen));
-      }
-      if (burger) {
-        burger.classList.toggle('open', state.menuOpen);
-        burger.setAttribute('aria-expanded', String(state.menuOpen));
-        burger.setAttribute('aria-label', state.menuOpen ? 'Fechar menu' : 'Abrir menu');
-      }
-      if (header) header.classList.toggle('is-menu-open', state.menuOpen);
-      body.classList.toggle('menu-is-open', state.menuOpen);
-      syncGalleryAvailability();
-      if (restoreFocus && !state.menuOpen) focusWithoutScroll(burger);
+      setExploreMenu(open,restoreFocus);
     }
 
     function cancelPanelClosure(panel) {
@@ -1030,8 +1015,12 @@
     function applyView(view, { focus = false } = {}) {
       if (!['projects', 'about', 'contact'].includes(view)) view = 'projects';
       if (view !== 'projects') {
-        stopSwarm?.();
+        const section=view;
+        applyView('projects');
         completePageIntro();
+        setExploreMenu(true);
+        setTimeout(()=>{if(!state.menuOpen)return;const target=section==='contact'?$('.explore-contact'):$('.explore-about-heading');if(target)exploreMenuContent.scrollTop+=target.getBoundingClientRect().top-100;if(section==='contact')resizeMessage();},reducedMotion.matches?0:menuSettings.menuDuration+40);
+        return;
       }
       setMobileMenu(false);
       if (lightbox.open) closeViewer({ immediate: true, restoreFocus: false, fromHistory: true });
@@ -1835,7 +1824,7 @@
           event.preventDefault();
           navigateTo('projects');
         }
-      } else if (event.key === 'Tab' && state.menuOpen && mobileNav) {
+      } else if (event.key === 'Tab' && state.menuOpen && exploreMenuContent) {
         const elements = exploreMenuMotion.active?[burger,...focusable(exploreMenuContent),...focusable(footer)]:[burger,...focusable(mobileNav)].filter(Boolean);
         const index = elements.indexOf(document.activeElement);
         if (event.shiftKey && index <= 0) {

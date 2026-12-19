@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T18:35:21.177Z-1b54758b",
+  "revision": "2026-12-19T19:29:41.210Z-fde30a09",
   "categories": [
     {
       "id": "brand",
@@ -505,7 +505,7 @@
       "aboutText": "#ffffff",
       "contactText": "#ffffff",
       "contactHeading": null,
-      "emailAddress": "contato@rafasan.com.br",
+      "emailAddress": "rafaelsanestrela@gmail.com",
       "formRecipient": "rafaelsanestrela@gmail.com",
       "creditFonts": "Humane/Thunder",
       "creditAuthor": "Rajesh Rajput",
