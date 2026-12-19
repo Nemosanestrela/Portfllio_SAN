@@ -2439,8 +2439,21 @@
       $('#testerReportClose').addEventListener('click',()=>reportDialog.close());
       reportDialog.addEventListener('close',()=>{const dot=$('#cursor');if(dot){if(dot.hasAttribute('popover')){dot.hidePopover();dot.removeAttribute('popover');}body.append(dot);}});
       $('#testerAttachButton').addEventListener('click',()=>{if(reportSending)return;try{if(typeof reportFile.showPicker==='function')reportFile.showPicker();else reportFile.click();}catch{reportFile.click();}});
-      const updateAttachmentName=()=>{$('#testerAttachmentName').textContent=reportFile.files[0]?.name||'';};
+      const updateAttachmentName=()=>{const file=reportFile.files[0],name=$('#testerAttachmentName');name.textContent=file?.name||'';name.title=file?.name||'';$('#testerRemoveAttachment').hidden=!file;};
+      $('#testerRemoveAttachment').addEventListener('click',()=>{if(reportSending)return;reportFile.value='';reportFile.setCustomValidity('');updateAttachmentName();focusWithoutScroll($('#testerAttachButton'));});
       reportFile.addEventListener('change',updateAttachmentName);reportForm.addEventListener('reset',()=>requestAnimationFrame(updateAttachmentName));
+      let statusLayoutFrame=0;
+      const layoutReportStatus=()=>{
+        statusLayoutFrame=0;let track=reportStatus.querySelector('.tester-status-track');
+        if(!track){const message=reportStatus.textContent;track=document.createElement('span');track.className='tester-status-track';const text=document.createElement('span');text.textContent=message;track.append(text);reportStatus.replaceChildren(track);reportStatus.title=message;}
+        track.querySelector('[aria-hidden]')?.remove();
+        const text=track.firstElementChild,overflow=text.getBoundingClientRect().width>reportStatus.clientWidth+1;
+        reportStatus.classList.toggle('is-overflowing',overflow);
+        if(overflow){const duplicate=text.cloneNode(true);duplicate.setAttribute('aria-hidden','true');track.append(duplicate);track.style.setProperty('--status-loop-duration',Math.max(8,(text.getBoundingClientRect().width+28)/28)+'s');}
+      };
+      const scheduleReportStatus=()=>{if(!statusLayoutFrame)statusLayoutFrame=requestAnimationFrame(layoutReportStatus);};
+      new MutationObserver(()=>{if(!reportStatus.querySelector('.tester-status-track'))scheduleReportStatus();}).observe(reportStatus,{childList:true});
+      new ResizeObserver(scheduleReportStatus).observe(reportStatus);
       reportDialog.addEventListener('click',event=>{if(event.target!==reportDialog)return;const r=reportDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reportDialog.close();});
       reportFile.addEventListener('change',()=>{reportFile.setCustomValidity('');const file=reportFile.files[0];if(file&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)){reportFile.setCustomValidity('Escolha uma imagem PNG, JPG, WebP ou GIF com até 10 MB.');reportFile.reportValidity();}});
       reportForm.addEventListener('submit',async event=>{
@@ -2448,10 +2461,16 @@
         const endpoint=$('#contactForm')?.dataset.endpoint;if(!endpoint){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
         const data=new FormData(reportForm);if(!reportFile.files.length)data.delete('attachment');
         data.set('contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`);
+        if(reportFile.files.length){
+          reportForm.action=$('#contactForm').action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target='_blank';
+          for(const [name,value] of [['contexto',data.get('contexto')],['_url',location.href]]){let field=reportForm.querySelector(`input[name="${name}"]`);if(!field){field=document.createElement('input');field.type='hidden';field.name=name;reportForm.append(field);}field.value=value;}
+          reportStatus.textContent='A confirmação do envio com imagem será aberta em outra aba. Confira o resultado nessa aba.';
+          HTMLFormElement.prototype.submit.call(reportForm);return;
+        }
         reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportFile.disabled=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando seu reporte…';
         const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
         try{
-          const response=await fetch(endpoint,{method:'POST',headers:{Accept:'application/json'},body:data,signal:controller.signal});
+          const response=await fetch(endpoint,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(data)),signal:controller.signal});
           const result=await response.json().catch(()=>null);if(!response.ok||!result||(result.success!==true&&result.success!=='true'))throw new Error('Envio rejeitado');
           reportForm.reset();reportStatus.textContent='Reporte enviado. Obrigado por ajudar!';
         }catch(error){reportStatus.textContent=error.name==='AbortError'?'O envio demorou mais que o esperado. Seu relato foi mantido; tente novamente.':'Não foi possível enviar. Seu relato e a imagem foram mantidos; tente novamente.';}

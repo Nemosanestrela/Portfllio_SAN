@@ -1066,3 +1066,34 @@ body:has(.tester-report-dialog[open]){overflow:hidden}
 /* Compact welcome action and proportionally smaller desktop report action. */
 .tester-welcome .tester-start{width:113.344px;min-width:113.344px;padding-inline:0}
 @media(min-width:769px){.tester-report-launch{transform:scale(.85);transform-origin:left bottom}.tester-report-launch:active{transform:scale(.816,.867)}}
+
+/* REPORT SIZE EDITOR START */
+@media (max-width: 768px) {
+  .tester-report-launch {
+    width: 87.8px;
+    height: 59.3px;
+    min-height: 0;
+    padding: 0;
+    font-size: 31.6px;
+    border-radius: 22.3px;
+    transform: none;
+  }
+  .tester-report-launch:active { transform: scale(.96,1.02); }
+}
+/* REPORT SIZE EDITOR END */
+
+/* Attachment controls share a baseline; status uses a single-line reel. */
+#testerReportForm{grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+.tester-attachment-row{grid-column:1;grid-row:4;justify-content:flex-start;align-items:center;gap:8px;min-width:0}
+#testerAttachmentName{position:static;width:auto;max-height:none;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:12px;line-height:1.4}
+.tester-remove-attachment{display:grid;place-items:center;flex:none;width:36px;height:44px;padding:0;border:0;background:transparent;color:#ccc}
+.tester-remove-attachment[hidden]{display:none}
+.tester-report-send{grid-column:2;grid-row:4}
+.tester-report-status{grid-column:1/-1;min-width:0;white-space:nowrap;overflow:hidden;line-height:20px;min-height:36px;padding-block:8px}
+.tester-status-track{display:inline-flex;align-items:center;width:max-content;vertical-align:top}
+.tester-status-track>span{flex:none;white-space:nowrap}
+.tester-report-status.is-overflowing{mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.tester-report-status.is-overflowing .tester-status-track>span{padding-right:28px}
+.tester-report-status.is-overflowing .tester-status-track{animation:tester-status-loop var(--status-loop-duration,12s) linear infinite}
+@keyframes tester-status-loop{0%,10%{transform:translateX(0)}90%,100%{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tester-report-status.is-overflowing{overflow-x:auto;scrollbar-width:none}.tester-report-status.is-overflowing .tester-status-track{animation:none}.tester-status-track>[aria-hidden]{display:none}}
