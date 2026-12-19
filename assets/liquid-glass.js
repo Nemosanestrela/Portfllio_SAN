@@ -153,6 +153,7 @@ function nativeFilterMaterial(host,p){
  }};
 }
 function bindFilter({disclosure,toggle,panel,content,available}){
+ toggle.style.touchAction='manipulation';let filterTouchPointer=null;toggle.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch')return;filterTouchPointer=event.pointerId;m.press.to(1);m.progress.v+=p.launchBoost*.18;run();},{passive:true});for(const type of ['pointerup','pointercancel'])window.addEventListener(type,event=>{if(event.pointerId!==filterTouchPointer)return;filterTouchPointer=null;m.press.to(0);run();},{passive:true});
  const m=new Motion('category');const p=m.p,skin=document.createElement('div');skin.className='lg-filter-skin';skin.setAttribute('aria-hidden','true');disclosure.prepend(skin);
  const webkit=/AppleWebKit/i.test(navigator.userAgent)&&!/(Chrome|Chromium|Edg\/|OPR\/|Android)/i.test(navigator.userAgent),nativeClip=webkit&&CSS.supports('clip-path','path("M0 0H1V1H0Z")');
  const material=nativeClip?nativeFilterMaterial(skin,p):surface(skin,p);disclosure.classList.toggle('uses-native-filter-material',nativeClip);

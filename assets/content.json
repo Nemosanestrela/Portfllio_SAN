@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T05:23:03.226Z-efb4f35f",
+  "revision": "2026-12-19T06:08:10.833Z-622eefaa",
   "categories": [
     {
       "id": "brand",
@@ -250,6 +250,18 @@
         },
         {
           "src": "assets/uploads/2-3832f891-a098-443e-9ca8-60b981823495.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/5-e9d7b709-3e7a-413c-88a7-feb245ca023a.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/6-f92c6c9e-b91c-40da-97f1-dbed17d6488e.png",
           "alt": "",
           "width": 1920,
           "height": 1080
