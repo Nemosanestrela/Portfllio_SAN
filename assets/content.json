@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T02:55:48.556Z-36a7da97",
+  "revision": "2026-12-19T03:27:07.024Z-6e81858c",
   "categories": [
     {
       "id": "brand",
@@ -189,15 +189,14 @@
     {
       "id": "project-4fd8171d-45e7-4de2-900b-110b9fe08d0d",
       "src": "assets/uploads/free_newsprint-folded-poster-mockup-set_-demo-_b-6b85fa1d-5b5c-4bfa-ac71-d9f109dd55ce.png",
-      "alt": "Ilustração autoral",
+      "alt": "Projeto de Ilustração autoral",
       "width": 1920,
       "height": 1080,
-      "category": "brand",
+      "category": "illustration",
       "categoryIds": [
-        "brand",
         "illustration"
       ],
-      "categoryLabel": "Brand / Ilustração",
+      "categoryLabel": "Ilustração",
       "title": "Samsung Galaxy Buds2 Pro",
       "hidden": false,
       "locked": false,

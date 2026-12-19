@@ -508,7 +508,7 @@ html,button,a,input,textarea,select,summary,label,[role="button"]{-webkit-tap-hi
 .image-viewer.is-open.is-image-zoomed .viewer-info{z-index:4}
 .viewer-zoom-layer .viewer-zoom-image{position:absolute;display:block;max-width:none;max-height:none;margin:0;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-select:none;pointer-events:none;will-change:transform}
 .is-image-zoomed .viewer-topbar::before{content:"";position:absolute;inset:0 0 -30px;z-index:-1;background:linear-gradient(#000b,transparent);pointer-events:none}
-@media(max-width:768px){.viewer-zoom-button{display:grid}.viewer-stage{touch-action:pan-y}.image-viewer .viewer-info{position:absolute;text-align:left}.image-viewer.is-stack-viewer .viewer-category{margin-bottom:2px}}
+@media(max-width:768px){.viewer-zoom-button{display:none}.viewer-stage{touch-action:pan-y}.image-viewer .viewer-info{position:absolute;text-align:left}.image-viewer.is-stack-viewer .viewer-category{margin-bottom:2px}}
 :root{--bg-rgb:0 0 0;--edge-fade-height:180px;--edge-blur:8px;--edge-fade-stops:rgb(var(--bg-rgb)/1) 0%,rgb(var(--bg-rgb)/.933333) 15%,rgb(var(--bg-rgb)/.666667) 32%,rgb(var(--bg-rgb)/.333333) 52%,rgb(var(--bg-rgb)/.066667) 75%,rgb(var(--bg-rgb)/0) 100%;--edge-mask-stops:#000 0%,#000f 18%,#000b 42%,#0006 65%,#0001 85%,transparent 100%;--soft-glass-bg:rgb(var(--bg-rgb)/.6)}
 .header-blur{--edge-direction:to bottom}
 .footer-blur{--edge-direction:to top}
@@ -631,7 +631,7 @@ body.explore-menu-is-active.explore-menu-is-closing #footerBlur{--edge-fade-stop
 .local-image-details-scroll{position:fixed;inset:0;z-index:7;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
 .local-image-details-scroll::-webkit-scrollbar{display:none}
 .local-image-details-page{position:relative;min-height:100%;padding-bottom:max(120px,calc(env(safe-area-inset-bottom) + 100px))}
-.local-image-details-page>.local-image-details-background{position:absolute;z-index:0}
+.local-image-details-page>.local-image-details-background{position:fixed;inset:0;z-index:0}
 .local-image-details-page>.local-image-details-surface,.local-image-details-page>.local-image-details-return{position:absolute}
 .local-image-details-page>.local-image-details-text{position:relative;top:auto!important;max-height:none!important;overflow:visible}
 .local-image-details-surface{position:fixed;z-index:5;overflow:hidden;pointer-events:none;will-change:left,top,width,height}.local-image-details-surface img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
@@ -732,14 +732,14 @@ body.is-local-explore-type .image-viewer .viewer-info{row-gap:.75px!important;ga
 
 /* A single stationary fade pair sits above photos and below all readable text. */
 .image-viewer.has-viewer-edge-layers .viewer-topbar::before,.image-viewer.has-viewer-edge-layers .viewer-bottom::before,.image-viewer.has-viewer-edge-layers::before,.image-viewer.has-viewer-edge-layers::after{display:none!important}
-.viewer-edge-fades{position:absolute;inset:0;z-index:6;pointer-events:none;transition:opacity .18s ease}
+.viewer-edge-fades{position:absolute;inset:0;z-index:8;pointer-events:none;transition:opacity .18s ease}
 .viewer-edge-fade{position:absolute;left:0;right:0;height:var(--edge-fade-height);opacity:0;pointer-events:none;background:linear-gradient(var(--edge-direction),var(--edge-fade-stops));mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));-webkit-mask-image:linear-gradient(var(--edge-direction),var(--edge-mask-stops));backdrop-filter:blur(var(--edge-blur));-webkit-backdrop-filter:blur(var(--edge-blur));transition:opacity .18s ease}
 .viewer-edge-top{top:0;--edge-direction:to bottom}
 .viewer-edge-bottom{bottom:0;--edge-direction:to top}
-.image-viewer.is-open:is(.has-project-images,.has-navigation-project-images)>.viewer-edge-fades>.viewer-edge-fade{opacity:1}
+.image-viewer.is-open>.viewer-edge-fades>.viewer-edge-fade{opacity:1}
 .image-viewer.is-open.is-image-zoomed>.viewer-edge-fades{opacity:1}
 .image-viewer.has-viewer-edge-layers .viewer-edge-fade{backdrop-filter:none;-webkit-backdrop-filter:none}
-.image-viewer.is-local-image-details:not(.is-image-details-returning)>.viewer-edge-fades>.viewer-edge-fade,.image-viewer.is-open.is-closing>.viewer-edge-fades>.viewer-edge-fade{opacity:0}
+.image-viewer.is-open.is-closing>.viewer-edge-fades>.viewer-edge-fade{opacity:0}
 .image-viewer.has-viewer-edge-layers .viewer-info{position:fixed;top:calc(var(--viewer-info-top) + var(--viewer-metadata-scroll,0px));z-index:4}
 .image-viewer.has-viewer-edge-layers .local-image-details-text{z-index:7}
 .no-header-fade .viewer-edge-top,.no-footer-fade .viewer-edge-bottom{background:none}
@@ -801,3 +801,17 @@ body.is-local-explore-type .image-viewer .viewer-info{row-gap:.75px!important;ga
 html.has-pointer-modality :is(button,a,.gallery-card):focus-visible{outline:none!important;outline-offset:0!important}
 :is(button,a,.gallery-card){-webkit-tap-highlight-color:transparent}
 .image-viewer.is-description-active:not(.is-description-view) .viewer-description-panel{transition-duration:.84s,.84s,0s;transition-timing-function:cubic-bezier(.22,1,.36,1),cubic-bezier(.22,.85,.25,1),linear;transition-delay:0s,0s,.84s}
+
+/* Edge shading stays above the image and description throughout their motion. */
+
+
+
+/* Restore native scrolling as soon as description return starts. */
+.image-viewer.is-description-active.is-image-details-returning .viewer-stage{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+
+/* Hide description controls while viewing a zoomed image. */
+.image-viewer.is-image-zoomed .viewer-description-disclosure{visibility:hidden;pointer-events:none}
+
+
+
+
