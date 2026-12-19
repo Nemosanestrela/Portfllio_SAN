@@ -1068,14 +1068,27 @@ body:has(.tester-report-dialog[open]){overflow:hidden}
 @media(min-width:769px){.tester-report-launch{transform:scale(.85);transform-origin:left bottom}.tester-report-launch:active{transform:scale(.816,.867)}}
 
 /* REPORT SIZE EDITOR START */
+@media (min-width: 769px) {
+  .tester-report-launch {
+    width: 102.2px;
+    height: 64.4px;
+    min-height: 0;
+    padding: 0;
+    font-size: 36.8px;
+    border-radius: 25.4px;
+    transform: none;
+  }
+  .tester-report-launch:active { transform: scale(.96,1.02); }
+}
+
 @media (max-width: 768px) {
   .tester-report-launch {
     width: 87.8px;
     height: 59.3px;
     min-height: 0;
     padding: 0;
-    font-size: 31.6px;
-    border-radius: 22.3px;
+    font-size: 31.5px;
+    border-radius: 22.2px;
     transform: none;
   }
   .tester-report-launch:active { transform: scale(.96,1.02); }
@@ -1097,3 +1110,11 @@ body:has(.tester-report-dialog[open]){overflow:hidden}
 .tester-report-status.is-overflowing .tester-status-track{animation:tester-status-loop var(--status-loop-duration,12s) linear infinite}
 @keyframes tester-status-loop{0%,10%{transform:translateX(0)}90%,100%{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tester-report-status.is-overflowing{overflow-x:auto;scrollbar-width:none}.tester-report-status.is-overflowing .tester-status-track{animation:none}.tester-status-track>[aria-hidden]{display:none}}
+/* Keep interactive chrome above the stationary edge gradients. */
+.image-viewer.has-viewer-edge-layers .viewer-topbar{z-index:40}
+.tester-report-launch{z-index:220}
+.tester-report-heading{position:relative;z-index:2}
+.tester-dialog-close{position:relative;z-index:3}
+
+/* Feedback remains available above the open project viewer. */
+.tester-report-launch{z-index:1100}

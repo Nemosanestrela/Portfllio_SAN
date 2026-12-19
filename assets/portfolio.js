@@ -1786,6 +1786,7 @@
     }
 
     document.addEventListener('keydown', (event) => {
+      if(document.getElementById('testerReportDialog')?.open)return;
       if(event.key==='Escape'&&exploreMenuMotion.openDelay){event.preventDefault();setMobileMenu(false,true);return;}
       if (state.filtersOpen && event.key === 'Escape') {
         event.preventDefault();
@@ -1847,6 +1848,7 @@
       }
     });
     document.addEventListener('focusin', (event) => {
+      if(document.getElementById('testerReportDialog')?.open||event.target.closest?.('#testerReportLaunch'))return;
       if (lightbox.open && !lightbox.closing && viewer && !viewer.contains(event.target)) {
         focusWithoutScroll(viewerClose);
       } else if (state.menuOpen && event.target !== burger && !(exploreMenuMotion.active?exploreMenuContent:mobileNav)?.contains(event.target) && !(exploreMenuMotion.active&&footer.contains(event.target))) {
@@ -2457,22 +2459,19 @@
       reportDialog.addEventListener('click',event=>{if(event.target!==reportDialog)return;const r=reportDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reportDialog.close();});
       reportFile.addEventListener('change',()=>{reportFile.setCustomValidity('');const file=reportFile.files[0];if(file&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)){reportFile.setCustomValidity('Escolha uma imagem PNG, JPG, WebP ou GIF com até 10 MB.');reportFile.reportValidity();}});
       let reportAttempt=null;
-      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearInterval(reportAttempt.poll);clearTimeout(reportAttempt.timeout);}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
+      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearTimeout(reportAttempt.timeout);reportAttempt.frame.remove();}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
       window.addEventListener('message',event=>{if(event.origin!==location.origin||!reportAttempt||event.source!==reportAttempt.window||event.data?.type!=='san-report-confirmed'||event.data.attempt!==reportAttempt.id)return;finishReportAttempt('Reporte enviado. Obrigado por ajudar!',true);});
       reportForm.addEventListener('submit',event=>{
         event.preventDefault();if(reportSending)return;if(!reportForm.reportValidity()){reportStatus.textContent='Escreva seu relato e confira a imagem selecionada antes de enviar.';return;}
         const action=$('#contactForm')?.action;if(!action){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
-        const id=crypto.randomUUID(),target='san_report_'+id.replaceAll('-',''),delivery=window.open('about:blank',target);
-        if(!delivery){reportStatus.textContent='Permita abrir a aba de confirmação para enviar o reporte.';return;}
-        const next=new URL('report-confirmation.html',location.href);next.searchParams.set('attempt',id);
+        const id=crypto.randomUUID(),target='san_report_'+id.replaceAll('-','');
+        const frame=document.createElement('iframe');frame.name=target;frame.hidden=true;frame.title='Processamento do reporte';reportDialog.append(frame);const delivery=frame.contentWindow;        const next=new URL('report-confirmation.html',location.href);next.searchParams.set('attempt',id);
         for(const [name,value] of [['_next',next.href],['_url',location.href],['contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`]]){let field=reportForm.querySelector(`input[name="${name}"]`);if(!field){field=document.createElement('input');field.type='hidden';field.name=name;reportForm.append(field);}field.value=value;}
         reportForm.action=action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target=target;
-        reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando. Aguarde a confirmação na aba aberta.';
-        reportAttempt={id,window:delivery,poll:0,timeout:0};
-        reportAttempt.poll=setInterval(()=>{if(delivery.closed&&reportAttempt)finishReportAttempt('A aba foi fechada sem retornar a confirmação. Confira seu e-mail antes de reenviar.');},1000);
-        reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='Ainda aguardando o retorno. Confira a aba de confirmação; o envio pode já ter sido recebido.';},30000);
-        try{HTMLFormElement.prototype.submit.call(reportForm);}catch{delivery.close();finishReportAttempt('Não foi possível iniciar o envio. Seu relato e o anexo foram mantidos.');}
-      });
+        reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando seu reporte…';
+        reportAttempt={id,window:delivery,frame,timeout:0};
+        reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='O serviço está demorando para confirmar. Aguarde para evitar enviar o mesmo reporte novamente.';},30000);
+        try{HTMLFormElement.prototype.submit.call(reportForm);}catch{finishReportAttempt('Não foi possível iniciar o envio. Seu relato e o anexo foram mantidos.');}      });
     }    const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
     if(window.parent!==window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^[a-f0-9-]{36}$/i.test(previewParams.get('preview')||'')&&['about','contact'].includes(previewSection)){
       setExploreMenu(true);
