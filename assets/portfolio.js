@@ -2456,28 +2456,24 @@
       new ResizeObserver(scheduleReportStatus).observe(reportStatus);
       reportDialog.addEventListener('click',event=>{if(event.target!==reportDialog)return;const r=reportDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reportDialog.close();});
       reportFile.addEventListener('change',()=>{reportFile.setCustomValidity('');const file=reportFile.files[0];if(file&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)){reportFile.setCustomValidity('Escolha uma imagem PNG, JPG, WebP ou GIF com até 10 MB.');reportFile.reportValidity();}});
-      reportForm.addEventListener('submit',async event=>{
+      let reportAttempt=null;
+      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearInterval(reportAttempt.poll);clearTimeout(reportAttempt.timeout);}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
+      window.addEventListener('message',event=>{if(event.origin!==location.origin||!reportAttempt||event.source!==reportAttempt.window||event.data?.type!=='san-report-confirmed'||event.data.attempt!==reportAttempt.id)return;finishReportAttempt('Reporte enviado. Obrigado por ajudar!',true);});
+      reportForm.addEventListener('submit',event=>{
         event.preventDefault();if(reportSending)return;if(!reportForm.reportValidity()){reportStatus.textContent='Escreva seu relato e confira a imagem selecionada antes de enviar.';return;}
-        const endpoint=$('#contactForm')?.dataset.endpoint;if(!endpoint){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
-        const data=new FormData(reportForm);if(!reportFile.files.length)data.delete('attachment');
-        data.set('contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`);
-        if(reportFile.files.length){
-          reportForm.action=$('#contactForm').action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target='_blank';
-          for(const [name,value] of [['contexto',data.get('contexto')],['_url',location.href]]){let field=reportForm.querySelector(`input[name="${name}"]`);if(!field){field=document.createElement('input');field.type='hidden';field.name=name;reportForm.append(field);}field.value=value;}
-          reportStatus.textContent='A confirmação do envio com imagem será aberta em outra aba. Confira o resultado nessa aba.';
-          HTMLFormElement.prototype.submit.call(reportForm);return;
-        }
-        reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportFile.disabled=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando seu reporte…';
-        const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
-        try{
-          const response=await fetch(endpoint,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(data)),signal:controller.signal});
-          const result=await response.json().catch(()=>null);if(!response.ok||!result||(result.success!==true&&result.success!=='true'))throw new Error('Envio rejeitado');
-          reportForm.reset();reportStatus.textContent='Reporte enviado. Obrigado por ajudar!';
-        }catch(error){reportStatus.textContent=error.name==='AbortError'?'O envio demorou mais que o esperado. Seu relato foi mantido; tente novamente.':'Não foi possível enviar. Seu relato e a imagem foram mantidos; tente novamente.';}
-        finally{clearTimeout(timeout);reportSending=false;reportForm.removeAttribute('aria-busy');reportSend.disabled=false;reportMessage.readOnly=false;reportFile.disabled=false;reportSend.textContent='ENVIAR';}
+        const action=$('#contactForm')?.action;if(!action){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
+        const id=crypto.randomUUID(),target='san_report_'+id.replaceAll('-',''),delivery=window.open('about:blank',target);
+        if(!delivery){reportStatus.textContent='Permita abrir a aba de confirmação para enviar o reporte.';return;}
+        const next=new URL('report-confirmation.html',location.href);next.searchParams.set('attempt',id);
+        for(const [name,value] of [['_next',next.href],['_url',location.href],['contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`]]){let field=reportForm.querySelector(`input[name="${name}"]`);if(!field){field=document.createElement('input');field.type='hidden';field.name=name;reportForm.append(field);}field.value=value;}
+        reportForm.action=action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target=target;
+        reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando. Aguarde a confirmação na aba aberta.';
+        reportAttempt={id,window:delivery,poll:0,timeout:0};
+        reportAttempt.poll=setInterval(()=>{if(delivery.closed&&reportAttempt)finishReportAttempt('A aba foi fechada sem retornar a confirmação. Confira seu e-mail antes de reenviar.');},1000);
+        reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='Ainda aguardando o retorno. Confira a aba de confirmação; o envio pode já ter sido recebido.';},30000);
+        try{HTMLFormElement.prototype.submit.call(reportForm);}catch{delivery.close();finishReportAttempt('Não foi possível iniciar o envio. Seu relato e o anexo foram mantidos.');}
       });
-    }
-    const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
+    }    const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
     if(window.parent!==window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^[a-f0-9-]{36}$/i.test(previewParams.get('preview')||'')&&['about','contact'].includes(previewSection)){
       setExploreMenu(true);
       if(previewSection==='contact')setTimeout(()=>{if(state.menuOpen)exploreMenuContent.scrollTop+=$('.explore-contact').getBoundingClientRect().top-100;},reducedMotion.matches?0:menuSettings.menuDuration+40);
