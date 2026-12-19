@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T19:50:42.576Z-0977fd40",
+  "revision": "2026-12-19T19:54:47.164Z-44b6b166",
   "categories": [
     {
       "id": "brand",
@@ -287,10 +287,10 @@
     },
     {
       "id": "project-0d7c7825-8069-4f79-9f2c-82f65ce0beea",
-      "src": "assets/uploads/mesdorock-f44b4cd2-2e7a-4ccc-9ffb-8f8ea3f03641.png",
+      "src": "assets/uploads/mes-do-rock-299e44c0-0bfe-40f4-b7b6-66136f17e1ec.png",
       "alt": "Mês do Rock",
-      "width": 3576,
-      "height": 2000,
+      "width": 1920,
+      "height": 1080,
       "category": "brand",
       "categoryIds": [
         "brand",
@@ -304,10 +304,10 @@
     },
     {
       "id": "project-cdb1cbc9-3758-4f1f-8e6f-9f43a1fdc1db",
-      "src": "assets/uploads/linhas_xadrezverme-69f49d89-ac4b-4d84-9f2d-f62560d35515.png",
+      "src": "assets/uploads/xadrez-6c766f0c-3a16-4a34-8742-ed51a72daf89.png",
       "alt": "Autorial",
-      "width": 3000,
-      "height": 3000,
+      "width": 1920,
+      "height": 1080,
       "category": "illustration",
       "categoryIds": [
         "illustration"
