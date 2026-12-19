@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T05:13:37.694Z-78b68970",
+  "revision": "2026-12-19T05:23:03.226Z-efb4f35f",
   "categories": [
     {
       "id": "brand",
@@ -229,7 +229,7 @@
     },
     {
       "id": "project-d1a65554-77b6-4090-8286-308ad9e5b61e",
-      "src": "assets/uploads/4-bf028e45-ae11-4c0a-b3be-327823d1bb06.png",
+      "src": "assets/uploads/4-4d1258d7-1b3c-461d-9f74-63a88443ceca.png",
       "alt": "Este projeto de ilustração autoral combina o gesto dos dedos cruzados com a representação de uma árvore de Natal, complementada por uma estrela sendo colocada em seu topo. A composição reúne diferentes simbolismos: os dedos cruzados expressam a esperança de boa sorte para o novo ano, enquanto a estrela representa esperança, recomeço, alegria e paz. A união desses elementos constrói uma narrativa visual que celebra a renovação e os desejos positivos para a chegada de um novo ciclo.",
       "width": 1920,
       "height": 1080,
@@ -243,19 +243,13 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/3-e65b35cb-62c8-47bd-b7a7-2abd063b62f1.png",
+          "src": "assets/uploads/3-2b0af242-02a2-4c01-a85b-6eb932345990.png",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/2-6caabf68-e7af-4b98-b8ba-9f771bd24a40.png",
-          "alt": "",
-          "width": 1920,
-          "height": 1080
-        },
-        {
-          "src": "assets/uploads/1-c6462bbb-4dff-4d1a-9589-080a0cb020f6.png",
+          "src": "assets/uploads/2-3832f891-a098-443e-9ca8-60b981823495.png",
           "alt": "",
           "width": 1920,
           "height": 1080

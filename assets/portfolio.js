@@ -2310,10 +2310,12 @@
       const modeControl=document.createElement('button');
       modeControl.type='button';modeControl.className='mobile-gallery-mode';
       modeControl.innerHTML='<span class="mobile-mode-window"><span class="mobile-mode-label">Explorar</span></span>';
-      modeControl.setAttribute('aria-label','Modo Explorar. Deslize para cima para Grade ou toque para alternar');
+      modeControl.setAttribute('aria-label','Modo Explorar. Deslize para cima ou para baixo para alternar');
       modeControl.setAttribute('aria-pressed','false');document.body.append(modeControl);
       window.SanLiquidGlass?.bindViewerButtons?.([modeControl]);
       const modeTypeSource=document.querySelector('.filter-button');if(modeTypeSource){const t=getComputedStyle(modeTypeSource);Object.assign(modeControl.style,{fontFamily:t.fontFamily,fontWeight:t.fontWeight,fontSize:(parseFloat(t.fontSize)*1.1)+'px',letterSpacing:t.letterSpacing});}
+      const fitModeControl=()=>{const measure=document.createElement('span');measure.textContent='Explorar';Object.assign(measure.style,{position:'absolute',visibility:'hidden',whiteSpace:'nowrap',font:'inherit',letterSpacing:'inherit'});modeControl.append(measure);const width=measure.getBoundingClientRect().width;measure.remove();if(width)modeControl.style.width=Math.ceil(width+52)+'px';};
+      document.fonts.ready.then(fitModeControl);modeMedia.addEventListener('change',fitModeControl);window.addEventListener('resize',fitModeControl,{passive:true});fitModeControl();
       let modeAnimations=[],modePointer=null,modeSuppressClick=0;
       const changeMobileMode=(next,swipeDirection)=>{
         if(!modeMedia.matches||gallery.mode===next)return;
@@ -2321,7 +2323,7 @@
         for(const card of gallery.cards){if(!card.item||card.button.style.visibility==='hidden')continue;const r=card.button.getBoundingClientRect(),key=String(card.item.id),distance=Math.hypot(r.x+r.width/2-innerWidth/2,r.y+r.height/2-innerHeight/2);if(!origins.has(key)||distance<origins.get(key).distance)origins.set(key,{r,distance});}
         modeAnimations.forEach(a=>a.cancel());modeAnimations=[];
         setFiltersOpen(false);state.mode=next;gallery.setMode(next);
-        const label=modeControl.querySelector('.mobile-mode-label'),previous=label.textContent;
+        const label=modeControl.querySelector('.mobile-mode-label'),previous=label.textContent;label.getAnimations().forEach(a=>a.cancel());modeControl.querySelectorAll('.mobile-mode-outgoing').forEach(node=>node.remove());
         label.textContent=next==='grid'?'Grade':'Explorar';modeControl.setAttribute('aria-pressed',String(next==='grid'));
         modeControl.setAttribute('aria-label','Modo '+label.textContent+'. Deslize para cima ou para baixo para alternar');
         if(!reducedMotion.matches){
@@ -2338,7 +2340,7 @@
       modeControl.addEventListener('pointerdown',e=>{if(e.button!==0)return;modePointer={id:e.pointerId,y:e.clientY};modeControl.setPointerCapture(e.pointerId);});
       modeControl.addEventListener('pointermove',e=>{if(!modePointer||modePointer.id!==e.pointerId)return;const delta=e.clientY-modePointer.y;if(Math.abs(delta)>14){changeMobileMode(gallery.mode==='grid'?'free':'grid',delta<0?1:-1);modePointer.y=e.clientY;modeSuppressClick=performance.now()+500;}});
       for(const type of ['pointerup','pointercancel','lostpointercapture'])modeControl.addEventListener(type,()=>{modePointer=null;});
-      modeControl.addEventListener('click',()=>{if(performance.now()>modeSuppressClick)changeMobileMode(gallery.mode==='grid'?'free':'grid');});
+      modeControl.addEventListener('click',event=>event.preventDefault());
       modeControl.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();changeMobileMode(gallery.mode==='grid'?'free':'grid',e.key==='ArrowUp'?1:-1);}});
       modeMedia.addEventListener('change',()=>{modeAnimations.forEach(a=>a.cancel());if(!modeMedia.matches&&gallery.mode==='grid'){state.mode='free';gallery.setMode('free');modeControl.querySelector('.mobile-mode-label').textContent='Explorar';modeControl.setAttribute('aria-pressed','false');}});
     }

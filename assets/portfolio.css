@@ -836,3 +836,19 @@ body:is(.lightbox-is-open,.panel-is-open,.explore-menu-is-active,.explore-menu-i
 .mobile-mode-window::before{top:0;mask-image:linear-gradient(#000,transparent)}
 .mobile-mode-window::after{bottom:0;mask-image:linear-gradient(transparent,#000)}
 }
+/* Keep the mode reel upright and clipped independently of the liquid skin. */
+@media(max-width:768px){
+.mobile-gallery-mode.viewer-motion-button>.viewer-motion-glyph{transform:none!important;filter:none!important;overflow:hidden;border-radius:inherit;clip-path:inset(0 round 26.4px)}
+.mobile-gallery-mode.viewer-motion-button>.viewer-motion-glyph>.mobile-mode-window{left:20px;right:20px;width:auto;height:44px;top:50%;margin-top:-22px;overflow:hidden;background:transparent;transform:none!important}
+.mobile-gallery-mode .mobile-mode-label{white-space:nowrap;transform-origin:center}
+}
+@media(max-width:768px){.mobile-gallery-mode .mobile-mode-label{text-align:center}}
+
+/* Match the filter's entrance trigger, travel, scale and timing. */
+@media(max-width:768px){
+.mobile-gallery-mode{transform-origin:26.4px 26.4px;transition:transform 1.15s cubic-bezier(.22,1,.36,1)}
+body:not(.is-ready) .mobile-gallery-mode{visibility:hidden;transform:translateY(-14px) scale(.72);pointer-events:none}
+body.is-ready .mobile-gallery-mode{transform:none}
+.has-instant-intro .mobile-gallery-mode{transition:none}
+}
+@media(prefers-reduced-motion:reduce){.mobile-gallery-mode{transition:none}}
