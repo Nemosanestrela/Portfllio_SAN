@@ -2305,6 +2305,40 @@
         onChange: onGalleryChange,
       });
       window.sanGallery = gallery;
+      // Mobile trial: vertical mode capsule and interruptible card FLIP.
+      const modeMedia=matchMedia('(max-width:768px)');
+      const modeControl=document.createElement('button');
+      modeControl.type='button';modeControl.className='mobile-gallery-mode';
+      modeControl.innerHTML='<span class="mobile-mode-window"><span class="mobile-mode-label">Explorar</span></span><span class="mobile-mode-arrows" aria-hidden="true">↕</span>';
+      modeControl.setAttribute('aria-label','Modo Explorar. Deslize para cima para Grade ou toque para alternar');
+      modeControl.setAttribute('aria-pressed','false');document.body.append(modeControl);
+      let modeAnimations=[],modePointer=null,modeSuppressClick=0;
+      const changeMobileMode=next=>{
+        if(!modeMedia.matches||gallery.mode===next)return;
+        const origins=new Map();
+        for(const card of gallery.cards){if(!card.item||card.button.style.visibility==='hidden')continue;const r=card.button.getBoundingClientRect(),key=String(card.item.id),distance=Math.hypot(r.x+r.width/2-innerWidth/2,r.y+r.height/2-innerHeight/2);if(!origins.has(key)||distance<origins.get(key).distance)origins.set(key,{r,distance});}
+        modeAnimations.forEach(a=>a.cancel());modeAnimations=[];
+        setFiltersOpen(false);state.mode=next;gallery.setMode(next);
+        const label=modeControl.querySelector('.mobile-mode-label'),previous=label.textContent;
+        label.textContent=next==='grid'?'Grade':'Explorar';modeControl.setAttribute('aria-pressed',String(next==='grid'));
+        modeControl.setAttribute('aria-label','Modo '+label.textContent+'. Deslize para cima para Grade ou para baixo para Explorar');
+        if(!reducedMotion.matches){
+          const ghost=label.cloneNode(true);ghost.textContent=previous;ghost.classList.add('mobile-mode-outgoing');label.parentElement.append(ghost);
+          const direction=next==='grid'?1:-1;
+          ghost.animate([{transform:'translateY(0)',opacity:1},{transform:`translateY(${-direction*32}px)`,opacity:0}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+          label.animate([{transform:`translateY(${direction*32}px)`,opacity:0},{transform:'translateY(0)',opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+          for(const card of gallery.cards){if(!card.item||card.button.style.visibility==='hidden')continue;const to=card.button.getBoundingClientRect(),from=origins.get(String(card.item.id))?.r;if(!from||!to.width||!to.height)continue;
+            modeAnimations.push(card.button.animate([{translate:`${from.left-to.left}px ${from.top-to.top}px`,scale:`${from.width/to.width} ${from.height/to.height}`,transformOrigin:'0 0'},{translate:'0px 0px',scale:'1 1',transformOrigin:'0 0'}],{duration:640,easing:'cubic-bezier(.22,1,.36,1)'}));
+          }
+        }
+        updateGalleryHint();
+      };
+      modeControl.addEventListener('pointerdown',e=>{if(e.button!==0)return;modePointer={id:e.pointerId,y:e.clientY};modeControl.setPointerCapture(e.pointerId);});
+      modeControl.addEventListener('pointermove',e=>{if(!modePointer||modePointer.id!==e.pointerId)return;const delta=e.clientY-modePointer.y;if(Math.abs(delta)>20){changeMobileMode(delta<0?'grid':'free');modePointer.y=e.clientY;modeSuppressClick=performance.now()+500;}});
+      for(const type of ['pointerup','pointercancel','lostpointercapture'])modeControl.addEventListener(type,()=>{modePointer=null;});
+      modeControl.addEventListener('click',()=>{if(performance.now()>modeSuppressClick)changeMobileMode(gallery.mode==='grid'?'free':'grid');});
+      modeControl.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();changeMobileMode(e.key==='ArrowUp'?'grid':'free');}});
+      modeMedia.addEventListener('change',()=>{modeAnimations.forEach(a=>a.cancel());if(!modeMedia.matches&&gallery.mode==='grid'){state.mode='free';gallery.setMode('free');modeControl.querySelector('.mobile-mode-label').textContent='Explorar';modeControl.setAttribute('aria-pressed','false');}});
     }
     $$('[data-filter]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === state.category)));
     if (viewer) {

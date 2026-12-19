@@ -815,3 +815,15 @@ html.has-pointer-modality :is(button,a,.gallery-card):focus-visible{outline:none
 
 
 
+
+/* Mobile gallery mode trial. */
+.mobile-gallery-mode{display:none}
+@media(max-width:768px){
+.mobile-gallery-mode{position:fixed;left:50%;bottom:calc(var(--mobile-footer-signature-row,56px) + env(safe-area-inset-bottom) + 8px);translate:-50% 0;z-index:90;display:flex;align-items:center;justify-content:center;gap:12px;width:146px;height:53px;padding:0 18px;border:.65px solid #ffffff24;border-radius:999px;background:rgba(28,28,28,.57);backdrop-filter:blur(13.5px) saturate(1.6);-webkit-backdrop-filter:blur(13.5px) saturate(1.6);color:#fff;font:500 13px Inter,sans-serif;touch-action:none;user-select:none;box-shadow:0 4px 12px #0003}
+.mobile-mode-window{position:relative;display:block;width:78px;height:32px;overflow:hidden;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.mobile-mode-label{display:block;line-height:32px;text-align:center}.mobile-mode-outgoing{position:absolute;inset:0}.mobile-mode-arrows{font-size:18px;opacity:.6}
+.mobile-gallery-mode:focus-visible{outline:2px solid #fff;outline-offset:4px}
+body:is(.lightbox-is-open,.panel-is-open,.explore-menu-is-active,.explore-menu-is-preparing) .mobile-gallery-mode,body[data-view]:not([data-view=projects]) .mobile-gallery-mode{display:none}
+.view-switch{display:none!important}
+.gallery-viewport.is-grid .gallery-plane{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;padding:132px var(--gutter) calc(var(--mobile-footer-height) + 90px)}
+}

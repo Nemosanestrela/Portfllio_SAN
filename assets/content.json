@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T03:27:07.024Z-6e81858c",
+  "revision": "2026-12-19T05:01:53.391Z-2f1c192e",
   "categories": [
     {
       "id": "brand",
@@ -221,6 +221,41 @@
         },
         {
           "src": "assets/uploads/sem-titulo-1-4a0d8af7-a6fe-4d45-8ba8-777533df15f5.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "id": "project-d1a65554-77b6-4090-8286-308ad9e5b61e",
+      "src": "assets/uploads/4-bf028e45-ae11-4c0a-b3be-327823d1bb06.png",
+      "alt": "Ilustração de Natal.",
+      "width": 1920,
+      "height": 1080,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Autoral",
+      "hidden": false,
+      "locked": false,
+      "images": [
+        {
+          "src": "assets/uploads/3-e65b35cb-62c8-47bd-b7a7-2abd063b62f1.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/2-6caabf68-e7af-4b98-b8ba-9f771bd24a40.png",
+          "alt": "",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "src": "assets/uploads/1-c6462bbb-4dff-4d1a-9589-080a0cb020f6.png",
           "alt": "",
           "width": 1920,
           "height": 1080
