@@ -828,7 +828,7 @@ body:is(.lightbox-is-open,.panel-is-open,.explore-menu-is-active,.explore-menu-i
 .gallery-viewport.is-grid .gallery-plane{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;padding:132px var(--gutter) calc(var(--mobile-footer-height) + 90px)}
 }
 @media(max-width:768px){
-.mobile-gallery-mode{left:var(--gutter);bottom:calc(var(--mobile-footer-height) + 12px);translate:none;height:52.8px;width:138px;justify-content:flex-start;box-shadow:none}
+.mobile-gallery-mode{left:calc(var(--gutter) - 4vw);bottom:calc(var(--mobile-footer-height) + 12px);translate:none;height:52.8px;width:138px;justify-content:flex-start;box-shadow:none}
 .mobile-gallery-mode::before{content:"";position:absolute;inset:-14px -10px;z-index:3;touch-action:none}
 .mobile-gallery-mode.viewer-motion-button>.viewer-motion-glyph>.mobile-mode-window{left:18px;top:50%;margin-top:-22px;width:102px;height:44px;background:transparent;transform:none}
 .mobile-mode-label{text-align:left;line-height:44px}
@@ -852,3 +852,58 @@ body.is-ready .mobile-gallery-mode{transform:none}
 .has-instant-intro .mobile-gallery-mode{transition:none}
 }
 @media(prefers-reduced-motion:reduce){.mobile-gallery-mode{transition:none}}
+/* Keep category and title typography consistent across mobile gallery modes. */
+@media(max-width:768px){
+.is-local-explore-type .gallery-viewport.is-grid .card-category{font-family:var(--menu-galleryCategory-font,Humane),sans-serif;font-weight:var(--menu-galleryCategory-weight,300);font-size:calc(18.9px * var(--menu-galleryCategory-scale,1));line-height:calc(1.1 * var(--menu-galleryCategory-line,1));letter-spacing:var(--menu-galleryCategory-letter,0em)}
+.is-local-explore-type .gallery-viewport.is-grid .card-title{font-family:var(--menu-galleryTitle-font,Humane),sans-serif;font-weight:var(--menu-galleryTitle-weight,400);font-size:calc(25.2px * var(--menu-galleryTitle-scale,1));line-height:calc(1.1 * var(--menu-galleryTitle-line,1));letter-spacing:var(--menu-galleryTitle-letter,0em)}
+}
+@media(max-width:768px){
+.is-local-explore-type .gallery-viewport.is-grid .gallery-card-caption{gap:3.6px}
+.is-local-explore-type .gallery-viewport.is-grid .card-category,.is-local-explore-type .gallery-viewport.is-grid .card-title{line-height:calc(.99 * var(--menu-galleryCategory-line,1))}
+.filter-bar{left:auto;right:var(--gutter)}
+}
+/* Align visible right edges with the hamburger strokes (8px inside its hit box). */
+@media(max-width:768px){
+.filter-bar{right:calc(var(--gutter) - 4vw + 8px)}
+.site-footer>div>a:last-child{justify-content:flex-end;padding-right:8px}
+.is-local-explore-type .gallery-viewport.is-grid .gallery-card-caption{gap:1px}
+.is-local-explore-type .gallery-viewport.is-grid .card-category{line-height:calc(.950796 * var(--menu-galleryCategory-line,1))}
+.is-local-explore-type .gallery-viewport.is-grid .card-title{line-height:calc(.950796 * var(--menu-galleryTitle-line,1))}
+}
+@media(max-width:768px){.gallery-viewport.is-grid{scrollbar-width:none;scrollbar-color:transparent transparent}.gallery-viewport.is-grid::-webkit-scrollbar{width:0;height:0;display:none}}
+
+@media(max-width:768px){.is-local-explore-type .gallery-viewport:not(.is-grid):not(.is-list) .gallery-card-caption{gap:calc(4px * .97)}}
+
+
+
+@media(min-width:769px){.is-local-explore-type .gallery-viewport:not(.is-grid):not(.is-list) .gallery-card-caption{gap:5px}}
+
+/* Mobile trial: mode reel belongs to the expanded filter. */
+@media(max-width:768px){
+.filter-disclosure>.mobile-gallery-mode{position:absolute;left:var(--mode-filter-left,0px);top:var(--mode-filter-top,-120px);right:auto;bottom:auto;z-index:4;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.94);transform-origin:center;transition:opacity .24s ease,transform .44s cubic-bezier(.22,1,.36,1),visibility 0s linear .44s}
+.filter-disclosure.is-open.is-mode-ready>.mobile-gallery-mode{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:blur(0);transition-delay:0s}
+}
+@media(prefers-reduced-motion:reduce){.filter-disclosure>.mobile-gallery-mode{transition:none}}@media(max-width:768px){
+.filter-disclosure>.mobile-gallery-mode{filter:blur(6px);transition:opacity .34s ease,filter .44s ease,transform .44s cubic-bezier(.22,1,.36,1),visibility 0s linear .44s}
+.mobile-mode-reactive-text{display:inline-block;transform-origin:center}
+}
+@media(prefers-reduced-motion:reduce){.filter-disclosure>.mobile-gallery-mode{transition:none}}
+@media(max-width:768px){
+.filter-disclosure>.mobile-gallery-mode{z-index:0;filter:none;transform:translateY(64px) scale(.86);transition:opacity .24s ease,transform .64s cubic-bezier(.34,1.65,.42,1),visibility 0s linear .64s}
+.filter-disclosure>.lg-filter-skin{z-index:1}
+.filter-disclosure>.filter-options{z-index:2}
+.filter-disclosure>.filter-toggle{z-index:3}
+.filter-disclosure.is-open.is-mode-ready>.mobile-gallery-mode{filter:none;transform:translateY(0) scale(1);transition-delay:0s}
+.filter-disclosure>.mobile-gallery-mode.has-filter-material{backdrop-filter:blur(13.5px) saturate(1.6)!important;-webkit-backdrop-filter:blur(13.5px) saturate(1.6)!important;background:rgba(28,28,28,.3)!important}
+.mobile-gallery-mode.viewer-motion-button>.viewer-motion-glyph>.mobile-mode-window{left:18px;right:18px}
+.mobile-gallery-mode .mobile-mode-label{text-align:left}
+.filter-disclosure>.mobile-gallery-mode .mobile-mode-window{filter:blur(5px);transition:filter .44s ease}
+.filter-disclosure.is-open.is-mode-ready>.mobile-gallery-mode .mobile-mode-window{filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){.filter-disclosure>.mobile-gallery-mode,.filter-disclosure>.mobile-gallery-mode .mobile-mode-window{transition:none}}
+@media(max-width:768px){
+.filter-disclosure>.mobile-gallery-mode{transform-origin:50% 100%;transition:opacity .24s ease,visibility 0s linear .44s}
+.filter-disclosure>.mobile-gallery-mode.has-filter-material{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+/* The menu opening presents the prepared loop without a second delayed reveal. */
+@media(max-width:768px){.mobile-name-loops,.explore-name-stage #exploreAboutName{transition:none}}
