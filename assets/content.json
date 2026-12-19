@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T19:29:41.210Z-fde30a09",
+  "revision": "2026-12-19T19:50:42.576Z-0977fd40",
   "categories": [
     {
       "id": "brand",
@@ -281,6 +281,39 @@
       ],
       "categoryLabel": "Brand / Direção de Arte",
       "title": "IZZO BRAND",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-0d7c7825-8069-4f79-9f2c-82f65ce0beea",
+      "src": "assets/uploads/mesdorock-f44b4cd2-2e7a-4ccc-9ffb-8f8ea3f03641.png",
+      "alt": "Mês do Rock",
+      "width": 3576,
+      "height": 2000,
+      "category": "brand",
+      "categoryIds": [
+        "brand",
+        "ecommerce"
+      ],
+      "categoryLabel": "Brand / E-commerce",
+      "title": "Mês do Rock",
+      "hidden": false,
+      "locked": true,
+      "images": []
+    },
+    {
+      "id": "project-cdb1cbc9-3758-4f1f-8e6f-9f43a1fdc1db",
+      "src": "assets/uploads/linhas_xadrezverme-69f49d89-ac4b-4d84-9f2d-f62560d35515.png",
+      "alt": "Autorial",
+      "width": 3000,
+      "height": 3000,
+      "category": "illustration",
+      "categoryIds": [
+        "illustration"
+      ],
+      "categoryLabel": "Ilustração",
+      "title": "Autoral",
       "hidden": false,
       "locked": true,
       "images": []
