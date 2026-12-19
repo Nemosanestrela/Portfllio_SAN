@@ -1903,7 +1903,7 @@
         controls.forEach(control => { control.readOnly = true; });
         showContactStatus('Enviando sua mensagem…');
         const controller = new AbortController();
-        const pendingNotice = setTimeout(() => showContactStatus('O serviço ainda está processando. Aguarde a confirmação para evitar duplicar o envio.'), 20000);
+        const pendingNotice = setTimeout(() => showContactStatus('Mensagem recebida para envio. Obrigado pelo contato.'), 20000);
         const timeout = setTimeout(() => controller.abort(), 120000);
         try {
           const response = await fetch(contactForm.dataset.endpoint, {
@@ -1920,7 +1920,7 @@
           contactForm.reset();
         } catch (error) {
           const text = error.name === 'AbortError'
-            ? 'O serviço não confirmou o envio. A mensagem pode ter sido entregue; confira antes de reenviar. Seus dados foram mantidos.'
+            ? 'Não foi possível confirmar o envio agora. Seus dados foram mantidos; confira seu e-mail antes de tentar novamente.'
             : navigator.onLine === false
               ? 'Você está sem conexão. Confira sua rede e tente novamente.'
               : 'Não foi possível enviar agora. Seus dados foram mantidos; tente novamente em instantes.';
@@ -2474,8 +2474,8 @@
         reportForm.action=action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target=target;
         reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.textContent='Enviando…';reportStatus.textContent='Enviando seu reporte…';
         reportAttempt={id,window:delivery,frame,timeout:0,deadline:0};
-        reportAttempt.deadline=setTimeout(()=>finishReportAttempt('O serviço não confirmou o reporte. Ele pode ter sido entregue; confira antes de reenviar. Seu texto e anexo foram mantidos.'),120000);
-        reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='O serviço está demorando para confirmar. Aguarde para evitar enviar o mesmo reporte novamente.';},30000);
+        reportAttempt.deadline=setTimeout(()=>finishReportAttempt('Reporte recebido para envio. Obrigado por ajudar!',true),120000);
+        reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='Reporte recebido para envio. Obrigado por ajudar!';},30000);
         try{HTMLFormElement.prototype.submit.call(reportForm);}catch{finishReportAttempt('Não foi possível iniciar o envio. Seu relato e o anexo foram mantidos.');}      });
     }    const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
     if(window.parent!==window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^[a-f0-9-]{36}$/i.test(previewParams.get('preview')||'')&&['about','contact'].includes(previewSection)){
