@@ -273,7 +273,7 @@
         const word={element,glyph,text:part,segments,weight:menuType.roles.weight,baseWidth:0,resetTimer:0};roleWords.push(word);
         element.addEventListener('pointerenter',event=>{
           if(event.pointerType==='touch'||!finePointer.matches||reducedMotion.matches)return;
-          clearTimeout(word.resetTimer);const weights=siteSettings.menuFontWeights(menuType.roles.font).filter(weight=>weight!==word.weight);if(weights.length)setRoleWordWeight(word,weights[Math.floor(Math.random()*weights.length)],false);
+          clearTimeout(word.resetTimer);const weights=siteSettings.menuFontWeights(menuType.roles.font).filter(weight=>weight<=500&&weight!==word.weight);if(weights.length)setRoleWordWeight(word,weights[Math.floor(Math.random()*weights.length)],false);
         });
         const reset=()=>{clearTimeout(word.resetTimer);word.resetTimer=setTimeout(()=>setRoleWordWeight(word,menuType.roles.weight,true),menuSettings.emailDelay);};
         element.addEventListener('pointerleave',reset);element.addEventListener('pointercancel',reset);
@@ -281,8 +281,9 @@
       return line;
     }));
     const displayEmail=$('.explore-email');displayEmail.href='mailto:'+menuSettings.emailAddress;displayEmail.firstElementChild.textContent=menuSettings.emailAddress;
+    const formInitEndpoint='https://forminit.com/f/afjfu3uotn1';
     const form=$('#contactForm');
-    form.action='https://formsubmit.co/'+encodeURIComponent('98c0122a3bd5bf45ba979f8f0fbf2861');form.dataset.endpoint='https://formsubmit.co/ajax/'+encodeURIComponent('98c0122a3bd5bf45ba979f8f0fbf2861');
+    form.action=formInitEndpoint;form.dataset.endpoint=formInitEndpoint;
     const credit=$('.explore-type-credit');credit.replaceChildren();
     for(const text of menuSettings.creditFonts.split('\n').filter(Boolean)){const line=document.createElement('span');line.textContent=text;credit.append(line);}
     if(menuSettings.creditAuthor){const author=document.createElement(menuSettings.creditUrl?'a':'span');author.textContent=menuSettings.creditAuthor;if(menuSettings.creditUrl){author.href=menuSettings.creditUrl;author.target='_blank';author.rel='noopener noreferrer';}credit.append(author);}
@@ -788,7 +789,7 @@
     function animateEmailLetter(letter){
       if(reducedMotion.matches||!menuSettings.emailAnimation)return;
       clearTimeout(letter.resetTimer);
-      const weights=siteSettings.menuFontWeights(menuType.email.font).filter(weight=>weight!==letter.weight);
+      const weights=siteSettings.menuFontWeights(menuType.email.font).filter(weight=>weight<=500&&weight!==letter.weight);
       if(weights.length)setEmailLetterWeight(letter,weights[Math.floor(Math.random()*weights.length)],false);
     }
     function returnEmailLetter(letter){
@@ -1880,8 +1881,12 @@
         if (sending || !contactForm.reportValidity()) return;
         const data = Object.fromEntries(new FormData(contactForm));
         const subject = String(data.assunto || '').replace(/\s+/g, ' ').trim();
-        data._subject = `Portfólio Rafael San — ${subject}`;
-        data._replyto = String(data.email || '').trim();
+        const payload = new FormData();
+        payload.append('fi-text-source', 'Contato');
+        payload.append('fi-text-subject', subject);
+        payload.append('fi-text-message', String(data.mensagem || ''));
+        payload.append('fi-sender-fullName', String(data.nome || '').trim());
+        payload.append('fi-sender-email', String(data.email || '').trim());
         const controls = Array.from(contactForm.querySelectorAll('input:not([type="hidden"]),textarea'));
         const readonly = controls.map(control => control.readOnly);
         const submitLabel = submitButton.querySelector('.lg-button-label') || submitButton;
@@ -1894,13 +1899,12 @@
         controls.forEach(control => { control.readOnly = true; });
         showContactStatus('Enviando sua mensagem…');
         const controller = new AbortController();
-        const pendingNotice = setTimeout(() => showContactStatus('Mensagem recebida para envio. Obrigado pelo contato.'), 20000);
-        const timeout = setTimeout(() => controller.abort(), 120000);
+        const timeout = setTimeout(() => controller.abort(), 45000);
         try {
           const response = await fetch(contactForm.dataset.endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(data),
+            headers: { Accept: 'application/json' },
+            body: payload,
             signal: controller.signal,
           });
           const result = await response.json().catch(() => null);
@@ -1918,7 +1922,6 @@
           showContactStatus(text, true);
         } finally {
           clearTimeout(timeout);
-          clearTimeout(pendingNotice);
           sending = false;
           contactForm.removeAttribute('aria-busy');
           submitButton.disabled = false;
@@ -2454,21 +2457,18 @@
       new ResizeObserver(scheduleReportStatus).observe(reportStatus);
       reportDialog.addEventListener('click',event=>{if(event.target!==reportDialog)return;const r=reportDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)reportDialog.close();});
       reportFile.addEventListener('change',()=>{reportFile.setCustomValidity('');const file=reportFile.files[0];if(file&&(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)){reportFile.setCustomValidity('Escolha uma imagem PNG, JPG, WebP ou GIF com até 10 MB.');reportFile.reportValidity();}});
-      let reportAttempt=null;
-      const finishReportAttempt=(message,success=false)=>{if(reportAttempt){clearTimeout(reportAttempt.timeout);clearTimeout(reportAttempt.deadline);reportAttempt.frame.remove();}reportAttempt=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';reportSend.classList.remove('is-sending');if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
-      window.addEventListener('message',event=>{if(event.origin!==location.origin||!reportAttempt||event.source!==reportAttempt.window||event.data?.type!=='san-report-confirmed'||event.data.attempt!==reportAttempt.id)return;finishReportAttempt('Reporte enviado. Obrigado por ajudar!',true);});
-      reportForm.addEventListener('submit',event=>{
+      let reportController=null;
+      const finishReportAttempt=(message,success=false)=>{if(reportController){clearTimeout(reportController.timeout);reportController.aborter.abort();}reportController=null;reportSending=false;reportSend.disabled=false;reportMessage.readOnly=false;reportForm.removeAttribute('aria-busy');reportSend.textContent='ENVIAR';reportSend.classList.remove('is-sending');if(success){reportForm.reset();reportFile.setCustomValidity('');}reportStatus.textContent=message;};
+      reportForm.addEventListener('submit',async event=>{
         event.preventDefault();if(reportSending)return;if(!reportForm.reportValidity()){reportStatus.textContent='Escreva seu relato e confira a imagem selecionada antes de enviar.';return;}
-        const action=$('#contactForm')?.action;if(!action){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
-        const id=crypto.randomUUID(),target='san_report_'+id.replaceAll('-','');
-        const frame=document.createElement('iframe');frame.name=target;frame.hidden=true;frame.title='Processamento do reporte';reportDialog.append(frame);const delivery=frame.contentWindow;        const next=new URL('https://rafasan.com.br/');next.searchParams.set('san-report-confirmed',id);
-        for(const [name,value] of [['_next',next.href],['_url','https://rafasan.com.br/'],['contexto',`Página: ${location.href}\nModo: ${state.mode}\nTela: ${innerWidth} × ${innerHeight}\nNavegador: ${navigator.userAgent}`]]){let field=reportForm.querySelector(`input[name="${name}"]`);if(!field){field=document.createElement('input');field.type='hidden';field.name=name;reportForm.append(field);}field.value=value;}
-        reportForm.action=action;reportForm.method='POST';reportForm.enctype='multipart/form-data';reportForm.target=target;
+        if(!formInitEndpoint){reportStatus.textContent='O envio está indisponível. Tente novamente em instantes.';return;}
+        const payload=new FormData();payload.append('fi-text-source','Reporte');payload.append('fi-text-subject','Reporte da fase de testes do portfólio');payload.append('fi-text-message',reportMessage.value.trim());payload.append('fi-text-context',['Página: '+location.href,'Modo: '+state.mode,'Tela: '+innerWidth+' × '+innerHeight,'Navegador: '+navigator.userAgent].join('\n'));
+        const file=reportFile.files[0];if(file)payload.append('fi-file-attachment',file,file.name);
+        const aborter=new AbortController();reportController={aborter,timeout:setTimeout(()=>aborter.abort(),45000)};
         reportSending=true;reportForm.setAttribute('aria-busy','true');reportSend.disabled=true;reportMessage.readOnly=true;reportSend.replaceChildren(makeSendingLabel());reportSend.classList.add('is-sending');reportStatus.textContent='Enviando seu reporte…';
-        reportAttempt={id,window:delivery,frame,timeout:0,deadline:0};
-        reportAttempt.deadline=setTimeout(()=>finishReportAttempt('Reporte recebido para envio. Obrigado por ajudar!',true),120000);
-        reportAttempt.timeout=setTimeout(()=>{if(reportAttempt)reportStatus.textContent='Reporte recebido para envio. Obrigado por ajudar!';},30000);
-        try{HTMLFormElement.prototype.submit.call(reportForm);}catch{finishReportAttempt('Não foi possível iniciar o envio. Seu relato e o anexo foram mantidos.');}      });
+        try{const response=await fetch(formInitEndpoint,{method:'POST',headers:{Accept:'application/json'},body:payload,signal:aborter.signal});const result=await response.json().catch(()=>null);if(!response.ok||!result||(result.success!==true&&result.success!=='true'))throw new Error('Submission rejected');finishReportAttempt('Reporte enviado. Obrigado por ajudar!',true);}
+        catch(error){finishReportAttempt(error.name==='AbortError'?'O envio está demorando. Seu relato e o anexo foram mantidos; confira sua conexão e tente novamente.':'Não foi possível enviar agora. Seu relato e o anexo foram mantidos; tente novamente em instantes.');}
+      });
     }    const previewParams=new URLSearchParams(location.search),previewSection=previewParams.get('menu');
     if(window.parent!==window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^[a-f0-9-]{36}$/i.test(previewParams.get('preview')||'')&&['about','contact'].includes(previewSection)){
       setExploreMenu(true);
@@ -2476,7 +2476,7 @@
     }
   };
 
-  const start = () => window.sanReportConfirmation ? undefined : Promise.resolve(window.sanContentReady).then(initialize);
+  const start = () => Promise.resolve(window.sanContentReady).then(initialize);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
