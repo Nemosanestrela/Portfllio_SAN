@@ -907,3 +907,4 @@ body.is-ready .mobile-gallery-mode{transform:none}
 }
 /* The menu opening presents the prepared loop without a second delayed reveal. */
 @media(max-width:768px){.mobile-name-loops,.explore-name-stage #exploreAboutName{transition:none}}
+
