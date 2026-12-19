@@ -41,7 +41,7 @@
       fieldFormatting:Object.fromEntries(['firstName','lastName','nameLabel','contactLabel','emailAddress'].map(key=>{const f=input.fieldFormatting?.[key]||{};return[key,{align:['left','center','right','justify-left','justify-right'].includes(f.align)?f.align:'default',underlineRanges:normalizeRanges(f.underlineRanges,254),boldRanges:normalizeRanges(f.boldRanges,254)}];})),
       imageDetailsBackground:color('imageDetailsBackground','#1c1c1c'),
       aboutBackground:optionalColor('aboutBackground'),contactBackground:color('contactBackground','#000000'),aboutText:color('aboutText','#ffffff'),contactText:color('contactText','#ffffff'),contactHeading:optionalColor('contactHeading'),
-      emailAddress:email('emailAddress','contato@rafasan.com.br'),formRecipient:email('formRecipient','98c0122a3bd5bf45ba979f8f0fbf2861'),
+      emailAddress:email('emailAddress','contato@rafasan.com.br'),formRecipient:email('formRecipient','rafaelsanestrela@gmail.com'),
       creditFonts:text('creditFonts','Humane\nThunder',160),creditAuthor:text('creditAuthor','Rajesh Rajput',100),creditUrl,creditColor:color('creditColor','#313135'),creditScale:number('creditScale',50,150,100),creditLineHeight:number('creditLineHeight',100,200,120),
       rolesEnabled:input.rolesEnabled!==false,emailAnimation:input.emailAnimation!==false,
       menuDuration:number('menuDuration',200,1600,760),revealDuration:number('revealDuration',200,1600,900),themeDuration:number('themeDuration',200,1800,850),nameDuration:number('nameDuration',200,2000,1100),emailDelay:number('emailDelay',0,5000,700),emailDuration:number('emailDuration',200,2000,700),

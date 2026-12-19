@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-19T17:59:15.771Z-58b9dd41",
+  "revision": "2026-12-19T18:35:21.177Z-1b54758b",
   "categories": [
     {
       "id": "brand",
@@ -281,6 +281,7 @@
       ],
       "categoryLabel": "Brand / Direção de Arte",
       "title": "IZZO BRAND",
+      "hidden": false,
       "locked": true,
       "images": []
     }
@@ -505,7 +506,7 @@
       "contactText": "#ffffff",
       "contactHeading": null,
       "emailAddress": "contato@rafasan.com.br",
-      "formRecipient": "98c0122a3bd5bf45ba979f8f0fbf2861",
+      "formRecipient": "rafaelsanestrela@gmail.com",
       "creditFonts": "Humane/Thunder",
       "creditAuthor": "Rajesh Rajput",
       "creditUrl": "https://rajputrajesh-448.gumroad.com/",

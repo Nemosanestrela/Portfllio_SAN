@@ -1160,3 +1160,7 @@ body:is(.lightbox-is-open,.panel-is-open,.explore-menu-is-active,.explore-menu-i
 .filter-disclosure.is-open.is-mode-ready>.mobile-gallery-mode{opacity:1}
 .filter-disclosure>.mobile-gallery-mode .mobile-mode-window{filter:none;transition:none}
 }
+/* First image swipe tutorial covers the report launcher only while the hint is visible. */
+body:has(.viewer-swipe-hint.is-visible) .tester-report-launch{z-index:299!important}
+.image-viewer .viewer-swipe-hint{z-index:100}
+.image-viewer .viewer-swipe-hint::before{inset:0}

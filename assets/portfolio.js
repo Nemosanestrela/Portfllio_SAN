@@ -281,8 +281,8 @@
       return line;
     }));
     const displayEmail=$('.explore-email');displayEmail.href='mailto:'+menuSettings.emailAddress;displayEmail.firstElementChild.textContent=menuSettings.emailAddress;
-    const recipient=encodeURIComponent(menuSettings.formRecipient).replace('%40','@'),form=$('#contactForm');
-    form.action='https://formsubmit.co/'+recipient;form.dataset.endpoint='https://formsubmit.co/ajax/'+recipient;
+    const form=$('#contactForm');
+    form.action='https://formsubmit.co/'+encodeURIComponent('98c0122a3bd5bf45ba979f8f0fbf2861');form.dataset.endpoint='https://formsubmit.co/ajax/'+encodeURIComponent('98c0122a3bd5bf45ba979f8f0fbf2861');
     const credit=$('.explore-type-credit');credit.replaceChildren();
     for(const text of menuSettings.creditFonts.split('\n').filter(Boolean)){const line=document.createElement('span');line.textContent=text;credit.append(line);}
     if(menuSettings.creditAuthor){const author=document.createElement(menuSettings.creditUrl?'a':'span');author.textContent=menuSettings.creditAuthor;if(menuSettings.creditUrl){author.href=menuSettings.creditUrl;author.target='_blank';author.rel='noopener noreferrer';}credit.append(author);}
