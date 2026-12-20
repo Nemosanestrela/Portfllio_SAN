@@ -1206,3 +1206,10 @@ body.is-ready:not(:has(#testerReportDialog[open])) .tester-report-launch>.report
 .filter-disclosure>.mobile-gallery-mode.has-filter-material{opacity:1!important;filter:none!important}
 .filter-disclosure>.mobile-gallery-mode>.viewer-motion-glyph,.filter-disclosure>.mobile-gallery-mode>.lg-material-layer .lg-material-fill,.filter-disclosure>.mobile-gallery-mode>.lg-material-layer .lg-material-border,.filter-disclosure>.mobile-gallery-mode>.lg-material-layer .lg-material-shadow{opacity:calc(var(--mode-reveal,0) * var(--mode-layer-alpha,1))!important}
 }
+
+/* Details background and edge fades stay outside the scrolling description. */
+@media(max-width:768px){
+.image-viewer.is-local-image-details>.local-image-details-background{position:fixed;inset:0;z-index:6;pointer-events:none}
+.image-viewer.is-local-image-details>.viewer-edge-fades{position:fixed;inset:0;z-index:8}
+body:has(.image-viewer.is-local-image-details) .site-footer{visibility:hidden;pointer-events:none}
+}
