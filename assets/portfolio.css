@@ -1151,8 +1151,8 @@ body:is(.lightbox-is-open,.panel-is-open,.explore-menu-is-active,.explore-menu-i
 /* Narrower desktop welcome body copy, preserving the mobile layout. */
 @media(min-width:769px){#testerWelcomeCopy>p:not(.tester-welcome-lead):not(.tester-welcome-thanks){width:72%}}
 
-/* Keep selector text at native scale while only its material expands. */
-@media(min-width:769px){.filter-disclosure>.mobile-gallery-mode{will-change:transform}.filter-disclosure>.mobile-gallery-mode>.lg-material-layer{will-change:transform;transform-origin:center;backface-visibility:hidden}}
+/* Animate the desktop selector as one composited unit so its glass and shadow stay attached. */
+@media(min-width:769px){.filter-disclosure>.mobile-gallery-mode{will-change:transform}.filter-disclosure>.mobile-gallery-mode>.lg-material-layer{will-change:auto;transform-origin:center;backface-visibility:visible}}
 
 /* Desktop entrance: shape, glass and label share one transform and timeline. */
 @media(min-width:769px){
@@ -1183,9 +1183,9 @@ body:has(.viewer-swipe-hint.is-visible) .tester-report-launch{z-index:299!import
 .submit-progress-dots>span:nth-child(2){animation-delay:.18s}.submit-progress-dots>span:nth-child(3){animation-delay:.36s}
 @keyframes submit-progress-dot{0%,12%,90%,100%{opacity:0}30%,72%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.submit-progress-dots>span{animation:none;opacity:1}}
-/* Desktop mode capsule: sample the page backdrop on the capsule itself. */
+/* The selector gets its glass and shadow from the same renderer as the filter list. */
 @media(min-width:769px){
-.filter-disclosure>.mobile-gallery-mode.has-filter-material{backdrop-filter:blur(13.5px) saturate(1.6)!important;-webkit-backdrop-filter:blur(13.5px) saturate(1.6)!important}
+.filter-disclosure>.mobile-gallery-mode.has-filter-material{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 }
 /* Fade moving selector text at the upper/lower edges, keeping its glass intact. */
 @media(min-width:769px){

@@ -280,7 +280,7 @@
       }
       return line;
     }));
-    const displayEmail=$('.explore-email');displayEmail.href='mailto:'+menuSettings.emailAddress;displayEmail.firstElementChild.textContent=menuSettings.emailAddress;
+    const displayEmail=$('.explore-email');displayEmail.href='mailto:rafaelsanestrela@gmail.com';displayEmail.firstElementChild.textContent=menuSettings.emailAddress;
     const formInitEndpoint='https://forminit.com/f/afjfu3uotn1';
     const form=$('#contactForm');
     form.action=formInitEndpoint;form.dataset.endpoint=formInitEndpoint;
