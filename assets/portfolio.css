@@ -1213,3 +1213,57 @@ body.is-ready:not(:has(#testerReportDialog[open])) .tester-report-launch>.report
 .image-viewer.is-local-image-details>.viewer-edge-fades{position:fixed;inset:0;z-index:8}
 body:has(.image-viewer.is-local-image-details) .site-footer{visibility:hidden;pointer-events:none}
 }
+
+/* Mobile viewer actions share the bottom safe-area alignment. */
+@media(max-width:768px){
+body.lightbox-is-open .tester-report-launch{top:auto;bottom:max(24px,env(safe-area-inset-bottom));left:24px}
+}
+
+/* Move the complete report control smoothly between gallery and viewer positions. */
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){
+.tester-report-launch{transition:bottom .76s cubic-bezier(.22,1,.36,1),left .76s cubic-bezier(.22,1,.36,1)}
+}
+
+/* Mobile viewer action alignment. */
+@media(max-width:768px){
+body.lightbox-is-open .tester-report-launch{left:15px}
+.image-viewer.has-description-reveal .viewer-description-disclosure{right:15px}
+.image-viewer .viewer-close{translate:9px 8px}
+}
+
+/* Mobile viewer vertical action spacing. */
+@media(max-width:768px){
+body.lightbox-is-open .tester-report-launch,.image-viewer.has-description-reveal .viewer-description-disclosure{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 8px)}
+}
+
+/* Mobile report dialog sits 35 px above the viewport centre. */
+@media(max-width:768px){
+.tester-report-dialog{top:0;bottom:70px;margin-block:auto}
+}
+
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){
+.tester-report-dialog[open]{animation:report-mobile-enter .6s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes report-mobile-enter{from{transform:translateY(48px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Mobile report controls align to the textarea edges. */
+@media(max-width:768px){
+.tester-report-heading{position:relative;padding-inline:16px;box-sizing:border-box}
+.tester-dialog-close{position:absolute;right:16px;top:0}
+.tester-attachment-row{grid-column:1;justify-content:flex-start;justify-self:start;margin-left:16px}
+}
+
+/* Match report controls to the textarea border, not the dialog padding. */
+@media(max-width:768px){
+.tester-report-heading{margin-inline:16px;padding-inline:0}
+.tester-dialog-close{right:0}
+.tester-attachment-row{margin-left:0}
+}
+
+/* Make the report form controls share the textarea exact content edges. */
+.tester-report-dialog form{position:relative}
+.tester-report-dialog textarea{width:100%;margin-inline:0}
+.tester-report-heading{width:100%;box-sizing:border-box;padding-inline:0}
+.tester-dialog-close{right:0}
+.tester-attachment-row{justify-self:start;margin-left:0}
+@media(max-width:768px){.tester-report-heading{margin-inline:0;padding-inline:0}}
