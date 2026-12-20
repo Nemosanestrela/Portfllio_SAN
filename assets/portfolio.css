@@ -1200,3 +1200,9 @@ body.is-ready:not(:has(#testerReportDialog[open])) .tester-report-launch>.report
 /* Hide the grade scrollbar while preserving touch and wheel scrolling. */
 .gallery-viewport.is-grid{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
 .gallery-viewport.is-grid::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+
+/* Keep the backdrop root opaque; fade the rendered glass and label themselves. */
+@media(min-width:769px){
+.filter-disclosure>.mobile-gallery-mode.has-filter-material{opacity:1!important;filter:none!important}
+.filter-disclosure>.mobile-gallery-mode>.viewer-motion-glyph,.filter-disclosure>.mobile-gallery-mode>.lg-material-layer .lg-material-fill,.filter-disclosure>.mobile-gallery-mode>.lg-material-layer .lg-material-border,.filter-disclosure>.mobile-gallery-mode>.lg-material-layer .lg-material-shadow{opacity:calc(var(--mode-reveal,0) * var(--mode-layer-alpha,1))!important}
+}
