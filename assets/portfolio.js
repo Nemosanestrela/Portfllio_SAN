@@ -2407,32 +2407,10 @@
     applyView(initialView);
     updateGalleryHint();
     // Welcome gates the existing portfolio entrance, keeping it behind the first screen.
-    const testerWelcome=$('#testerWelcome'),testerStart=$('#testerStart');
-    if(testerWelcome&&testerStart&&sessionStorage.getItem('sanTesterWelcomeSeen')!=='1'){
-      const savedInert=[...body.children].filter(node=>node!==testerWelcome&&!['SCRIPT','STYLE'].includes(node.tagName)).map(node=>({node,inert:node.inert}));
-      savedInert.forEach(({node})=>node.inert=true);
-      const copy=$('#testerWelcomeCopy');let readTimer=0,entered=false;
-      const prepareWelcomeLines=()=>{
-        const walker=document.createTreeWalker(copy,NodeFilter.SHOW_TEXT),nodes=[];
-        while(walker.nextNode())nodes.push(walker.currentNode);
-        for(const node of nodes){const fragment=document.createDocumentFragment();for(const word of node.textContent.split(/(\s+)/)){if(!word)continue;if(/^\s+$/.test(word))fragment.append(document.createTextNode(word));else{const span=document.createElement('span');span.className='tester-line-word';span.textContent=word;fragment.append(span);}}node.replaceWith(fragment);}
-        let lastTop=-Infinity,line=-1;
-        for(const word of copy.querySelectorAll('.tester-line-word')){const top=word.getBoundingClientRect().top;if(Math.abs(top-lastTop)>4){line++;lastTop=top;}word.style.setProperty('--welcome-line-delay',(750+line*280)+'ms');word.style.setProperty('--welcome-exit-delay',(line*55)+'ms');}
-        copy.classList.add('is-prepared');
-        readTimer=setTimeout(()=>{testerStart.hidden=false;},reducedMotion.matches?0:750+Math.max(0,line)*280+1250);
-      };
-      document.fonts.ready.then(prepareWelcomeLines);      testerWelcome.tabIndex=-1;focusWithoutScroll(testerWelcome);
-      testerStart.addEventListener('click',()=>{
-        if(entered)return;entered=true;try{sessionStorage.setItem('sanTesterWelcomeSeen','1')}catch{};clearTimeout(readTimer);testerStart.disabled=true;testerWelcome.classList.add('is-leaving');
-        const delays=[...copy.querySelectorAll('.tester-line-word')].map(word=>parseFloat(word.style.getPropertyValue('--welcome-exit-delay'))||0);
-        setTimeout(()=>{
-          document.documentElement.classList.remove('tester-welcome-open');savedInert.forEach(({node,inert})=>node.inert=inert);testerWelcome.hidden=true;testerWelcome.inert=true;
-          intro.complete=false;body.classList.remove('is-ready','is-gallery-ready');state.mode='free';gallery?.setMode('free');applyView('projects');history.replaceState(historyEntry('projects'),'',hashForView('projects'));syncNavigationPresentation();startPageIntro();focusWithoutScroll(galleryRoot);
-        },reducedMotion.matches?0:Math.max(0,...delays)+850);
-      });    }else{if(testerWelcome)testerWelcome.hidden=true;document.documentElement.classList.remove('tester-welcome-open');startPageIntro();}
+    startPageIntro();
 
     const reportDialog=$('#testerReportDialog'),reportForm=$('#testerReportForm'),reportLaunch=$('#testerReportLaunch');
-    if(reportDialog&&reportForm&&reportLaunch){
+    if(reportDialog&&reportForm&&reportLaunch&&!reportLaunch.hidden){
       window.SanLiquidGlass?.bindReportReaction?.(reportLaunch);
       window.SanLiquidGlass?.bindModeText?.(reportLaunch,'.report-motion-label');
       const reportStatus=$('#testerReportStatus'),reportFile=$('#testerReportImage'),reportMessage=$('#testerReportMessage'),reportSend=reportForm.querySelector('[type=submit]');let reportSending=false;
