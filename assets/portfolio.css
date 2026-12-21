@@ -1267,3 +1267,7 @@ body.lightbox-is-open .tester-report-launch,.image-viewer.has-description-reveal
 .tester-dialog-close{right:0}
 .tester-attachment-row{justify-self:start;margin-left:0}
 @media(max-width:768px){.tester-report-heading{margin-inline:0;padding-inline:0}}
+
+/* Hide gallery filter throughout the viewer return; restore after the card settles. */
+body.lightbox-is-open .filter-bar.gallery-tools{opacity:0!important;pointer-events:none!important;transition:opacity .24s ease!important}
+body.lightbox-is-open .filter-bar.gallery-tools :is(.lg-material-fill,.lg-material-shadow,.lg-material-border,.lg-material-border-glow,.lg-material-chromatic,.lg-material-halo,.filter-toggle){opacity:0!important}

@@ -1734,11 +1734,11 @@
           });
           return;
         }
-        viewer.classList.remove('is-open');
-        resetStage();
         const card = currentOrigin();
         const target = cardIsVisible(card) ? { ...frameStyles(card.rect, card.radius ?? 24), filter: getComputedStyle(card.image).filter, opacity: '1', transform: 'none' } : { ...frameStyles(current), filter: currentFilter, opacity: '0', transform: 'scale(.97)' };
         concealSource(card);
+        viewer.classList.remove('is-open');
+        resetStage();
         animateImage({ ...frameStyles(current, currentRadius), filter: currentFilter, opacity: '1', transform: 'none' }, target, viewerTiming.close).then(() => {
           if (token === lightbox.token && lightbox.closing) finishViewerClose(restoreFocus);
         });
