@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-20T00:00:53.507Z-7dd96b63",
+  "revision": "2026-12-22T14:50:47.988Z-performance-6.0.19",
   "categories": [
     {
       "id": "brand",
@@ -47,7 +47,7 @@
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-1-48f475a6-1eb0-4a1a-a890-7a196598c066.png",
+          "src": "assets/uploads/prancheta-1-48f475a6-1eb0-4a1a-a890-7a196598c066-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -101,7 +101,7 @@
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-1-a7d9539e-730b-4179-9066-a956366dbee3.png",
+          "src": "assets/uploads/prancheta-1-a7d9539e-730b-4179-9066-a956366dbee3-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -128,7 +128,7 @@
     },
     {
       "id": "project-48663cd5-ed15-43d7-8ddf-dac50df2819a",
-      "src": "assets/uploads/prancheta-2-9f5a84c3-6cb0-4953-ad8e-b3d574b5020d.png",
+      "src": "assets/uploads/prancheta-2-9f5a84c3-6cb0-4953-ad8e-b3d574b5020d-lossless.webp",
       "alt": "A campanha de lançamento das cordas Elixir® ATTUNE™ no Brasil foi desenvolvida como uma ação 360°, com a proposta de apresentar uma nova geração de cordas para violão ao mercado nacional, reforçando o posicionamento premium e inovador da marca.\n\nA construção visual partiu dos elementos presentes na própria identidade do produto, expandindo sua linguagem gráfica para os diferentes pontos de contato da campanha.\n\nA direção de arte explorou o contraste entre tons de roxo e dourado, efeitos luminosos, texturas e profundidade. As ondas sonoras presentes nas embalagens serviram como referência para a criação de uma atmosfera imersiva, que remete à vibração e à experiência sonora.\n\nO projeto envolveu diferentes frentes de atuação, integrando marketing, produto, comunicação de PDV, materiais in-store e peças digitais, além do desenvolvimento de materiais promocionais para o evento de lançamento.\n\nA proposta foi construir uma experiência de marca consistente em todos esses desdobramentos, respeitando a identidade global da Elixir®  e traduzindo a inovação do produto para o público brasileiro.",
       "width": 1920,
       "height": 1080,
@@ -144,13 +144,13 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/prancheta-1-9ef20f5d-8bf6-435e-bfe8-0737de16e342.png",
+          "src": "assets/uploads/prancheta-1-9ef20f5d-8bf6-435e-bfe8-0737de16e342-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/prancheta-3-06d9ea6b-cfdb-43f0-b2c4-d5c4a7ede52e.png",
+          "src": "assets/uploads/prancheta-3-06d9ea6b-cfdb-43f0-b2c4-d5c4a7ede52e-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -165,7 +165,7 @@
     },
     {
       "id": "project-252fd67f-f111-4a54-88c6-e5548cf83691",
-      "src": "assets/uploads/0-b6e9d542-bd3d-4461-bdbe-c0aa97d5b7f7.png",
+      "src": "assets/uploads/0-b6e9d542-bd3d-4461-bdbe-c0aa97d5b7f7-lossless.webp",
       "alt": "Autoral",
       "width": 1920,
       "height": 1080,
@@ -188,7 +188,7 @@
     },
     {
       "id": "project-4fd8171d-45e7-4de2-900b-110b9fe08d0d",
-      "src": "assets/uploads/free_newsprint-folded-poster-mockup-set_-demo-_b-58f2cd8c-b1a6-4012-bac2-0d03d8ec1848.png",
+      "src": "assets/uploads/free_newsprint-folded-poster-mockup-set_-demo-_b-58f2cd8c-b1a6-4012-bac2-0d03d8ec1848-lossless.webp",
       "alt": "Projeto de Ilustração autoral",
       "width": 1920,
       "height": 1080,
@@ -202,25 +202,25 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/3-11f13e93-3cfd-4ce3-9c57-a29701f851a3.png",
+          "src": "assets/uploads/3-11f13e93-3cfd-4ce3-9c57-a29701f851a3-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/4-5cf31c83-e77a-4db1-ba4f-7556b673117b.png",
+          "src": "assets/uploads/4-5cf31c83-e77a-4db1-ba4f-7556b673117b-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/2-cb864912-59f4-403e-b30a-50bea0c274ea.png",
+          "src": "assets/uploads/2-cb864912-59f4-403e-b30a-50bea0c274ea-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/sem-titulo-1-4a0d8af7-a6fe-4d45-8ba8-777533df15f5.png",
+          "src": "assets/uploads/sem-titulo-1-4a0d8af7-a6fe-4d45-8ba8-777533df15f5-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -229,7 +229,7 @@
     },
     {
       "id": "project-d1a65554-77b6-4090-8286-308ad9e5b61e",
-      "src": "assets/uploads/4-4d1258d7-1b3c-461d-9f74-63a88443ceca.png",
+      "src": "assets/uploads/4-4d1258d7-1b3c-461d-9f74-63a88443ceca-lossless.webp",
       "alt": "Este projeto de ilustração autoral combina o gesto dos dedos cruzados com a representação de uma árvore de Natal, complementada por uma estrela sendo colocada em seu topo. A composição reúne diferentes simbolismos: os dedos cruzados expressam a esperança de boa sorte para o novo ano, enquanto a estrela representa esperança, recomeço, alegria e paz. A união desses elementos constrói uma narrativa visual que celebra a renovação e os desejos positivos para a chegada de um novo ciclo.",
       "width": 1920,
       "height": 1080,
@@ -243,25 +243,25 @@
       "locked": false,
       "images": [
         {
-          "src": "assets/uploads/3-2b0af242-02a2-4c01-a85b-6eb932345990.png",
+          "src": "assets/uploads/3-2b0af242-02a2-4c01-a85b-6eb932345990-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/2-3832f891-a098-443e-9ca8-60b981823495.png",
+          "src": "assets/uploads/2-3832f891-a098-443e-9ca8-60b981823495-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/5-e9d7b709-3e7a-413c-88a7-feb245ca023a.png",
+          "src": "assets/uploads/5-e9d7b709-3e7a-413c-88a7-feb245ca023a-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
         },
         {
-          "src": "assets/uploads/6-f92c6c9e-b91c-40da-97f1-dbed17d6488e.png",
+          "src": "assets/uploads/6-f92c6c9e-b91c-40da-97f1-dbed17d6488e-lossless.webp",
           "alt": "",
           "width": 1920,
           "height": 1080
@@ -270,7 +270,7 @@
     },
     {
       "id": "project-de328037-419a-43e6-99be-c5703f3783a5",
-      "src": "assets/uploads/poster-ad62468a-563b-4bcd-9a90-9978b57d0545.png",
+      "src": "assets/uploads/poster-ad62468a-563b-4bcd-9a90-9978b57d0545-lossless.webp",
       "alt": "IZZO BRAND",
       "width": 1920,
       "height": 1080,
@@ -287,7 +287,7 @@
     },
     {
       "id": "project-0d7c7825-8069-4f79-9f2c-82f65ce0beea",
-      "src": "assets/uploads/mes-do-rock-299e44c0-0bfe-40f4-b7b6-66136f17e1ec.png",
+      "src": "assets/uploads/mes-do-rock-299e44c0-0bfe-40f4-b7b6-66136f17e1ec-lossless.webp",
       "alt": "Mês do Rock",
       "width": 1920,
       "height": 1080,
@@ -304,7 +304,7 @@
     },
     {
       "id": "project-cdb1cbc9-3758-4f1f-8e6f-9f43a1fdc1db",
-      "src": "assets/uploads/xadrez-6c766f0c-3a16-4a34-8742-ed51a72daf89.png",
+      "src": "assets/uploads/xadrez-6c766f0c-3a16-4a34-8742-ed51a72daf89-lossless.webp",
       "alt": "Autorial",
       "width": 1920,
       "height": 1080,

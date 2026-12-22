@@ -1474,7 +1474,10 @@
         if (hadDescriptionFocus) focusWithoutScroll(description ? viewerDescriptionToggle : viewerClose);
       }
     }
+    let projectPhotoObserver=null,projectPhotoGeneration=0;
+    function stopProjectPhotoObserver(){projectPhotoGeneration++;projectPhotoObserver?.disconnect();projectPhotoObserver=null;}
     function renderProjectImages(item) {
+      stopProjectPhotoObserver();
       if (!viewerProjectImages) return;
       const images = Array.isArray(item.images) ? item.images : [];
       const fragment = document.createDocumentFragment();
@@ -1484,14 +1487,15 @@
         const figure = document.createElement('figure');
         figure.className = 'viewer-project-photo';
         const photo = document.createElement('img');
+        photo.loading = index===0?'eager':'lazy';
+        photo.decoding = 'async';
         photo.src = source.src;
         photo.alt = source.alt || `${item.title || 'Projeto'} — imagem ${index + 2}`;
         photo.width = source.width || 1080;
         photo.height = source.height || 1340;
         photo.style.maxWidth = `calc(${photo.width}px * var(--viewer-native-scale, 1))`;
         photo.style.marginInline = 'auto';
-        photo.loading = 'eager';
-        photo.decoding = 'async';
+
         photo.draggable = false;
         const error = document.createElement('p');
         error.className = 'viewer-photo-error';
@@ -1505,40 +1509,47 @@
       viewerProjectImages.hidden = !hasImages;
       viewer.classList.toggle('has-project-images', hasImages);
     }
-    function revealNavigatedProjectPhotos(token){
-      if(reducedMotion.matches)return;
-      const photos=[...viewerProjectImages.querySelectorAll('.viewer-project-photo img')];
-      photos.forEach(image=>{image.style.opacity='0';});
-      let previousEntry=Promise.resolve();
-      photos.forEach((image,index)=>{
-        const decoded=image.decode().catch(()=>{});
-        previousEntry=previousEntry.then(async()=>{
-        if(index)await new Promise(resolve=>setTimeout(resolve,280));
+    function observeProjectPhotoEntries(token,navigated=false){
+      stopProjectPhotoObserver();
+      const photos=[...viewerProjectImages.querySelectorAll('.viewer-project-photo img')].filter(image=>!image.projectEntryMotion);
+      if(reducedMotion.matches){photos.forEach(image=>image.style.removeProperty('opacity'));return;}
+      const generation=projectPhotoGeneration;
+      const current=image=>generation===projectPhotoGeneration&&token===lightbox.token&&lightbox.open&&!lightbox.closing&&image.isConnected;
+      let entryQueue=Promise.resolve(),lastEntryTime=-Infinity;
+      const reveal=async(image,decoded)=>{
         await decoded;
-        if(token!==lightbox.token||!lightbox.open||lightbox.closing||!image.isConnected)return;
+        if(!current(image))return;
+        const delay=Math.max(0,280-(performance.now()-lastEntryTime));
+        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+        if(!current(image))return;
         if(reducedMotion.matches){image.style.removeProperty('opacity');return;}
-        const animation=image.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
-        const clean=()=>{image.style.removeProperty('opacity');animation.cancel();};
-        image.projectEntryMotion={finished:animation.finished.catch(()=>{}),cancel:clean};
-        image.projectEntryMotion.finished.then(clean);
-        });
-      });
-    }
-    async function animateProjectPhotosIn(token){
-      if(!isMobileViewer()||reducedMotion.matches||token!==lightbox.token||!lightbox.open||lightbox.closing)return;
-      const photos=[...viewerProjectImages.querySelectorAll('.viewer-project-photo img')],photo=photos[0];if(!photo)return;
-      const current=()=>token===lightbox.token&&lightbox.open&&!lightbox.closing&&photo.isConnected;
-      // Load together, but launch the same spring in order with overlapping entries.
-      const decoded=photos.map(image=>image.decode().catch(()=>{}));
-      for(let index=0;index<photos.length;index++){
-        if(index)await new Promise(resolve=>setTimeout(resolve,280));
-        await decoded[index];if(!current())return;
-        const image=photos[index];
-        if(!isMobileViewer()||reducedMotion.matches){image.style.removeProperty('opacity');continue;}
-        if(window.SanLiquidGlass?.animateProjectPhotoEntry)
+        lastEntryTime=performance.now();
+        if(!navigated&&window.SanLiquidGlass?.animateProjectPhotoEntry){
           image.projectEntryMotion=window.SanLiquidGlass.animateProjectPhotoEntry(image,menuSettings.menuDuration);
-        else image.style.removeProperty('opacity');
-      }
+        }else{
+          const animation=image.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+          const clean=()=>{image.style.removeProperty('opacity');animation.cancel();};
+          image.projectEntryMotion={finished:animation.finished.catch(()=>{}),cancel:clean};
+          image.projectEntryMotion.finished.then(clean);
+        }
+      };
+      const enqueue=image=>{const decoded=image.decode().catch(()=>{});entryQueue=entryQueue.then(()=>reveal(image,decoded));};
+      photos.forEach(image=>{image.style.opacity='0';});
+      if(!('IntersectionObserver' in window)){photos.forEach(enqueue);return;}
+      const observer=projectPhotoObserver=new IntersectionObserver(entries=>{
+        for(const entry of entries.sort((a,b)=>photos.indexOf(a.target)-photos.indexOf(b.target))){
+          if(!entry.isIntersecting)continue;
+          observer.unobserve(entry.target);
+          // The original is decoded ahead of visibility without decoding the whole album.
+          enqueue(entry.target);
+        }
+      },{root:viewerStage,rootMargin:'50% 0px',threshold:0});
+      photos.forEach(image=>observer.observe(image));
+    }
+    function revealNavigatedProjectPhotos(token){observeProjectPhotoEntries(token,true);}
+    function animateProjectPhotosIn(token){
+      if(!isMobileViewer()||token!==lightbox.token||!lightbox.open||lightbox.closing)return;
+      observeProjectPhotoEntries(token);
     }
     function setViewerImage(item) {
       const source = imageForViewport(item);
@@ -1642,6 +1653,7 @@
     }
 
     function finishViewerClose(restoreFocus,animateCaption=true) {
+      stopProjectPhotoObserver();
       cancelViewerNavigation();
       viewerZoom.reset();
       resetDescriptionReveal();
@@ -2052,6 +2064,7 @@
           }
           resetStage({ preserveScroll: true });
           Object.assign(viewerImage.style, frameStyles(fittedRect()));
+          if(isMobileViewer())observeProjectPhotoEntries(lightbox.token);
           layoutViewerDescription();
         }
       });
