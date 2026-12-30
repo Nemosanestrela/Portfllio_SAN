@@ -311,7 +311,7 @@ if (window.top !== window.self) {
       contactTitle.style.textAlignLast=align.startsWith('justify-')?align.slice(8):'auto';
     }
     const footerSignature = $('#footerSignature');
-    if (footerSignature && typeof site?.footerSignature === 'string') footerSignature.textContent = site.footerSignature;
+    if (footerSignature && typeof site?.footerSignature === 'string') footerSignature.setAttribute('aria-label', site.footerSignature || '©SAN 2026');
     $$('[data-social-link]').forEach((link) => {
       const url = site?.[link.dataset.socialLink];
       if (typeof url !== 'string') return;
