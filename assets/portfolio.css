@@ -1271,3 +1271,10 @@ body.lightbox-is-open .tester-report-launch,.image-viewer.has-description-reveal
 /* Hide gallery filter throughout the viewer return; restore after the card settles. */
 body.lightbox-is-open .filter-bar.gallery-tools{opacity:0!important;pointer-events:none!important;transition:opacity .24s ease!important}
 body.lightbox-is-open .filter-bar.gallery-tools :is(.lg-material-fill,.lg-material-shadow,.lg-material-border,.lg-material-border-glow,.lg-material-chromatic,.lg-material-halo,.filter-toggle){opacity:0!important}
+
+img, picture, .gallery-card, .gallery-card-media, .viewer-project-photo {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

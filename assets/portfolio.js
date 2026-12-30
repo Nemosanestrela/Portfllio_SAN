@@ -1,3 +1,11 @@
+// Allow the local editor preview, hide the site inside third-party frames.
+if (window.top !== window.self) {
+  try {
+    if (window.top.location.origin !== location.origin) document.documentElement.hidden = true;
+  } catch {
+    document.documentElement.hidden = true;
+  }
+}
 /* Zoom integrado ao runtime principal para manter a publicação compatível. */
 (function(){
   'use strict';
@@ -1875,6 +1883,20 @@
     const makeSendingLabel=()=>{const label=document.createElement('span');label.className='submit-progress';label.append(document.createTextNode('Enviando'));const dots=document.createElement('span');dots.className='submit-progress-dots';dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const dot=document.createElement('span');dot.textContent='.';dots.append(dot);}label.append(dots);return label;};
     const contactForm = $('#contactForm');
     if (contactForm) {
+      const trap = document.createElement('input');
+      trap.name = 'website_url';
+      trap.tabIndex = -1;
+      trap.autocomplete = 'off';
+      trap.setAttribute('aria-hidden','true');
+      trap.style.cssText = 'position:absolute;left:-10000px;width:1px;height:1px;opacity:0';
+      contactForm.append(trap);
+      contactForm.addEventListener('submit', event => {
+        if (!trap.value.trim()) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }, true);
+    }
+    if (contactForm) {
       const status = $('#contactSuccess');
       const submitButton = $('[type="submit"]', contactForm);
       let sending = false;
@@ -2471,3 +2493,12 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
+
+/* Keep native menus available outside artwork, including form fields. */
+for (const type of ['contextmenu', 'dragstart']) {
+  document.addEventListener(type, event => {
+    if (event.target.closest?.('img, picture, .gallery-card-media, .gallery-card, .viewer-project-photo')) {
+      event.preventDefault();
+    }
+  }, true);
+}
